@@ -90,7 +90,7 @@ jest.mock('next/link', () => {
   return ({ children, href, ...props }: any) => <a href={href} {...props}>{children}</a>
 })
 
-import DashboardLayout from '../layout'
+import DashboardLayout from '../dashboard-shell'
 
 describe('DashboardLayout', () => {
   afterEach(() => {
