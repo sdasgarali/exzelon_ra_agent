@@ -49,9 +49,21 @@ const securityHeaders = [
   },
 ]
 
+// Local prod-parity only. In production nginx sends /api/ to the API, so the page
+// and the API share one origin. To get the same thing on a local `next start`
+// (same CSP, same-origin analytics, Lighthouse BP comparable to prod), build with
+//   API_PROXY_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_API_URL=http://localhost:3100/api/v1 npm run build
+// Rewrites are fixed at build time; the deploy never sets API_PROXY_ORIGIN, so
+// production gets no rewrite and its behaviour is unchanged.
+const apiProxyOrigin = process.env.API_PROXY_ORIGIN
+
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  async rewrites() {
+    if (!apiProxyOrigin) return []
+    return [{ source: '/api/v1/:path*', destination: `${apiProxyOrigin}/api/v1/:path*` }]
+  },
   async headers() {
     return [
       {
