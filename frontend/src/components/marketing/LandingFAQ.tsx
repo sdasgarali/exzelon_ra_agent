@@ -53,13 +53,13 @@ const faqJsonLd = {
 
 export default function LandingFAQ() {
   return (
-    <section id="faq" className="border-t border-paper-200 bg-paper px-6 py-20 lg:py-24">
+    <section id="faq" className="border-t border-paper-200 bg-paper px-6 py-14 md:py-20 lg:py-24">
       <script
         type="application/ld+json"
         // Static data, but escape '<' so text can never close the script tag early.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
       />
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div>
           <h2 className="max-w-[16ch] text-balance text-[clamp(1.9rem,3.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
             Questions staffing teams ask first.

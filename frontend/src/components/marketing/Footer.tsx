@@ -33,7 +33,7 @@ const footerLinks = {
 export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email }: { supportEmail?: string }) {
   return (
     <footer className="border-t border-white/5 bg-navy-900">
-      <div className="max-w-7xl mx-auto px-6 py-16">
+      <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
@@ -41,7 +41,7 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
               <Logo size={30} />
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed">
-              AI-powered outreach automation. From lead sourcing to closed deals.
+              Outbound for staffing and recruiting firms that knows what not to send.
             </p>
             {supportEmail && (
               <p className="mt-4 text-sm">
@@ -58,7 +58,16 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
 
           {/* Link columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
+            // "Use Cases" only deep-links into /features (already under Product), so
+            // phones skip it to keep the page short; it shows from md up.
+            // Product (the longest list) spans two rows on phones so Resources and
+            // Company stack beside it instead of Company taking a row of its own.
+            <div
+              key={category}
+              className={
+                category === 'Use Cases' ? 'hidden md:block' : category === 'Product' ? 'row-span-2 md:row-span-1' : undefined
+              }
+            >
               <h3 className="text-white font-semibold text-sm mb-4">{category}</h3>
               <ul className="space-y-2.5">
                 {links.map((link) => (
@@ -90,7 +99,7 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-10 md:mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-slate-400 text-sm">
             &copy; {new Date().getFullYear()} NeuraLeads. All rights reserved.
           </p>
