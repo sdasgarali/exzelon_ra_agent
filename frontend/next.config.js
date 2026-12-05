@@ -55,6 +55,10 @@ const securityHeaders = [
 //   API_PROXY_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_API_URL=http://localhost:3100/api/v1 npm run build
 // Rewrites are fixed at build time; the deploy never sets API_PROXY_ORIGIN, so
 // production gets no rewrite and its behaviour is unchanged.
+// Limit (verified 2026-12-05): Next's proxy sends the API's own Host header, so a
+// FastAPI trailing-slash redirect (e.g. GET /api/v1/lob -> 307) points at the API
+// origin and the prod CSP blocks it. Fine for the marketing pages / Lighthouse; for
+// logged-in app or e2e runs use an nginx-like proxy that keeps Host instead.
 const apiProxyOrigin = process.env.API_PROXY_ORIGIN
 
 const nextConfig = {
