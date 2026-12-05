@@ -30,8 +30,10 @@ export default function Hero() {
       />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 pb-16 pt-24 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16 lg:pb-20 lg:pt-28">
-        {/* ── Argument ── */}
-        <div className="hero-rise">
+        {/* ── Argument ──
+            Rendered static on purpose: the H1/subhead is the LCP element, and an
+            opacity-0 start delayed it by ~2 s on mobile. Only the evidence panel rises in. */}
+        <div>
           {/* max-width lives on the text elements, not the wrapper: a `ch` bound on
               the wrapper resolves against its own 16px font, not the headline's. */}
           <h1 className="max-w-[13ch] text-[clamp(2.125rem,3.9vw,3.125rem)] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
@@ -73,7 +75,6 @@ export default function Hero() {
         {/* ── Evidence ── */}
         <div
           className="hero-rise lg:pt-2"
-          style={{ animationDelay: '120ms' }}
         >
           <div className="mb-5 flex items-baseline justify-between border-b border-white/15 pb-3">
             <h2 className="text-[14px] font-semibold tracking-tight text-white">
