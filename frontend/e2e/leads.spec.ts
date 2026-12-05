@@ -39,7 +39,9 @@ test.describe('Leads Page - Super Admin', () => {
   })
 
   test('2 - Search by company name filters results', async ({ page }) => {
-    // Grab the total before search from the subtitle (e.g. "1655 job postings...")
+    // Grab the total before search from the subtitle (e.g. "1655 job postings...").
+    // Wait for it first: read too early, the first number on the page is something else.
+    await expect(page.locator('p.text-gray-500.text-sm').first()).toContainText(/\d+ job postings/, { timeout: 30000 })
     const subtitleText = await page.locator('p.text-gray-500.text-sm').first().textContent()
     const totalBefore = parseInt(subtitleText?.match(/(\d+)/)?.[1] || '0', 10)
 

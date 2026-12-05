@@ -215,24 +215,16 @@ test.describe('Email Preview — Admin', () => {
     await page.waitForTimeout(2000)
   })
 
-  test('8. No checkboxes visible — Admin cannot bulk delete', async ({ page }) => {
-    // Admin should NOT see any checkboxes on draft cards or "Select all"
+  test('8. Admin can bulk-select drafts (allowed since #25)', async ({ page }) => {
+    // PR #25 (2026-07-20) let Admin delete email previews, so the bulk-select
+    // checkboxes are expected for Admin too. Nothing is deleted here.
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
+    const hasDrafts = (await draftCards.count()) > 0
+    test.skip(!hasDrafts, 'No drafts to select')
+
     const draftCheckboxes = page.locator('.md\\:w-\\[320px\\] input[type="checkbox"]')
-    const checkboxCount = await draftCheckboxes.count()
+    expect(await draftCheckboxes.count()).toBeGreaterThan(0)
 
-    // Admin should have zero checkboxes regardless of draft count
-    expect(checkboxCount).toBe(0)
-
-    // The "Select all" label should also not appear for Admin
-    const selectAllLabel = page.locator('label').filter({ hasText: 'Select all' })
-    const selectAllVisible = await selectAllLabel.isVisible().catch(() => false)
-    expect(selectAllVisible).toBe(false)
-
-    // The "Delete Selected" button should not be visible
-    const deleteBtn = page.getByRole('button', { name: /Delete Selected/i })
-    const deleteBtnVisible = await deleteBtn.isVisible().catch(() => false)
-    expect(deleteBtnVisible).toBe(false)
-
-    await takeScreenshot(page, 'email-preview-admin-no-checkboxes')
+    await takeScreenshot(page, 'email-preview-admin-bulk-select')
   })
 })

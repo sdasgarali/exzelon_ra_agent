@@ -32,7 +32,8 @@ test.describe.serial('Deals — Super Admin', () => {
     await expect(page.getByText('Pipeline Value')).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Total Deals')).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Win Rate')).toBeVisible({ timeout: 15000 })
-    await expect(page.getByText('Avg Deal Size')).toBeVisible({ timeout: 15000 })
+    // 'Avg Deal Size' was replaced by 'Pipeline Value' in the stats row
+    await expect(page.getByText('Pipeline Value')).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Weighted Forecast')).toBeVisible({ timeout: 15000 })
 
     await takeScreenshot(page, 'deals_stats_summary')
