@@ -128,7 +128,7 @@ def generate():
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     for run in title.runs:
         run.font.size = Pt(28)
-    sub = para(doc, "Exzelon RA Agent — External API Spend per Provider & the Cost Impact of Job Filters",
+    sub = para(doc, "Neuraforz RA Agent — External API Spend per Provider & the Cost Impact of Job Filters",
                italic=True, color=GRAY, size=13)
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     meta = para(doc, f"Data source: production cost_entries  |  Period: {SNAPSHOT_PERIOD}",

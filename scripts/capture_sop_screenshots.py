@@ -145,7 +145,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Capture SOP screenshots")
     parser.add_argument("--base-url", default="http://localhost:3000",
                         help="Base URL of the frontend (default: http://localhost:3000)")
-    parser.add_argument("--email", default="superadmin@exzelon.com",
+    parser.add_argument("--email", default="superadmin@neuraforz.com",
                         help="Login email")
     parser.add_argument("--password", default="SA@Admin#123",
                         help="Login password")

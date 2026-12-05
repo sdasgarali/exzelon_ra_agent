@@ -124,9 +124,9 @@ Building a complete Cold-Email Automation System for NeuraLeads AI with:
 - SESSION_CONTEXT.md
 
 ## Test Credentials
-- Admin: admin@exzelon.com / Admin@123
-- Operator: operator@exzelon.com / Operator@123
-- Viewer: viewer@exzelon.com / Viewer@123
+- Admin: admin@neuraforz.com / Admin@123
+- Operator: operator@neuraforz.com / Operator@123
+- Viewer: viewer@neuraforz.com / Viewer@123
 - Test Client: testclient@example.com / TestClient@123
 
 ## Architecture

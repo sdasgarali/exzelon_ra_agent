@@ -24,7 +24,7 @@ docker ps
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| Frontend | http://localhost:3003 | admin@exzelon.com / admin123 |
+| Frontend | http://localhost:3003 | admin@neuraforz.com / admin123 |
 | Backend API | http://localhost:8000 | JWT Token required |
 | API Docs | http://localhost:8000/docs | Swagger UI |
 | MySQL | localhost:3307 | root / rootpassword |
@@ -518,7 +518,7 @@ docker compose exec mysql mysql -u root -p
 # Test login
 curl -X POST "http://localhost:8000/api/v1/auth/login" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=admin@exzelon.com&password=admin123"
+  -d "username=admin@neuraforz.com&password=admin123"
 ```
 
 ### Useful Docker Commands
@@ -549,7 +549,7 @@ docker stats
 # Login and get token
 TOKEN=$(curl -s -X POST "http://localhost:8000/api/v1/auth/login" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=admin@exzelon.com&password=admin123" | jq -r '.access_token')
+  -d "username=admin@neuraforz.com&password=admin123" | jq -r '.access_token')
 
 echo $TOKEN
 ```

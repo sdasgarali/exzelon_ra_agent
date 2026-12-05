@@ -215,7 +215,7 @@ meta_items = [
     ("Competitor:", "Instantly.ai"),
     ("Date:", "April 3, 2026"),
     ("Version:", "2.0 (Post-Implementation)"),
-    ("Prepared By:", "Exzelon AI Engineering Team"),
+    ("Prepared By:", "Neuraforz AI Engineering Team"),
     ("Classification:", "Confidential — Internal Use Only"),
 ]
 for label, value in meta_items:
@@ -1183,7 +1183,7 @@ run.font.italic = True
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-run = p.add_run("Confidential — Exzelon Technologies — April 2026 — Version 2.0")
+run = p.add_run("Confidential — Neuraforz Technologies — April 2026 — Version 2.0")
 run.font.size = Pt(9)
 run.font.color.rgb = RGBColor(0xAA, 0xAA, 0xAA)
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a production-grade, policy-constrained, AI-driven autonomous sales-agent layer on top of the existing Exzelon RA cold-email platform.
+**Goal:** Build a production-grade, policy-constrained, AI-driven autonomous sales-agent layer on top of the existing Neuraforz RA cold-email platform.
 
 **Architecture:** New `ai_sales_agent/` package under `backend/app/services/` with 10 focused modules. Builds on existing unused infrastructure (`ai_schemas.py`, `ai_resilience.py`, `ai_audit_logger.py`). Integrates into `campaign_engine.py` and `ai_reply_agent_service.py` via thin adapter calls. All AI actions gated by a deterministic policy engine with per-tenant configuration.
 

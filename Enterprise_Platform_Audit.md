@@ -1,4 +1,4 @@
-# Enterprise Platform Audit — Exzelon RA Agent
+# Enterprise Platform Audit — Neuraforz RA Agent
 **Date**: 2026-04-06
 **Scope**: Full codebase audit — deliverability, AI, security, compliance, architecture
 **Auditor**: Principal Architect / Deliverability Specialist / Security Reviewer

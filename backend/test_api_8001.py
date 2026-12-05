@@ -8,7 +8,7 @@ BASE_URL = "http://localhost:8001/api/v1"
 print("Logging in...")
 login_response = requests.post(
     f"{BASE_URL}/auth/login",
-    data={"username": "admin@exzelon.com", "password": "Admin@123"}
+    data={"username": "admin@neuraforz.com", "password": "Admin@123"}
 )
 print(f"Login status: {login_response.status_code}")
 

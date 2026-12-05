@@ -3,7 +3,7 @@ import { loginAsSuperAdmin, getAdminEmail } from './helpers/auth'
 
 /**
  * Global setup test — runs FIRST (alphabetically before auth.spec.ts).
- * Ensures the admin@exzelon.com user has the 'admin' role, repairing
+ * Ensures the admin@neuraforz.com user has the 'admin' role, repairing
  * any corruption from previous test runs that may have demoted the user.
  */
 test.describe('Global Setup', () => {

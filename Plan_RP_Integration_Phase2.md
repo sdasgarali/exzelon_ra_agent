@@ -14,7 +14,7 @@ via externalRef (ra-lead-<id>), and records attribution (campaign → placement 
 - [ ] Model: ResourcePoolAttribution (tenant_id, lead_id?, external_ref, event_type, amount, currency,
       rp_ids_json, campaign_id?, source?, occurred_at, raw_json) + migration in main.py lifespan
 - [ ] Setting: resourcepool_webhook_secret (shared HMAC secret)
-- [ ] Receiver: POST /integrations/resource-pool/webhook — verify X-Exzelon-Signature (HMAC-SHA256),
+- [ ] Receiver: POST /integrations/resource-pool/webhook — verify X-Neuraforz-Signature (HMAC-SHA256),
       parse event, map externalRef ra-lead-<id> → lead → source + campaign, upsert attribution row
 - [ ] Reporting: GET /integrations/resource-pool/attribution — summary by source/campaign (count, revenue)
 - [ ] Tests: signature verify (good/bad), event→lead mapping, idempotent upsert, summary

@@ -210,4 +210,4 @@ RA-01182026/
 
 ## License
 
-Proprietary - Exzelon
+Proprietary - Neuraforz

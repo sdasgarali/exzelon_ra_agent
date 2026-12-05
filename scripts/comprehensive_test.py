@@ -45,7 +45,7 @@ def get_admin_token() -> str:
     """Get admin authentication token."""
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "admin@exzelon.com", "password": "Admin@123"}
+        data={"username": "admin@neuraforz.com", "password": "Admin@123"}
     )
     if response.status_code == 200:
         return response.json()["access_token"]
@@ -55,7 +55,7 @@ def get_operator_token() -> str:
     """Get operator authentication token."""
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "operator@exzelon.com", "password": "Operator@123"}
+        data={"username": "operator@neuraforz.com", "password": "Operator@123"}
     )
     if response.status_code == 200:
         return response.json()["access_token"]
@@ -65,7 +65,7 @@ def get_viewer_token() -> str:
     """Get viewer authentication token."""
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "viewer@exzelon.com", "password": "Viewer@123"}
+        data={"username": "viewer@neuraforz.com", "password": "Viewer@123"}
     )
     if response.status_code == 200:
         return response.json()["access_token"]
@@ -84,7 +84,7 @@ def test_auth_module():
     # Test 1: Admin Login
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "admin@exzelon.com", "password": "Admin@123"}
+        data={"username": "admin@neuraforz.com", "password": "Admin@123"}
     )
     if response.status_code == 200 and "access_token" in response.json():
         results.add_pass("Auth: Admin Login", "Token received")
@@ -94,7 +94,7 @@ def test_auth_module():
     # Test 2: Operator Login
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "operator@exzelon.com", "password": "Operator@123"}
+        data={"username": "operator@neuraforz.com", "password": "Operator@123"}
     )
     if response.status_code == 200 and "access_token" in response.json():
         results.add_pass("Auth: Operator Login", "Token received")
@@ -104,7 +104,7 @@ def test_auth_module():
     # Test 3: Viewer Login
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "viewer@exzelon.com", "password": "Viewer@123"}
+        data={"username": "viewer@neuraforz.com", "password": "Viewer@123"}
     )
     if response.status_code == 200 and "access_token" in response.json():
         results.add_pass("Auth: Viewer Login", "Token received")
@@ -114,7 +114,7 @@ def test_auth_module():
     # Test 4: Invalid Password
     response = requests.post(
         f"{BASE_URL}/auth/login",
-        data={"username": "admin@exzelon.com", "password": "WrongPassword"}
+        data={"username": "admin@neuraforz.com", "password": "WrongPassword"}
     )
     if response.status_code == 401:
         results.add_pass("Auth: Invalid Password Rejected")
@@ -134,10 +134,10 @@ def test_auth_module():
     # Test 6: Get Current User (/me)
     token = get_admin_token()
     response = requests.get(f"{BASE_URL}/auth/me", headers=headers(token))
-    if response.status_code == 200 and response.json().get("email") == "admin@exzelon.com":
+    if response.status_code == 200 and response.json().get("email") == "admin@neuraforz.com":
         results.add_pass("Auth: Get Current User")
     else:
-        results.add_fail("Auth: Get Current User", "admin@exzelon.com", response.json().get("email"))
+        results.add_fail("Auth: Get Current User", "admin@neuraforz.com", response.json().get("email"))
 
     # Test 7: Unauthenticated Access
     response = requests.get(f"{BASE_URL}/auth/me")

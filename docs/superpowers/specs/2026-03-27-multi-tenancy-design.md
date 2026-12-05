@@ -243,7 +243,7 @@ async def list_leads(
 - Super admin (`tenant_id = NULL`) sees ALL data across ALL tenants
 - Can switch tenant context via `X-Tenant-ID` header for management
 - Can access tenant admin panel to manage tenants, plans, users
-- Existing super_admin users (ali.aitechs@gmail.com, admin@exzelon.com) remain global
+- Existing super_admin users (ali.aitechs@gmail.com, admin@neuraforz.com) remain global
 
 ---
 

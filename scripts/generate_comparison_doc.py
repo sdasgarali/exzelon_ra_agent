@@ -94,7 +94,7 @@ def add_comparison_table(doc, headers, rows, col_widths=None):
     return table
 
 
-def add_score_table(doc, category, instantly_score, exzelon_score, max_score=10):
+def add_score_table(doc, category, instantly_score, neuraforz_score, max_score=10):
     """Add a single-row score comparison."""
     p = doc.add_paragraph()
     run = p.add_run(f"  {category}: ")
@@ -109,8 +109,8 @@ def add_score_table(doc, category, instantly_score, exzelon_score, max_score=10)
     run = p.add_run(f"  vs  ")
     run.font.size = Pt(11)
 
-    color = RED if exzelon_score < instantly_score else GREEN
-    run = p.add_run(f"NeuraLeads {exzelon_score}/{max_score}")
+    color = RED if neuraforz_score < instantly_score else GREEN
+    run = p.add_run(f"NeuraLeads {neuraforz_score}/{max_score}")
     run.font.color.rgb = RGBColor.from_string(color)
     run.font.size = Pt(11)
     run.bold = True
@@ -224,12 +224,12 @@ def generate():
     )
 
     instantly_total = sum(s[1] for s in scores)
-    exzelon_total = sum(s[2] for s in scores)
+    neuraforz_total = sum(s[2] for s in scores)
     p = doc.add_paragraph()
     run = p.add_run(f"Overall: Instantly.ai {instantly_total}/{len(scores)*10} ({instantly_total*100//(len(scores)*10)}%)  |  ")
     run.bold = True
     run.font.size = Pt(12)
-    run = p.add_run(f"NeuraLeads AI {exzelon_total}/{len(scores)*10} ({exzelon_total*100//(len(scores)*10)}%)")
+    run = p.add_run(f"NeuraLeads AI {neuraforz_total}/{len(scores)*10} ({neuraforz_total*100//(len(scores)*10)}%)")
     run.bold = True
     run.font.size = Pt(12)
     run.font.color.rgb = RGBColor.from_string(RED)

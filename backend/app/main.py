@@ -1253,7 +1253,17 @@ async def lifespan(app: FastAPI):
                 if result.fetchone() is None:
                     from app.core.security import get_password_hash
                     import os as _os_seed
-                    _seed_pw = _os_seed.environ.get("SEED_EXZELON_PASSWORD", "ExzelonAdmin#2026")
+                    # No hardcoded fallback: a committed default password would be a
+                    # known credential on every fresh install. Unset -> random, unusable
+                    # until a super admin resets it (it is never logged).
+                    _seed_pw = _os_seed.environ.get("SEED_EXZELON_PASSWORD", "").strip()
+                    if not _seed_pw:
+                        import secrets as _secrets
+                        _seed_pw = _secrets.token_urlsafe(24)
+                        logger.warning(
+                            "SEED_EXZELON_PASSWORD not set; Tenant #1 admin created with a random "
+                            "password. Reset it from Users or via password reset."
+                        )
                     hashed = get_password_hash(_seed_pw)
                     conn.execute(sa_text_mt(
                         "INSERT INTO users (email, password_hash, full_name, role, is_active, tenant_id, is_verified) "

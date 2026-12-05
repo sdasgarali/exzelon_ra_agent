@@ -1,4 +1,4 @@
-# API Endpoints — Exzelon RA Agent
+# API Endpoints — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when adding/modifying API endpoints or understanding available routes.
 

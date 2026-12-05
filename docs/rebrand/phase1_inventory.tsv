@@ -1,0 +1,547 @@
+status	file	line	before	after
+KEEP/DEFER	.env.example	99	DEV_DB_NAME=exzelon_ra_agent	
+RENAME	.env.example	155	DEV_ADMIN_EMAIL=admin@exzelon.com	DEV_ADMIN_EMAIL=admin@neuraforz.com
+KEEP/DEFER	.env.example	168	PROD_DB_NAME=exzelon_ra_agent	
+RENAME	.env.example	215	PROD_ADMIN_EMAIL=admin@exzelon.com	PROD_ADMIN_EMAIL=admin@neuraforz.com
+RENAME	CLAUDE.md	1	# CLAUDE.md — Exzelon RA Agent	# CLAUDE.md — Neuraforz RA Agent
+KEEP/DEFER	CLAUDE.md	43	- **Database**: SQLAlchemy 2.0 ORM, MySQL (`exzelon_ra_agent` on localhost:3306). SQLite for testing.	
+KEEP/DEFER	CLAUDE.md	107	2. Local dev: MySQL (`DB_TYPE=mysql`, `exzelon_ra_agent`), MySQL 8.x on localhost:3306	
+KEEP/DEFER	CLAUDE.md	117	| **App dir** | `/opt/exzelon-ra-agent/` |	
+KEEP/DEFER	CLAUDE.md	118	| **Deploy** | `./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"` |	
+KEEP/DEFER	CLAUDE.md	119	| **Services** | `exzelon-api` (port 8000), `exzelon-web` (port 3000), nginx, mysql, redis |	
+RENAME	CLAUDE_REFERENCE/adapters.md	1	# Adapter Pattern — Exzelon RA Agent	# Adapter Pattern — Neuraforz RA Agent
+RENAME	CLAUDE_REFERENCE/api-endpoints.md	1	# API Endpoints — Exzelon RA Agent	# API Endpoints — Neuraforz RA Agent
+RENAME	CLAUDE_REFERENCE/data-models.md	1	# Data Models — Exzelon RA Agent	# Data Models — Neuraforz RA Agent
+RENAME	CLAUDE_REFERENCE/deployment.md	1	# Production Deployment — Exzelon RA Agent	# Production Deployment — Neuraforz RA Agent
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	14	| **App directory** | `/opt/exzelon-ra-agent/` |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	16	| **GitHub repo** | `sdasgarali/exzelon_ra_agent` |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	22	| Backend API | `exzelon-api` | 127.0.0.1:8000 | `systemctl restart exzelon-api` | 4 uvicorn workers, logs to journald |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	23	| Frontend | `exzelon-web` | 3000 | `systemctl restart exzelon-web` | Next.js production, logs to journald |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	25	| Database | `mysql` | 3306 | `systemctl restart mysql` | User: `ra_user`, DB: `exzelon_ra_agent` |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	31	/opt/exzelon-ra-agent/	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	51	│       ├── exzelon-api.service	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	52	│       └── exzelon-web.service	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	60	bash /opt/exzelon-ra-agent/deploy/deploy.sh	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	63	./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	69	(previous SHA + `gunzip -c <dump> | mysql exzelon_ra_agent`). Overrides: `DEPLOY_DB_NAME`,	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	91	cd /opt/exzelon-ra-agent && git pull origin master	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	94	cd /opt/exzelon-ra-agent/backend && source venv/bin/activate && pip install -r requirements.txt	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	97	cd /opt/exzelon-ra-agent/frontend && npm run build	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	100	systemctl restart exzelon-api exzelon-web	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	103	systemctl status exzelon-api exzelon-web	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	109	The frontend **requires** `/opt/exzelon-ra-agent/frontend/.env.local` with:	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	117	Add to `/opt/exzelon-ra-agent/backend/.env` before deploying `bugfix/credit-loopholes`:	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	140	cd /opt/exzelon-ra-agent && git pull --ff-only origin master	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	144	mysqldump --single-transaction --no-tablespaces --routines --triggers exzelon_ra_agent | gzip > /opt/exzelon-ra-agent/backups/pre-migrate-$(date +%Y%m%d-%H%M%S).sql.gz	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	148	systemctl restart exzelon-api exzelon-web	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	151	Backups live in `/opt/exzelon-ra-agent/backups/` (e.g. `pre-migrate-20260923-125816.sql.gz`).	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	161	cp /opt/exzelon-ra-agent/deploy/systemd/*.service /etc/systemd/system/	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	163	systemctl restart exzelon-api exzelon-web	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	165	**`exzelon-api` binds uvicorn to `127.0.0.1:8000`** (launch readiness M6, was `0.0.0.0`) —	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	175	cp /opt/exzelon-ra-agent/deploy/nginx.conf /etc/nginx/sites-available/ra-app	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	206	| Code | `/opt/exzelon-ra-agent/mcp_server/` (own venv `.venv`, Python 3.11+) |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	209	| Env | `/opt/exzelon-ra-agent/mcp_server/.env` (API URL `http://127.0.0.1:8000/api/v1`, port, `MCP_ALLOWED_HOSTS`). Holds no API keys. |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	211	| Install/update | `bash /opt/exzelon-ra-agent/deploy/mcp/install_mcp.sh` (idempotent; health-checks `/healthz`) |	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	225	journalctl -u exzelon-api -f              # Backend logs (live)	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	226	journalctl -u exzelon-web -f              # Frontend logs (live)	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	227	journalctl -u exzelon-api --since "1h ago" # Last hour	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	251	cd /opt/exzelon-ra-agent	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	255	systemctl restart exzelon-api exzelon-web	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	260	**Done 2026-09-25.** Prod env keys live in the ROOT `/opt/exzelon-ra-agent/.env` with the `PROD_`	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	283	6. `systemctl restart exzelon-api exzelon-web`; check `curl -fsS https://neuraleads.ai/health`	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	292	Prod takes **real payments**. Keys live in the ROOT `/opt/exzelon-ra-agent/.env` (never in git): `PROD_BILLING_ENABLED=true`,	
+KEEP/DEFER	CLAUDE_REFERENCE/deployment.md	303	`systemctl restart exzelon-api` → delete the old key in Stripe. **Changing a price:** create a new Price in Stripe (prices are	
+RENAME	CLAUDE_REFERENCE/multi-tenancy.md	1	# Multi-Tenancy Architecture — Exzelon RA Agent	# Multi-Tenancy Architecture — Neuraforz RA Agent
+RENAME	CLAUDE_REFERENCE/services.md	1	# Services — Exzelon RA Agent	# Services — Neuraforz RA Agent
+KEEP/DEFER	CLAUDE_REFERENCE/services.md	65	- NOTE: M365 mailboxes need **Authenticated SMTP** enabled to use basic SMTP here (e.g. Hr@exzelon.com works; support@exzelon.com returns 535). Otherwise use OAuth (campaign path) or a cPanel SMTP box	
+RENAME	Competitive_Intelligence_Report.md	24	10. [Exzelon Positioning Strategy & Recommendations](#exzelon-positioning-strategy--recommendations)	10. [Neuraforz Positioning Strategy & Recommendations](#neuraforz-positioning-strategy--recommendations)
+RENAME	Competitive_Intelligence_Report.md	655	**Best practice for Exzelon:** Lead with deliverability. Show SPF/DKIM/DMARC verification, warmup graphs, inbox placement metrics. Make it the FIRST feature after the hero.	**Best practice for Neuraforz:** Lead with deliverability. Show SPF/DKIM/DMARC verification, warmup graphs, inbox placement metrics. Make it the FIRST feature after the hero.
+RENAME	Competitive_Intelligence_Report.md	665	**Best practice for Exzelon:** Emphasize "unlimited [X] included" prominently. Show total cost comparison for a 10-person team (where per-seat tools cost 10x). Include a pricing calculator.	**Best practice for Neuraforz:** Emphasize "unlimited [X] included" prominently. Show total cost comparison for a 10-person team (where per-seat tools cost 10x). Include a pricing calculator.
+RENAME	Competitive_Intelligence_Report.md	676	**Best practice for Exzelon:** If no built-in database, position as "bring your own data" with superior enrichment, or integrate with data providers.	**Best practice for Neuraforz:** If no built-in database, position as "bring your own data" with superior enrichment, or integrate with data providers.
+RENAME	Competitive_Intelligence_Report.md	686	**Best practice for Exzelon:** Highlight multichannel capabilities if available. If email-focused, own it: "Best-in-class email deliverability" rather than trying to be everything.	**Best practice for Neuraforz:** Highlight multichannel capabilities if available. If email-focused, own it: "Best-in-class email deliverability" rather than trying to be everything.
+RENAME	Competitive_Intelligence_Report.md	695	**Best practice for Exzelon:** Lead with "Unlimited seats for your whole team" if applicable. Avoid per-seat pricing.	**Best practice for Neuraforz:** Lead with "Unlimited seats for your whole team" if applicable. Avoid per-seat pricing.
+RENAME	Competitive_Intelligence_Report.md	704	**Best practice for Exzelon:** Display compliance badges near CTA. Even basic ones (GDPR, CAN-SPAM) build trust.	**Best practice for Neuraforz:** Display compliance badges near CTA. Even basic ones (GDPR, CAN-SPAM) build trust.
+RENAME	Competitive_Intelligence_Report.md	752	## EXZELON POSITIONING STRATEGY & RECOMMENDATIONS	## NEURAFORZ POSITIONING STRATEGY & RECOMMENDATIONS
+RENAME	Competitive_Intelligence_Report.md	756	Based on Exzelon's actual feature set (from CLAUDE.md), here are the strongest differentiators:	Based on Neuraforz's actual feature set (from CLAUDE.md), here are the strongest differentiators:
+RENAME	Competitive_Intelligence_Report.md	758	1. **Self-Hosted / Own Your Data** -- Unlike ALL competitors (which are SaaS), Exzelon can be deployed on your own infrastructure. This is massive for privacy-conscious enterprises.	1. **Self-Hosted / Own Your Data** -- Unlike ALL competitors (which are SaaS), Neuraforz can be deployed on your own infrastructure. This is massive for privacy-conscious enterprises.
+RENAME	Competitive_Intelligence_Report.md	776	Based on competitor analysis, Exzelon should position as **value leader** or **premium self-hosted** depending on target market:	Based on competitor analysis, Neuraforz should position as **value leader** or **premium self-hosted** depending on target market:
+RENAME	Competitive_Intelligence_Report.md	830	2. "Instantly vs [Exzelon] comparison"	2. "Instantly vs [Neuraforz] comparison"
+RENAME	Competitive_Intelligence_Report.md	863	4. **Interactive feature comparison** -- Toggle between Exzelon and each competitor	4. **Interactive feature comparison** -- Toggle between Neuraforz and each competitor
+RENAME	Enterprise_Launch_Readiness_Report_2026-08-25.md	1	# Enterprise Launch Readiness Report — Exzelon RA Agent (NeuraLeads)	# Enterprise Launch Readiness Report — Neuraforz RA Agent (NeuraLeads)
+RENAME	Enterprise_Platform_Audit.md	1	# Enterprise Platform Audit — Exzelon RA Agent	# Enterprise Platform Audit — Neuraforz RA Agent
+KEEP/DEFER	Enterprise_Readiness_Improvements.md	513	| N7 | **Systemd service files not in repo** — services managed manually, not version-controlled | `/opt/exzelon-ra-agent/` | — (outside repo) | P2 |	
+KEEP/DEFER	Enterprise_Readiness_Improvements.md	526	7. **Version-control systemd service files** (P2, ~2h): Add `deploy/systemd/exzelon-api.service` and `exzelon-web.service` to repo.	
+RENAME	Master_Plan_Enterprise_Launch.md	4	> Scope: everything that must be true before Exzelon RA Agent (NeuraLeads) can be sold as a **commercial enterprise subscription** product.	> Scope: everything that must be true before Neuraforz RA Agent (NeuraLeads) can be sold as a **commercial enterprise subscription** product.
+KEEP/DEFER	Plan_Company_Filter_Enrichment.md	29	- Deploy: frontend rebuild + `systemctl restart exzelon-api exzelon-web`.	
+KEEP/DEFER	Plan_Dashboard_KPI_Accuracy.md	8	> NEXT: open PR → merge → deploy via `./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"`.	
+KEEP/DEFER	Plan_Delete_Unwanted_Leads.md	3	**Date:** 2026-07-21 · **Env:** production (`187.124.74.175`, db `exzelon_ra_agent`)	
+KEEP/DEFER	Plan_Launch_Readiness_6.md	19	| Email deliverability | 4 | 6-7 | DNS: DMARC for neuraleads.ai; M365 DKIM for exzelon.com (optional, +1) |	
+KEEP/DEFER	Plan_Launch_Readiness_6.md	42	- [ ] D5 (user, DNS) add `_dmarc.neuraleads.ai` TXT; optional M365 DKIM for exzelon.com	
+KEEP/DEFER	Plan_Launch_Readiness_6.md	46	- [x] L2 Remove the Exzelon logo default from outgoing templates (workspace logo or none)	
+KEEP/DEFER	Plan_Leads_Export_WYSIWYG.md	69	- Deploy: `git pull` → rebuild frontend → restart exzelon-api + exzelon-web.	
+RENAME	Plan_RP_Integration_Phase2.md	17	- [ ] Receiver: POST /integrations/resource-pool/webhook — verify X-Exzelon-Signature (HMAC-SHA256),	- [ ] Receiver: POST /integrations/resource-pool/webhook — verify X-Neuraforz-Signature (HMAC-SHA256),
+KEEP/DEFER	Plan_Remove_Seats_LOB.md	33	tenants (Exzelon/Neuraforz/Medeoan) already carry `max_users=999`; they get `max_lobs=25`	
+RENAME	Plan_Supabase_Migration.md	6	> Owner: Exzelon RA Agent (NeuraLeads). Created 2026-09-17.	> Owner: Neuraforz RA Agent (NeuraLeads). Created 2026-09-17.
+KEEP/DEFER	Plan_Supabase_Migration.md	12	| Engine | MySQL 8.x, db `exzelon_ra_agent`, user `ra_user` | Supabase Postgres 15+ |	
+KEEP/DEFER	Plan_Supabase_Migration.md	89	- [ ] C3. Prod cutover: maintenance window → stop `exzelon-api` → final delta export →	
+KEEP/DEFER	Plan_Tenant_Notification_Sender.md	7	> Seed Exzelon tenant with Hr@exzelon.com / smtp.office365.com:587 (basic SMTP confirmed working: 235 auth + 250 send).	
+KEEP/DEFER	Plan_Tenant_Notification_Sender.md	11	- Sender for Exzelon = `Hr@exzelon.com` (basic SMTP works; support@exzelon.com is 535-blocked → skip).	
+KEEP/DEFER	Plan_Tenant_Notification_Sender.md	47	- [ ] 8. Merge (as sdasgarali) → deploy. Seed Exzelon tenant settings (Hr@exzelon.com / smtp.office365.com:587, encrypted pw) via PUT (impersonate) or prod one-off.	
+KEEP/DEFER	Plan_Tenant_Notification_Sender.md	48	- [ ] 9. Live: POST test → confirm Hr@ delivers; trigger a deal-assignment → email arrives from Hr@exzelon.com.	
+KEEP/DEFER	Plan_Tenant_Notification_Sender.md	54	- [x] Verified Hr@exzelon.com basic SMTP: auth 235 + self-send 250; support@ = 535 blocked. exzelon.com SPF+DMARC ok, DKIM selectors absent (DMARC passes via SPF alignment). (2026-08-18)	
+KEEP/DEFER	Plan_WIP.md	21	> User: "fix those also" (after #151). Scope: maintenance warmup for warmed mailboxes, invalid profile JSON, exzelon.com DNS.	
+KEEP/DEFER	Plan_WIP.md	27	- [ ] 3. exzelon.com DKIM missing (no selector1/2 CNAME; M365 DKIM off, DNS at Hostinger) -> user action, not code.	
+KEEP/DEFER	Plan_WIP.md	37	- [ ] 5. Open follow-ups: cold_ready mailboxes excluded from peer pool (health stuck at 75); 3 exzelon.com mailboxes dns_score 65;	
+KEEP/DEFER	Plan_WIP.md	111	updated. Backups: /root/nginx-backups/ra-app.bak-20260925-160709, /root/exzelon-{root,frontend}-env.bak-20260925-160709	
+KEEP/DEFER	Plan_WIP.md	113	set MS365_OAUTH_REDIRECT_URI to it in /opt/exzelon-ra-agent/.env + restart exzelon-api.	
+KEEP/DEFER	Plan_WIP.md	120	prod-DB write. Snapshot of both settings tables: /opt/exzelon-ra-agent/backups/pre-e2e-settings.json	
+KEEP/DEFER	Plan_WIP.md	136	from months-old test runs. Exzelon has 1,012 mailboxes vs its 999 limit (FYI).	
+KEEP/DEFER	Plan_WIP.md	156	- [x] 2. mysqldump exzelon_ra_agent -> /opt/exzelon-ra-agent/backups/pre-credit-system-<ts>.sql.gz	
+KEEP/DEFER	Plan_WIP.md	158	- [x] 4. git pull, pip install, npm run build, restart exzelon-api + exzelon-web	
+KEEP/DEFER	Plan_WIP.md	288	- Tenant #1 (Exzelon) had to be seeded by hand: the legacy `main.py` DDL block inserts it with	
+RENAME	README.md	213	Proprietary - Exzelon	Proprietary - Neuraforz
+RENAME	SESSION_CONTEXT.md	127	- Admin: admin@exzelon.com / Admin@123	- Admin: admin@neuraforz.com / Admin@123
+RENAME	SESSION_CONTEXT.md	128	- Operator: operator@exzelon.com / Operator@123	- Operator: operator@neuraforz.com / Operator@123
+RENAME	SESSION_CONTEXT.md	129	- Viewer: viewer@exzelon.com / Viewer@123	- Viewer: viewer@neuraforz.com / Viewer@123
+RENAME	backend/app/api/endpoints/integrations.py	386	provided_sig = request.headers.get("X-Exzelon-Signature", "")	provided_sig = request.headers.get("X-Neuraforz-Signature", "")
+RENAME	backend/app/api/endpoints/integrations.py	401	event = envelope.get("event") or request.headers.get("X-Exzelon-Event", "")	event = envelope.get("event") or request.headers.get("X-Neuraforz-Event", "")
+KEEP/DEFER	backend/app/core/config.py	67	DB_NAME: str = "exzelon_ra_agent"	
+RENAME	backend/app/db/seed.py	24	"email": "admin@exzelon.com",	"email": "admin@neuraforz.com",
+RENAME	backend/app/db/seed.py	30	"email": "bdm@exzelon.com",	"email": "bdm@neuraforz.com",
+RENAME	backend/app/db/seed.py	36	"email": "recruiter@exzelon.com",	"email": "recruiter@neuraforz.com",
+KEEP/DEFER	backend/app/db/seed.py	211	{"email": "Brian@exzelon.com", "password": "Exz@2631", "display_name": "Brian from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	212	{"email": "David@exzelon.com", "password": "Exz@2631", "display_name": "David from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	213	{"email": "Stacey@exzelon.com", "password": "Exz@2631", "display_name": "Stacey from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	214	{"email": "bretiney@exzelon.com", "password": "Exz@2631", "display_name": "Bretiney from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	215	{"email": "Imely@exzelon.com", "password": "Exz@2631", "display_name": "Imely from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	216	{"email": "Jane.rose@exzelon.com", "password": "Exz@2631", "display_name": "Jane Rose from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	217	{"email": "Robert@exzelon.com", "password": "Exz@2631", "display_name": "Robert from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	218	{"email": "Britney@exzelon.com", "password": "Exz@2631", "display_name": "Britney from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	219	{"email": "Steve@exzelon.com", "password": "Exz@2631", "display_name": "Steve from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	220	{"email": "Jane@exzelon.com", "password": "Exz@2631", "display_name": "Jane from Exzelon"},	
+KEEP/DEFER	backend/app/db/seed.py	246	admin_mailbox_email = "Zanemartin@exzelon.com"	
+KEEP/DEFER	backend/app/db/seed.py	252	display_name="Zane Martin - Exzelon",	
+RENAME	backend/app/db/seed.py	288	print("  Admin: admin@exzelon.com / Admin@123")	print("  Admin: admin@neuraforz.com / Admin@123")
+RENAME	backend/app/db/seed.py	289	print("  BDM: bdm@exzelon.com / Bdm@123")	print("  BDM: bdm@neuraforz.com / Bdm@123")
+RENAME	backend/app/db/seed.py	290	print("  Recruiter: recruiter@exzelon.com / Recruiter@123")	print("  Recruiter: recruiter@neuraforz.com / Recruiter@123")
+KEEP/DEFER	backend/app/main.py	124	"""Seed the default Exzelon outreach and follow-up email templates if none exist."""	
+KEEP/DEFER	backend/app/main.py	147	'  <p>My name is {{sender_first_name}} from <strong>Exzelon Consulting Inc.</strong></p>\n'	
+KEEP/DEFER	backend/app/main.py	153	'  <p><strong>Why Exzelon?</strong></p>\n'	
+KEEP/DEFER	backend/app/main.py	170	'    <img src=\"{{logo_url}}\" alt=\"Exzelon Consulting Inc.\" style=\"max-width: 150px; height: auto;\" />\n'	
+KEEP/DEFER	backend/app/main.py	181	"My name is {{sender_first_name}} from Exzelon Consulting Inc.\n"	
+KEEP/DEFER	backend/app/main.py	187	"Why Exzelon?\n"	
+KEEP/DEFER	backend/app/main.py	205	name="Exzelon Default Outreach",	
+KEEP/DEFER	backend/app/main.py	212	description="Default Exzelon Consulting outreach template with free candidate preview offer.",	
+KEEP/DEFER	backend/app/main.py	228	"""Seed the default Exzelon follow-up email template if none exists."""	
+KEEP/DEFER	backend/app/main.py	255	'    <img src="{{logo_url}}" alt="Exzelon Consulting Inc." style="max-width: 150px; height: auto;" />\n'	
+KEEP/DEFER	backend/app/main.py	280	name="Exzelon Default Follow-up",	
+KEEP/DEFER	backend/app/main.py	287	description="Default Exzelon Consulting follow-up template for second touch.",	
+KEEP/DEFER	backend/app/main.py	591	result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('exzelon_migration', 30)"))	
+KEEP/DEFER	backend/app/main.py	598	result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('exzelon_migration', 60)"))	
+KEEP/DEFER	backend/app/main.py	1243	"VALUES (1, 'Exzelon', 'exzelon', 'max', 1, 999, 999, 999999, 999, 999999, NOW(), NOW(), 0)"	
+KEEP/DEFER	backend/app/main.py	1246	logger.info("Migration: created primary Tenant #1 (Exzelon)")	
+KEEP/DEFER	backend/app/main.py	1252	result = conn.execute(sa_text_mt("SELECT user_id FROM users WHERE email = 'admin@exzelon.com'"))	
+PARTIAL	backend/app/main.py	1256	_seed_pw = _os_seed.environ.get("SEED_EXZELON_PASSWORD", "ExzelonAdmin#2026")	_seed_pw = _os_seed.environ.get("SEED_EXZELON_PASSWORD", "NeuraforzAdmin#2026")
+KEEP/DEFER	backend/app/main.py	1260	"VALUES ('admin@exzelon.com', :pw, 'Exzelon Admin', 'admin', 1, 1, 1)"	
+KEEP/DEFER	backend/app/main.py	1263	logger.info("Migration: created admin@exzelon.com for Tenant #1")	
+KEEP/DEFER	backend/app/main.py	1265	logger.debug(f"Exzelon admin creation: {e_admin}")	
+KEEP/DEFER	backend/app/main.py	2498	_migration_lock_conn.execute(_unlock_text("SELECT RELEASE_LOCK('exzelon_migration')"))	
+KEEP/DEFER	backend/app/main.py	2517	_lock_path = "/tmp/exzelon-scheduler.lock"	
+KEEP/DEFER	backend/app/main.py	2919	f"{settings.ALERT_MIN_INTERVAL_MINUTES} min — see journalctl -u exzelon-api.",	
+KEEP/DEFER	backend/app/services/adapters/ai/prompts.py	161	Company: Exzelon Inc.	
+KEEP/DEFER	backend/app/services/adapters/job_sources/fantastic_jobs.py	6	agency-removal — exactly the Exzelon ICP. This is the recommended LinkedIn source	
+KEEP/DEFER	backend/app/services/adapters/job_sources/usajobs.py	34	"User-Agent": self.email or "exzelon-ra-agent@example.com",	
+KEEP/DEFER	backend/app/services/backup_service.py	21	FILENAME_PATTERN = re.compile(r"^exzelon_ra_agent_\d{8}_\d{6}\.sql\.gz$")	
+KEEP/DEFER	backend/app/services/backup_service.py	53	"""Extract datetime from backup filename like exzelon_ra_agent_20260301_143000.sql.gz."""	
+KEEP/DEFER	backend/app/services/backup_service.py	234	for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):	
+KEEP/DEFER	backend/app/services/backup_service.py	249	filename = f"exzelon_ra_agent_{timestamp}.sql.gz"	
+KEEP/DEFER	backend/app/services/backup_service.py	347	for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):	
+KEEP/DEFER	backend/app/services/backup_service.py	454	for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):	
+KEEP/DEFER	backend/app/services/backup_service.py	463	for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz.failed"):	
+RENAME	backend/app/services/crm_sync.py	10	"""Sync contacts from Exzelon to external CRM."""	"""Sync contacts from Neuraforz to external CRM."""
+RENAME	backend/app/services/crm_sync.py	18	"""Sync deals from Exzelon to external CRM."""	"""Sync deals from Neuraforz to external CRM."""
+RENAME	backend/app/services/crm_sync.py	24	"""Pull contacts from external CRM into Exzelon."""	"""Pull contacts from external CRM into Neuraforz."""
+RENAME	backend/app/services/template_service.py	18	Empty when none is set — there is deliberately no platform/Exzelon fallback:	Empty when none is set — there is deliberately no platform/Neuraforz fallback:
+KEEP/DEFER	backend/app/services/warmup/blacklist_monitor.py	26	A domain like exzelon.com may have its website on a shared hosting IP (which	
+KEEP/DEFER	backend/app/services/warmup/scheduler.py	1269	lock_path = "/tmp/exzelon-scheduler.lock"	
+KEEP/DEFER	backend/bulk_mailbox_results.json	505	"ailany.vance@exzelon.in: Mailbox with email ailany.vance@exzelon.in already exists"	
+KEEP/DEFER	backend/scripts/bulk_add_mailboxes.py	1	"""Bulk-add mailboxes from Exzelon_Emails.xlsx to production via API."""	
+KEEP/DEFER	backend/scripts/bulk_add_mailboxes.py	13	EXCEL_PATH = r"C:\Users\Anas\Downloads\Exzelon_Emails.xlsx"	
+KEEP/DEFER	backend/scripts/bulk_add_mailboxes.py	70	email = f"{fname.strip().lower()}@exzelon.in"	
+KEEP/DEFER	backend/scripts/bulk_update_test_mailboxes.py	1	"""Update password to Exzelon@2631 for all untested mailboxes, then test connections."""	
+KEEP/DEFER	backend/scripts/bulk_update_test_mailboxes.py	10	NEW_PASSWORD = "Exzelon@2631"	
+KEEP/DEFER	backend/scripts/bulk_update_test_mailboxes.py	38	# Find untested ones (exclude the original 5 @exzelon.com mailboxes)	
+KEEP/DEFER	backend/scripts/create_test_campaign.py	168	print(f"\nMailboxes assigned: [2, 12, 13, 14] (David, Dustin, Sophia, Elsa @exzelon.com)")	
+KEEP/DEFER	backend/scripts/seed_excluded_companies.py	8	for the given tenant (defaults to tenant_id=1 = exzelon).	
+RENAME	backend/test_api.py	11	data={"username": "admin@exzelon.com", "password": "Admin@123"}	data={"username": "admin@neuraforz.com", "password": "Admin@123"}
+RENAME	backend/test_api_8001.py	11	data={"username": "admin@exzelon.com", "password": "Admin@123"}	data={"username": "admin@neuraforz.com", "password": "Admin@123"}
+KEEP/DEFER	backend/tests/integration/test_backups.py	43	"filename": "exzelon_ra_agent_20260302_120000.sql.gz",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	76	resp = client.delete("/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz", headers=auth_headers)	
+KEEP/DEFER	backend/tests/integration/test_backups.py	82	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	92	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	105	"filename": "exzelon_ra_agent_20260302_120000.sql.gz",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	106	"pre_restore_backup": "exzelon_ra_agent_20260302_130000.sql.gz",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	113	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	121	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	133	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	146	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	160	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	176	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	202	fake_file = tmp_path / "exzelon_ra_agent_20260302_120000.sql.gz"	
+KEEP/DEFER	backend/tests/integration/test_backups.py	208	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/download",	
+KEEP/DEFER	backend/tests/integration/test_backups.py	215	"/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/download",	
+KEEP/DEFER	backend/tests/integration/test_leads.py	379	to_email="rep@exzelon.com",	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	54	set_tenant_setting(db_session, system_mailer.K_USER, "Hr@exzelon.com", tenant_id=tid)	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	55	set_tenant_setting(db_session, system_mailer.K_EMAIL, "Hr@exzelon.com", tenant_id=tid)	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	66	assert c["user"] == "Hr@exzelon.com"	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	68	assert c["from_email"] == "Hr@exzelon.com"	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	113	monkeypatch.setattr(_settings, "SMTP_HOST", "mail.exzelon.in")	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	114	monkeypatch.setattr(_settings, "SMTP_USER", "no-reply@exzelon.in")	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	119	assert captured[0]["host"] == "mail.exzelon.in"	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	120	assert captured[0]["user"] == "no-reply@exzelon.in"	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	133	"sender_email": "Hr@exzelon.com", "sender_name": "Exzelon Notifications",	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	135	"smtp_user": "Hr@exzelon.com", "smtp_security": "starttls",	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	153	payload = {"smtp_host": "smtp.office365.com", "smtp_user": "Hr@exzelon.com", "smtp_port": 587}	
+KEEP/DEFER	backend/tests/integration/test_notification_sender.py	161	set_tenant_setting(db_session, system_mailer.K_USER, "Hr@exzelon.com", tenant_id=test_tenant.tenant_id)	
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	36	resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})	resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	44	resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": "deadbeef"})	resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": "deadbeef"})
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	55	resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})	resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	76	resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})	resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	92	assert client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)}).status_code == 200	assert client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)}).status_code == 200
+RENAME	backend/tests/integration/test_resource_pool_attribution.py	103	resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})	resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
+RENAME	backend/tests/security/test_no_tenant_one_fallback.py	110	headers={"X-Exzelon-Signature": _sign(body)})	headers={"X-Neuraforz-Signature": _sign(body)})
+KEEP/DEFER	backend/tests/unit/test_email_preview_html_signature.py	13	'<a href="mailto:zane@exzelon.com">zane@exzelon.com</a></div>'	
+KEEP/DEFER	backend/tests/unit/test_email_preview_html_signature.py	37	assert "mailto:zane@exzelon.com" in sig	
+KEEP/DEFER	backend/tests/unit/test_email_preview_html_signature.py	44	body = "Hi Rodolfo,\n\nMy name is Zane from Exzelon. We help teams hire.\n\nRegards,\n\n" + SIG	
+KEEP/DEFER	backend/tests/unit/test_email_preview_html_signature.py	48	assert "mailto:zane@exzelon.com" in result["body_html"]	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	7	- L2: no Exzelon logo default in template previews; empty logo drops the <img>	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	25	EXZELON_LOGO = "exzelon.com/gallery/logo.png"	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	177	# L2 — no Exzelon logo default	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	196	def test_sources_have_no_exzelon_logo(self):	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	201	assert EXZELON_LOGO not in inspect.getsource(mod)	
+KEEP/DEFER	backend/tests/unit/test_launch_legal.py	231	assert "<img" not in body and EXZELON_LOGO not in body	
+KEEP/DEFER	backend/tests/unit/test_launch_ops.py	33	name = f"exzelon_ra_agent_{when.strftime('%Y%m%d_%H%M%S')}.sql.gz"	
+KEEP/DEFER	backend/tests/unit/test_launch_ops.py	276	f = tmp_path / "exzelon_ra_agent_20261012_020000.sql.gz"	
+KEEP/DEFER	backend/tests/unit/test_launch_ops.py	297	{"Key": "db-backups/exzelon_ra_agent_20260101_020000.sql.gz.enc", "LastModified": now - timedelta(days=40)},	
+KEEP/DEFER	backend/tests/unit/test_launch_ops.py	298	{"Key": "db-backups/exzelon_ra_agent_20261010_020000.sql.gz.enc", "LastModified": now - timedelta(days=2)},	
+KEEP/DEFER	backend/tests/unit/test_launch_warmup_gate.py	10	L2  Templates no longer default to the Exzelon logo.	
+KEEP/DEFER	backend/tests/unit/test_launch_warmup_gate.py	351	# L2 — no Exzelon logo default	
+KEEP/DEFER	backend/tests/unit/test_launch_warmup_gate.py	354	def test_render_template_has_no_exzelon_logo_default(db_session, test_tenant):	
+KEEP/DEFER	backend/tests/unit/test_launch_warmup_gate.py	364	assert "exzelon" not in html.lower()	
+RENAME	backend/tests/unit/test_oauth_keepalive.py	36	mb = _oauth_mailbox(db_session, test_tenant.tenant_id, "idle@exzelon-qa.com")	mb = _oauth_mailbox(db_session, test_tenant.tenant_id, "idle@neuraforz-qa.com")
+RENAME	backend/tests/unit/test_oauth_keepalive.py	49	dead = _oauth_mailbox(db_session, test_tenant.tenant_id, "dead@exzelon-qa.com", refresh="dead")	dead = _oauth_mailbox(db_session, test_tenant.tenant_id, "dead@neuraforz-qa.com", refresh="dead")
+RENAME	backend/tests/unit/test_oauth_keepalive.py	50	alive = _oauth_mailbox(db_session, test_tenant.tenant_id, "alive@exzelon-qa.com", refresh="alive")	alive = _oauth_mailbox(db_session, test_tenant.tenant_id, "alive@neuraforz-qa.com", refresh="alive")
+RENAME	backend/tests/unit/test_oauth_keepalive.py	70	_oauth_mailbox(db_session, test_tenant.tenant_id, "archived@exzelon-qa.com", archived=True)	_oauth_mailbox(db_session, test_tenant.tenant_id, "archived@neuraforz-qa.com", archived=True)
+RENAME	backend/tests/unit/test_oauth_keepalive.py	71	_oauth_mailbox(db_session, test_tenant.tenant_id, "paused@exzelon-qa.com", active=False)	_oauth_mailbox(db_session, test_tenant.tenant_id, "paused@neuraforz-qa.com", active=False)
+RENAME	backend/tests/unit/test_oauth_keepalive.py	72	_oauth_mailbox(db_session, test_tenant.tenant_id, "never@exzelon-qa.com", refresh=None)	_oauth_mailbox(db_session, test_tenant.tenant_id, "never@neuraforz-qa.com", refresh=None)
+RENAME	backend/tests/unit/test_oauth_keepalive.py	74	tenant_id=test_tenant.tenant_id, email="smtp@exzelon-qa.com", display_name="S",	tenant_id=test_tenant.tenant_id, email="smtp@neuraforz-qa.com", display_name="S",
+RENAME	backend/tests/unit/test_observability_dr.py	28	payload = b"exzelon-backup-bytes" * 100	payload = b"neuraforz-backup-bytes" * 100
+KEEP/DEFER	backend/tests/unit/test_outreach_draft_service.py	48	mb.email = "jane@exzelon.com"	
+RENAME	deploy/DR_RUNBOOK.md	1	# Disaster Recovery Runbook — Exzelon RA Agent (NeuraLeads)	# Disaster Recovery Runbook — Neuraforz RA Agent (NeuraLeads)
+KEEP/DEFER	deploy/DR_RUNBOOK.md	16	| Daily | `backend/data/backups/exzelon_ra_agent_<YYYYMMDD>_<HHMMSS>.sql.gz` | **max(`backup_retention_days` setting, `BACKUP_LOCAL_RETENTION_DAYS`=14)** days | `job_daily_backup` (02:00 UTC), cleanup	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	17	| Pre-deploy | `/opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz` | newest 10 | `deploy/deploy.sh` (aborts the deploy if the dump fails) |	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	50	cp /opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.service \	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	51	/opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.timer /etc/systemd/system/	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	56	cd /opt/exzelon-ra-agent/backend && runuser -u ra-user -- venv/bin/python -m app.services.alerting \	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	73	4. **Set the env keys** in `/opt/exzelon-ra-agent/backend/.env` (APP_ENV=PROD → `PROD_` prefix;	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	88	5. `systemctl restart exzelon-api`	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	91	journalctl -u exzelon-api --since "10 min ago" | grep -E "backup_offsite_(uploaded|failed)"	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	97	1. **Provision** a host with MySQL 8, Python 3.12+, and the app at `/opt/exzelon-ra-agent/`	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	107	`gunzip -c b.sql.gz | mysql exzelon_ra_agent` (as root on the VPS). Dumps contain no	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	110	7. **Restart + check**: `systemctl restart exzelon-api exzelon-web`, then	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	117	cd /opt/exzelon-ra-agent && git checkout <previous-sha>	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	120	systemctl restart exzelon-api exzelon-web	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	122	systemctl stop exzelon-api && gunzip -c /opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz | mysql exzelon_ra_agent && systemctl start exzelon-api	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	129	**`exzelon_restore_drill`** (fixed name; refuses a dump containing `USE`/`CREATE DATABASE`),	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	132	database** (EXIT trap). It never writes to `exzelon_ra_agent`.	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	134	bash /opt/exzelon-ra-agent/deploy/restore_drill.sh                    # newest dump	
+KEEP/DEFER	deploy/DR_RUNBOOK.md	135	bash /opt/exzelon-ra-agent/deploy/restore_drill.sh /path/to/dump.sql.gz	
+KEEP/DEFER	deploy/MIGRATIONS.md	27	(`/opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz`), pulls, installs, builds,	
+KEEP/DEFER	deploy/deploy.sh	7	# App Dir: /opt/exzelon-ra-agent	
+KEEP/DEFER	deploy/deploy.sh	11	#   bash /opt/exzelon-ra-agent/deploy/deploy.sh	
+KEEP/DEFER	deploy/deploy.sh	14	#   ./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"	
+KEEP/DEFER	deploy/deploy.sh	23	#   6. Restarts services (exzelon-api, exzelon-web)	
+KEEP/DEFER	deploy/deploy.sh	36	APP_DIR="/opt/exzelon-ra-agent"	
+KEEP/DEFER	deploy/deploy.sh	48	DB_NAME="${DEPLOY_DB_NAME:-exzelon_ra_agent}"	
+KEEP/DEFER	deploy/deploy.sh	60	API_SERVICE="exzelon-api"	
+KEEP/DEFER	deploy/deploy.sh	61	WEB_SERVICE="exzelon-web"	
+KEEP/DEFER	deploy/mcp/install_mcp.sh	3	#   bash /opt/exzelon-ra-agent/deploy/mcp/install_mcp.sh	
+KEEP/DEFER	deploy/mcp/install_mcp.sh	8	APP_DIR="${APP_DIR:-/opt/exzelon-ra-agent}"	
+KEEP/DEFER	deploy/restore_drill.sh	13	#   bash /opt/exzelon-ra-agent/deploy/restore_drill.sh               # newest dump	
+KEEP/DEFER	deploy/restore_drill.sh	14	#   bash /opt/exzelon-ra-agent/deploy/restore_drill.sh /path/x.sql.gz  # specific dump	
+KEEP/DEFER	deploy/restore_drill.sh	16	# Env overrides: PROD_DB (default exzelon_ra_agent), MYSQL_CMD (default "mysql"),	
+KEEP/DEFER	deploy/restore_drill.sh	24	APP_DIR="/opt/exzelon-ra-agent"	
+KEEP/DEFER	deploy/restore_drill.sh	25	PROD_DB="${PROD_DB:-exzelon_ra_agent}"	
+KEEP/DEFER	deploy/restore_drill.sh	26	readonly SCRATCH_DB="exzelon_restore_drill"     # fixed on purpose — not overridable	
+KEEP/DEFER	deploy/restore_drill.sh	37	[[ "$SCRATCH_DB" == exzelon_restore_drill ]] || die "unexpected scratch DB name"	
+KEEP/DEFER	deploy/restore_drill.sh	45	DUMP="$(ls -1t "${APP_DIR}"/backend/data/backups/exzelon_ra_agent_*.sql.gz \	
+KEEP/DEFER	deploy/systemd/exzelon-api.service	10	WorkingDirectory=/opt/exzelon-ra-agent/backend	
+KEEP/DEFER	deploy/systemd/exzelon-api.service	11	Environment="PATH=/opt/exzelon-ra-agent/backend/venv/bin:/usr/local/bin:/usr/bin:/bin"	
+KEEP/DEFER	deploy/systemd/exzelon-api.service	12	EnvironmentFile=/opt/exzelon-ra-agent/backend/.env	
+KEEP/DEFER	deploy/systemd/exzelon-api.service	13	ExecStart=/opt/exzelon-ra-agent/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 4 --log-level info	
+KEEP/DEFER	deploy/systemd/exzelon-api.service	18	SyslogIdentifier=exzelon-api	
+KEEP/DEFER	deploy/systemd/exzelon-web.service	9	WorkingDirectory=/opt/exzelon-ra-agent/frontend	
+KEEP/DEFER	deploy/systemd/exzelon-web.service	12	ExecStart=/usr/bin/node /opt/exzelon-ra-agent/frontend/node_modules/.bin/next start -p 3000	
+KEEP/DEFER	deploy/systemd/exzelon-web.service	17	SyslogIdentifier=exzelon-web	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	3	After=network.target exzelon-api.service	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	4	Wants=exzelon-api.service	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	10	WorkingDirectory=/opt/exzelon-ra-agent/mcp_server	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	11	Environment="PATH=/opt/exzelon-ra-agent/mcp_server/.venv/bin:/usr/local/bin:/usr/bin:/bin"	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	13	EnvironmentFile=/opt/exzelon-ra-agent/mcp_server/.env	
+KEEP/DEFER	deploy/systemd/neuraleads-mcp.service	14	ExecStart=/opt/exzelon-ra-agent/mcp_server/.venv/bin/neuraleads-mcp --transport http	
+KEEP/DEFER	deploy/watchdog/neuraleads-watchdog.service	9	ExecStart=/bin/bash /opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.sh	
+KEEP/DEFER	deploy/watchdog/neuraleads-watchdog.sh	22	BACKEND_DIR="${BACKEND_DIR:-/opt/exzelon-ra-agent/backend}"	
+KEEP/DEFER	deploy/watchdog/neuraleads-watchdog.sh	92	if printf 'The NeuraLeads readiness probe has failed %s consecutive checks (every 5 min).\n\nURL: %s\nHTTP status: %s\nTime: %s\n\nResponse / error (first 3000 bytes):\n%s\n\nFirst steps on the VPS:\n	
+KEEP/DEFER	docker-compose.prod.yml	11	MYSQL_DATABASE: ${DB_NAME:-exzelon_ra_agent}	
+KEEP/DEFER	docker-compose.prod.yml	63	- DB_NAME=${PROD_DB_NAME:-exzelon_ra_agent}	
+KEEP/DEFER	docker-compose.yml	9	MYSQL_DATABASE: ${DB_NAME:-exzelon_ra_agent}	
+KEEP/DEFER	docker-compose.yml	51	- DB_NAME=${DEV_DB_NAME:-exzelon_ra_agent}	
+KEEP/DEFER	docs/ARCHITECTURE.md	22	The Cold-Email Automation System is a comprehensive platform designed for Exzelon Research Analysts to automate the process of:	
+KEEP/DEFER	docs/ARCHITECTURE.md	1165	SMTP_FROM_NAME=Exzelon Outreach	
+RENAME	docs/ARCHITECTURE.md	1212	Admin: admin@exzelon.com / admin123	Admin: admin@neuraforz.com / admin123
+RENAME	docs/ARCHITECTURE.md	1213	Operator: operator@exzelon.com / operator123	Operator: operator@neuraforz.com / operator123
+RENAME	docs/ARCHITECTURE.md	1214	Viewer: viewer@exzelon.com / viewer123	Viewer: viewer@neuraforz.com / viewer123
+KEEP/DEFER	docs/ARCHITECTURE.md	1255	*System: Cold-Email Automation System for Exzelon Research Analysts*	
+RENAME	docs/DEVELOPER_GUIDE.md	27	| Frontend | http://localhost:3003 | admin@exzelon.com / admin123 |	| Frontend | http://localhost:3003 | admin@neuraforz.com / admin123 |
+RENAME	docs/DEVELOPER_GUIDE.md	521	-d "username=admin@exzelon.com&password=admin123"	-d "username=admin@neuraforz.com&password=admin123"
+RENAME	docs/DEVELOPER_GUIDE.md	552	-d "username=admin@exzelon.com&password=admin123" | jq -r '.access_token')	-d "username=admin@neuraforz.com&password=admin123" | jq -r '.access_token')
+RENAME	docs/MICROSOFT_365_SETUP.md	13	7. [Step 5: Configure in RA System](#step-5-configure-in-exzelon-ra-system)	7. [Step 5: Configure in RA System](#step-5-configure-in-neuraforz-ra-system)
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	33	| Brian@exzelon.com | Brian from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	34	| David@exzelon.com | David from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	35	| Stacey@exzelon.com | Stacey from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	36	| bretiney@exzelon.com | Bretiney from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	37	| Imely@exzelon.com | Imely from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	38	| Jane.rose@exzelon.com | Jane Rose from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	39	| Robert@exzelon.com | Robert from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	40	| Britney@exzelon.com | Britney from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	41	| Steve@exzelon.com | Steve from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	42	| Jane@exzelon.com | Jane from Exzelon | Cold-Ready |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	43	| Zanemartin@exzelon.com | Zane Martin - Exzelon | Admin Account |	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	126	Connect-ExchangeOnline -UserPrincipalName Zanemartin@exzelon.com	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	135	Set-CASMailbox -Identity "Brian@exzelon.com" -SmtpClientAuthenticationDisabled $false	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	138	Set-CASMailbox -Identity "David@exzelon.com" -SmtpClientAuthenticationDisabled $false	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	146	"Brian@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	147	"David@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	148	"Stacey@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	149	"bretiney@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	150	"Imely@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	151	"Jane.rose@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	152	"Robert@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	153	"Britney@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	154	"Steve@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	155	"Jane@exzelon.com",	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	156	"Zanemartin@exzelon.com"	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	176	Get-CASMailbox -Identity "Brian@exzelon.com" | Select-Object SmtpClientAuthenticationDisabled	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	368	- **M365 Admin Email**: `Zanemartin@exzelon.com`	
+KEEP/DEFER	docs/MICROSOFT_365_SETUP.md	394	EMAIL = "Zanemartin@exzelon.com"	
+KEEP/DEFER	docs/PLAN_WARMUP_HEALTH_SCORE_V2.md	6	> hr@exzelon.com showed 100 while exzelon.com has no DKIM.	
+KEEP/DEFER	docs/PLAN_WARMUP_HEALTH_SCORE_V2.md	14	| P3 | DNS (SPF/DKIM/DMARC) and blacklist results are stored but never used | hr@exzelon.com = 100 with no DKIM |	
+KEEP/DEFER	docs/PLAN_WARMUP_HEALTH_SCORE_V2.md	99	- hr@exzelon.com (no DKIM) shows ≤ 60 with reason "DKIM missing" until DKIM is published.	
+KEEP/DEFER	docs/PLAN_WARMUP_HEALTH_SCORE_V2.md	115	- ali@ / hr@ / Zanemartin@exzelon.com: capped at 60 until exzelon.com DKIM is enabled.	
+KEEP/DEFER	docs/PLAN_WARMUP_HEALTH_SCORE_V2.md	116	- Cold-ready Exzelon mailboxes: settle by bounce/placement once maintenance warmup (#152) runs.	
+RENAME	docs/PRACTICAL_USAGE_GUIDE.md	26	- Admin: `admin@exzelon.com` / `admin123`	- Admin: `admin@neuraforz.com` / `admin123`
+RENAME	docs/PRACTICAL_USAGE_GUIDE.md	27	- Operator: `operator@exzelon.com` / `operator123`	- Operator: `operator@neuraforz.com` / `operator123`
+RENAME	docs/TESTING_PLAN.md	116	| admin@exzelon.com | Admin@123 | Admin | Full access testing |	| admin@neuraforz.com | Admin@123 | Admin | Full access testing |
+RENAME	docs/TESTING_PLAN.md	117	| operator@exzelon.com | Operator@123 | Operator | Pipeline operations |	| operator@neuraforz.com | Operator@123 | Operator | Pipeline operations |
+RENAME	docs/TESTING_PLAN.md	118	| viewer@exzelon.com | Viewer@123 | Viewer | Read-only access |	| viewer@neuraforz.com | Viewer@123 | Viewer | Read-only access |
+RENAME	docs/TESTING_PLAN.md	193	1. Login as admin@exzelon.com	1. Login as admin@neuraforz.com
+RENAME	docs/TESTING_PLAN.md	204	1. Login as operator@exzelon.com	1. Login as operator@neuraforz.com
+RENAME	docs/TESTING_PLAN.md	213	1. Login as viewer@exzelon.com	1. Login as viewer@neuraforz.com
+RENAME	docs/TEST_REPORT.md	226	| Admin | admin@exzelon.com | Admin@123 | YES |	| Admin | admin@neuraforz.com | Admin@123 | YES |
+RENAME	docs/TEST_REPORT.md	227	| Operator | operator@exzelon.com | Operator@123 | YES |	| Operator | operator@neuraforz.com | Operator@123 | YES |
+RENAME	docs/TEST_REPORT.md	228	| Viewer | viewer@exzelon.com | Viewer@123 | YES |	| Viewer | viewer@neuraforz.com | Viewer@123 | YES |
+RENAME	docs/TEST_REPORT.md	290	-d "username=admin@exzelon.com&password=Admin@123" | \	-d "username=admin@neuraforz.com&password=Admin@123" | \
+RENAME	docs/TEST_REPORT.md	299	- admin@exzelon.com (Admin)	- admin@neuraforz.com (Admin)
+RENAME	docs/TEST_REPORT.md	300	- operator@exzelon.com (Operator)	- operator@neuraforz.com (Operator)
+RENAME	docs/TEST_REPORT.md	301	- viewer@exzelon.com (Viewer)	- viewer@neuraforz.com (Viewer)
+RENAME	docs/TEST_RESULTS.md	61	| `GET /api/v1/auth/me` | 200 with user | 200 admin@exzelon.com | PASS |	| `GET /api/v1/auth/me` | 200 with user | 200 admin@neuraforz.com | PASS |
+RENAME	docs/Test_Report_MySQL_Migration.md	83	| 2 | /api/v1/auth/login | POST | JWT token | Token returned, user: admin@exzelon.com | PASS |	| 2 | /api/v1/auth/login | POST | JWT token | Token returned, user: admin@neuraforz.com | PASS |
+RENAME	docs/Test_Report_MySQL_Migration.md	102	| Login with valid credentials | PASS | admin@exzelon.com / Admin@123 redirected to dashboard |	| Login with valid credentials | PASS | admin@neuraforz.com / Admin@123 redirected to dashboard |
+RENAME	docs/competitive_analysis_instantly_vs_neuraleads.py	217	("Prepared By:", "Exzelon AI Engineering Team"),	("Prepared By:", "Neuraforz AI Engineering Team"),
+RENAME	docs/competitive_analysis_instantly_vs_neuraleads.py	995	run = p.add_run("Confidential — Exzelon Technologies — April 2026")	run = p.add_run("Confidential — Neuraforz Technologies — April 2026")
+RENAME	docs/competitive_analysis_v2.py	218	("Prepared By:", "Exzelon AI Engineering Team"),	("Prepared By:", "Neuraforz AI Engineering Team"),
+RENAME	docs/competitive_analysis_v2.py	1186	run = p.add_run("Confidential — Exzelon Technologies — April 2026 — Version 2.0")	run = p.add_run("Confidential — Neuraforz Technologies — April 2026 — Version 2.0")
+KEEP/DEFER	docs/superpowers/plans/2026-03-27-multi-tenancy-phase1.md	1669	"VALUES (1, 'Exzelon', 'exzelon', 'enterprise', 1, 999, 999, 999999, 999, 999999, NOW(), NOW(), 0)"	
+KEEP/DEFER	docs/superpowers/plans/2026-03-27-multi-tenancy-phase1.md	1672	logger.info("Migration: created primary Tenant #1 (Exzelon)")	
+KEEP/DEFER	docs/superpowers/plans/2026-03-27-multi-tenancy-phase1.md	1721	Expected: Tenant #1 exists as "Exzelon" with enterprise plan. All non-SA users have tenant_id=1.	
+KEEP/DEFER	docs/superpowers/plans/2026-03-27-multi-tenancy-phase1.md	2327	8. **Existing data migrated** to Tenant #1 (Exzelon, enterprise plan)	
+RENAME	docs/superpowers/plans/2026-04-07-ai-sales-agent.md	5	**Goal:** Build a production-grade, policy-constrained, AI-driven autonomous sales-agent layer on top of the existing Exzelon RA cold-email platform.	**Goal:** Build a production-grade, policy-constrained, AI-driven autonomous sales-agent layer on top of the existing Neuraforz RA cold-email platform.
+RENAME	docs/superpowers/specs/2026-03-27-multi-tenancy-design.md	246	- Existing super_admin users (ali.aitechs@gmail.com, admin@exzelon.com) remain global	- Existing super_admin users (ali.aitechs@gmail.com, admin@neuraforz.com) remain global
+KEEP/DEFER	docs/superpowers/specs/2026-03-27-multi-tenancy-design.md	476	VALUES (1, 'Exzelon', 'exzelon', 'enterprise', TRUE);	
+KEEP/DEFER	docs/superpowers/specs/2026-03-27-multi-tenancy-design.md	596	4. Existing users (Exzelon team) see all their existing data unchanged (Tenant #1)	
+RENAME	frontend/e2e/00-setup.spec.ts	6	* Ensures the admin@exzelon.com user has the 'admin' role, repairing	* Ensures the admin@neuraforz.com user has the 'admin' role, repairing
+RENAME	frontend/e2e/users.spec.ts	6	// 0. Ensure admin@exzelon.com is set to 'admin' role (repair from previous test runs)	// 0. Ensure admin@neuraforz.com is set to 'admin' role (repair from previous test runs)
+RENAME	frontend/e2e/users.spec.ts	156	// Skip admin@exzelon.com and super_admin rows	// Skip admin@neuraforz.com and super_admin rows
+RENAME	frontend/src/app/globals.css	117	.exzelon-tour-popover {	.neuraforz-tour-popover {
+RENAME	frontend/src/app/globals.css	125	.dark .exzelon-tour-popover {	.dark .neuraforz-tour-popover {
+RENAME	frontend/src/app/globals.css	131	.exzelon-tour-popover .driver-popover-title {	.neuraforz-tour-popover .driver-popover-title {
+RENAME	frontend/src/app/globals.css	137	.dark .exzelon-tour-popover .driver-popover-title {	.dark .neuraforz-tour-popover .driver-popover-title {
+RENAME	frontend/src/app/globals.css	141	.exzelon-tour-popover .driver-popover-description {	.neuraforz-tour-popover .driver-popover-description {
+RENAME	frontend/src/app/globals.css	147	.dark .exzelon-tour-popover .driver-popover-description {	.dark .neuraforz-tour-popover .driver-popover-description {
+RENAME	frontend/src/app/globals.css	151	.exzelon-tour-popover .driver-popover-next-btn {	.neuraforz-tour-popover .driver-popover-next-btn {
+RENAME	frontend/src/app/globals.css	162	.exzelon-tour-popover .driver-popover-next-btn:hover {	.neuraforz-tour-popover .driver-popover-next-btn:hover {
+RENAME	frontend/src/app/globals.css	166	.exzelon-tour-popover .driver-popover-prev-btn {	.neuraforz-tour-popover .driver-popover-prev-btn {
+RENAME	frontend/src/app/globals.css	177	.dark .exzelon-tour-popover .driver-popover-prev-btn {	.dark .neuraforz-tour-popover .driver-popover-prev-btn {
+RENAME	frontend/src/app/globals.css	182	.exzelon-tour-popover .driver-popover-close-btn {	.neuraforz-tour-popover .driver-popover-close-btn {
+RENAME	frontend/src/app/globals.css	186	.exzelon-tour-popover .driver-popover-progress-text {	.neuraforz-tour-popover .driver-popover-progress-text {
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	10	exzelon: string | boolean	neuraforz: string | boolean
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	18	exzelonScore: number	neuraforzScore: number
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	28	exzelonScore: 9, instantlyScore: 8, smartleadScore: 5, lemlistScore: 7,	neuraforzScore: 9, instantlyScore: 8, smartleadScore: 5, lemlistScore: 7,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	30	{ feature: 'Job board APIs', exzelon: '10 sources', instantly: 'Built-in DB', smartlead: false, lemlist: 'LinkedIn only' },	{ feature: 'Job board APIs', neuraforz: '10 sources', instantly: 'Built-in DB', smartlead: false, lemlist: 'LinkedIn only' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	31	{ feature: 'Contact discovery providers', exzelon: '7 providers', instantly: '1 built-in', smartlead: '1 built-in', lemlist: '1 built-in' },	{ feature: 'Contact discovery providers', neuraforz: '7 providers', instantly: '1 built-in', smartlead: '1 built-in', lemlist: '1 built-in' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	32	{ feature: 'AI lead scoring', exzelon: true, instantly: true, smartlead: false, lemlist: false },	{ feature: 'AI lead scoring', neuraforz: true, instantly: true, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	33	{ feature: 'ICP Wizard', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'ICP Wizard', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	34	{ feature: 'Automated scheduling', exzelon: '3x/day', instantly: 'Manual', smartlead: false, lemlist: 'Manual' },	{ feature: 'Automated scheduling', neuraforz: '3x/day', instantly: 'Manual', smartlead: false, lemlist: 'Manual' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	39	exzelonScore: 10, instantlyScore: 9, smartleadScore: 9, lemlistScore: 7,	neuraforzScore: 10, instantlyScore: 9, smartleadScore: 9, lemlistScore: 7,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	41	{ feature: 'Peer-to-peer warmup', exzelon: true, instantly: true, smartlead: true, lemlist: 'Add-on' },	{ feature: 'Peer-to-peer warmup', neuraforz: true, instantly: true, smartlead: true, lemlist: 'Add-on' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	42	{ feature: 'DNS health checks', exzelon: 'SPF/DKIM/DMARC', instantly: 'Basic', smartlead: 'Basic', lemlist: false },	{ feature: 'DNS health checks', neuraforz: 'SPF/DKIM/DMARC', instantly: 'Basic', smartlead: 'Basic', lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	43	{ feature: 'Blacklist monitoring', exzelon: true, instantly: true, smartlead: true, lemlist: false },	{ feature: 'Blacklist monitoring', neuraforz: true, instantly: true, smartlead: true, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	44	{ feature: 'Auto-reply generation', exzelon: 'AI-powered', instantly: 'Templates', smartlead: 'Templates', lemlist: false },	{ feature: 'Auto-reply generation', neuraforz: 'AI-powered', instantly: 'Templates', smartlead: 'Templates', lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	49	exzelonScore: 9, instantlyScore: 9, smartleadScore: 8, lemlistScore: 9,	neuraforzScore: 9, instantlyScore: 9, smartleadScore: 8, lemlistScore: 9,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	51	{ feature: 'Multi-step sequences', exzelon: true, instantly: true, smartlead: true, lemlist: true },	{ feature: 'Multi-step sequences', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	52	{ feature: 'A/B testing', exzelon: 'Auto-optimize', instantly: true, smartlead: true, lemlist: true },	{ feature: 'A/B testing', neuraforz: 'Auto-optimize', instantly: true, smartlead: true, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	53	{ feature: 'Spintax support', exzelon: 'Nested', instantly: true, smartlead: true, lemlist: true },	{ feature: 'Spintax support', neuraforz: 'Nested', instantly: true, smartlead: true, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	54	{ feature: 'Condition branching', exzelon: true, instantly: true, smartlead: false, lemlist: true },	{ feature: 'Condition branching', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	55	{ feature: 'Timezone-aware delivery', exzelon: true, instantly: true, smartlead: true, lemlist: true },	{ feature: 'Timezone-aware delivery', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	60	exzelonScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,	neuraforzScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	62	{ feature: 'AI engines available', exzelon: '4 (Groq/OpenAI/Claude/Gemini)', instantly: '1 (proprietary)', smartlead: '1', lemlist: '1' },	{ feature: 'AI engines available', neuraforz: '4 (Groq/OpenAI/Claude/Gemini)', instantly: '1 (proprietary)', smartlead: '1', lemlist: '1' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	63	{ feature: 'AI sequence generation', exzelon: true, instantly: true, smartlead: false, lemlist: true },	{ feature: 'AI sequence generation', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	64	{ feature: 'AI sentiment analysis', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'AI sentiment analysis', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	65	{ feature: 'Spam score checking', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Spam score checking', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	70	exzelonScore: 9, instantlyScore: 8, smartleadScore: 8, lemlistScore: 7,	neuraforzScore: 9, instantlyScore: 8, smartleadScore: 8, lemlistScore: 7,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	72	{ feature: 'Thread grouping', exzelon: true, instantly: true, smartlead: true, lemlist: true },	{ feature: 'Thread grouping', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	73	{ feature: 'AI categorization', exzelon: '6 labels', instantly: 'Basic', smartlead: false, lemlist: false },	{ feature: 'AI categorization', neuraforz: '6 labels', instantly: 'Basic', smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	74	{ feature: 'Smart reply suggestions', exzelon: 'AI-powered', instantly: false, smartlead: false, lemlist: false },	{ feature: 'Smart reply suggestions', neuraforz: 'AI-powered', instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	75	{ feature: 'CRM auto-forward', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'CRM auto-forward', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	80	exzelonScore: 9, instantlyScore: 7, smartleadScore: 5, lemlistScore: 6,	neuraforzScore: 9, instantlyScore: 7, smartleadScore: 5, lemlistScore: 6,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	82	{ feature: 'Deal pipeline (Kanban)', exzelon: true, instantly: 'Basic', smartlead: false, lemlist: false },	{ feature: 'Deal pipeline (Kanban)', neuraforz: true, instantly: 'Basic', smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	83	{ feature: 'HubSpot sync', exzelon: 'Bidirectional', instantly: 'One-way', smartlead: 'One-way', lemlist: 'One-way' },	{ feature: 'HubSpot sync', neuraforz: 'Bidirectional', instantly: 'One-way', smartlead: 'One-way', lemlist: 'One-way' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	84	{ feature: 'Salesforce sync', exzelon: 'Bidirectional', instantly: 'One-way', smartlead: false, lemlist: false },	{ feature: 'Salesforce sync', neuraforz: 'Bidirectional', instantly: 'One-way', smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	85	{ feature: 'Deal tasks & activities', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Deal tasks & activities', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	90	exzelonScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,	neuraforzScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	92	{ feature: 'Campaign comparison', exzelon: true, instantly: true, smartlead: false, lemlist: true },	{ feature: 'Campaign comparison', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	93	{ feature: 'Team leaderboard', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Team leaderboard', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	94	{ feature: 'Revenue metrics', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Revenue metrics', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	95	{ feature: 'Cost tracking & ROI', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Cost tracking & ROI', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	100	exzelonScore: 10, instantlyScore: 7, smartleadScore: 7, lemlistScore: 6,	neuraforzScore: 10, instantlyScore: 7, smartleadScore: 7, lemlistScore: 6,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	102	{ feature: 'Starting price', exzelon: '$49/mo', instantly: '$30/mo', smartlead: '$39/mo', lemlist: '$69/mo' },	{ feature: 'Starting price', neuraforz: '$49/mo', instantly: '$30/mo', smartlead: '$39/mo', lemlist: '$69/mo' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	103	{ feature: 'Per-seat fees', exzelon: 'None', instantly: 'None', smartlead: 'None', lemlist: '$69+/seat' },	{ feature: 'Per-seat fees', neuraforz: 'None', instantly: 'None', smartlead: 'None', lemlist: '$69+/seat' },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	104	{ feature: 'Self-hosted option', exzelon: true, instantly: false, smartlead: false, lemlist: false },	{ feature: 'Self-hosted option', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	105	{ feature: 'White-label', exzelon: 'Enterprise', instantly: false, smartlead: false, lemlist: false },	{ feature: 'White-label', neuraforz: 'Enterprise', instantly: false, smartlead: false, lemlist: false },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	127	exzelon: acc.exzelon + c.exzelonScore,	neuraforz: acc.neuraforz + c.neuraforzScore,
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	132	{ exzelon: 0, instantly: 0, smartlead: 0, lemlist: 0 }	{ neuraforz: 0, instantly: 0, smartlead: 0, lemlist: 0 }
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	147	{ name: 'NeuraLeads', score: totalScores.exzelon, max: categories.length * 10, highlight: true },	{ name: 'NeuraLeads', score: totalScores.neuraforz, max: categories.length * 10, highlight: true },
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	189	<td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.exzelonScore} /></td>	<td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.neuraforzScore} /></td>
+RENAME	frontend/src/components/marketing/ComparisonTable.tsx	204	<td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.exzelon} /></td>	<td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.neuraforz} /></td>
+RENAME	frontend/src/hooks/use-tour.ts	19	popoverClass: 'exzelon-tour-popover',	popoverClass: 'neuraforz-tour-popover',
+RENAME	scripts/capture_sop_screenshots.py	148	parser.add_argument("--email", default="superadmin@exzelon.com",	parser.add_argument("--email", default="superadmin@neuraforz.com",
+RENAME	scripts/comprehensive_test.py	48	data={"username": "admin@exzelon.com", "password": "Admin@123"}	data={"username": "admin@neuraforz.com", "password": "Admin@123"}
+RENAME	scripts/comprehensive_test.py	58	data={"username": "operator@exzelon.com", "password": "Operator@123"}	data={"username": "operator@neuraforz.com", "password": "Operator@123"}
+RENAME	scripts/comprehensive_test.py	68	data={"username": "viewer@exzelon.com", "password": "Viewer@123"}	data={"username": "viewer@neuraforz.com", "password": "Viewer@123"}
+RENAME	scripts/comprehensive_test.py	87	data={"username": "admin@exzelon.com", "password": "Admin@123"}	data={"username": "admin@neuraforz.com", "password": "Admin@123"}
+RENAME	scripts/comprehensive_test.py	97	data={"username": "operator@exzelon.com", "password": "Operator@123"}	data={"username": "operator@neuraforz.com", "password": "Operator@123"}
+RENAME	scripts/comprehensive_test.py	107	data={"username": "viewer@exzelon.com", "password": "Viewer@123"}	data={"username": "viewer@neuraforz.com", "password": "Viewer@123"}
+RENAME	scripts/comprehensive_test.py	117	data={"username": "admin@exzelon.com", "password": "WrongPassword"}	data={"username": "admin@neuraforz.com", "password": "WrongPassword"}
+RENAME	scripts/comprehensive_test.py	137	if response.status_code == 200 and response.json().get("email") == "admin@exzelon.com":	if response.status_code == 200 and response.json().get("email") == "admin@neuraforz.com":
+RENAME	scripts/comprehensive_test.py	140	results.add_fail("Auth: Get Current User", "admin@exzelon.com", response.json().get("email"))	results.add_fail("Auth: Get Current User", "admin@neuraforz.com", response.json().get("email"))
+RENAME	scripts/e2e_test_workflow.py	836	run = subtitle.add_run("Exzelon RA Agent — Production Validation")	run = subtitle.add_run("Neuraforz RA Agent — Production Validation")
+RENAME	scripts/e2e_test_workflow.py	1170	parser = argparse.ArgumentParser(description="E2E Test Workflow for Exzelon RA Agent")	parser = argparse.ArgumentParser(description="E2E Test Workflow for Neuraforz RA Agent")
+RENAME	scripts/e2e_test_workflow.py	1176	print("  Exzelon RA Agent — E2E Test Workflow")	print("  Neuraforz RA Agent — E2E Test Workflow")
+RENAME	scripts/generate_api_cost_report.py	131	sub = para(doc, "Exzelon RA Agent — External API Spend per Provider & the Cost Impact of Job Filters",	sub = para(doc, "Neuraforz RA Agent — External API Spend per Provider & the Cost Impact of Job Filters",
+RENAME	scripts/generate_campaign_comparison.py	1	"""Generate Campaign Deep-Dive: Exzelon RA Agent vs Instantly.ai (.docx).	"""Generate Campaign Deep-Dive: Neuraforz RA Agent vs Instantly.ai (.docx).
+RENAME	scripts/generate_campaign_comparison.py	4	- How Exzelon campaigns work (end-to-end flow)	- How Neuraforz campaigns work (end-to-end flow)
+KEEP/DEFER	scripts/generate_campaign_comparison.py	9	Produces: Campaign_Comparison_Instantly_vs_Exzelon.docx in project root.	
+RENAME	scripts/generate_campaign_comparison.py	104	def add_score_table(doc, category, exzelon_score, instantly_score, notes=""):	def add_score_table(doc, category, neuraforz_score, instantly_score, notes=""):
+RENAME	scripts/generate_campaign_comparison.py	114	# Exzelon score	# Neuraforz score
+RENAME	scripts/generate_campaign_comparison.py	115	ex_color = LIGHT_GREEN if exzelon_score >= instantly_score else LIGHT_RED	ex_color = LIGHT_GREEN if neuraforz_score >= instantly_score else LIGHT_RED
+RENAME	scripts/generate_campaign_comparison.py	117	set_cell_text(cells[1], f"Exzelon: {exzelon_score}/10", bold=True, size=10,	set_cell_text(cells[1], f"Neuraforz: {neuraforz_score}/10", bold=True, size=10,
+RENAME	scripts/generate_campaign_comparison.py	118	color="166534" if exzelon_score >= instantly_score else "991B1B")	color="166534" if neuraforz_score >= instantly_score else "991B1B")
+RENAME	scripts/generate_campaign_comparison.py	121	in_color = LIGHT_GREEN if instantly_score >= exzelon_score else LIGHT_RED	in_color = LIGHT_GREEN if instantly_score >= neuraforz_score else LIGHT_RED
+RENAME	scripts/generate_campaign_comparison.py	124	color="166534" if instantly_score >= exzelon_score else "991B1B")	color="166534" if instantly_score >= neuraforz_score else "991B1B")
+RENAME	scripts/generate_campaign_comparison.py	167	subtitle = doc.add_heading("Exzelon RA Agent vs Instantly.ai", level=1)	subtitle = doc.add_heading("Neuraforz RA Agent vs Instantly.ai", level=1)
+RENAME	scripts/generate_campaign_comparison.py	184	"2. How Exzelon Campaigns Work (End-to-End Flow)",	"2. How Neuraforz Campaigns Work (End-to-End Flow)",
+RENAME	scripts/generate_campaign_comparison.py	221	"This document provides a comprehensive deep-dive into Exzelon RA Agent's campaign system, "	"This document provides a comprehensive deep-dive into Neuraforz RA Agent's campaign system, "
+RENAME	scripts/generate_campaign_comparison.py	233	["Exzelon RA Agent", "7.5/10",	["Neuraforz RA Agent", "7.5/10",
+RENAME	scripts/generate_campaign_comparison.py	244	"Key Finding: Exzelon's campaign engine is architecturally superior in safety and AI governance "	"Key Finding: Neuraforz's campaign engine is architecturally superior in safety and AI governance "
+RENAME	scripts/generate_campaign_comparison.py	253	# 2. HOW EXZELON CAMPAIGNS WORK	# 2. HOW NEURAFORZ CAMPAIGNS WORK
+RENAME	scripts/generate_campaign_comparison.py	255	add_heading(doc, "2. How Exzelon Campaigns Work", level=1)	add_heading(doc, "2. How Neuraforz Campaigns Work", level=1)
+RENAME	scripts/generate_campaign_comparison.py	261	"Every campaign in Exzelon follows a strict state machine with 5 states and defined transitions:"	"Every campaign in Neuraforz follows a strict state machine with 5 states and defined transitions:"
+KEEP/DEFER	scripts/generate_campaign_comparison.py	319	"Exzelon has a unique 'Centralized Send Gate' — every email-sending path in the system "	
+RENAME	scripts/generate_campaign_comparison.py	386	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_31)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_31)
+RENAME	scripts/generate_campaign_comparison.py	402	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_32)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_32)
+RENAME	scripts/generate_campaign_comparison.py	414	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_33)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_33)
+RENAME	scripts/generate_campaign_comparison.py	429	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_34)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_34)
+RENAME	scripts/generate_campaign_comparison.py	442	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_35)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_35)
+RENAME	scripts/generate_campaign_comparison.py	462	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_36)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_36)
+RENAME	scripts/generate_campaign_comparison.py	479	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_37)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_37)
+RENAME	scripts/generate_campaign_comparison.py	494	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_38)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_38)
+RENAME	scripts/generate_campaign_comparison.py	510	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_39)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_39)
+RENAME	scripts/generate_campaign_comparison.py	522	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_310)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_310)
+RENAME	scripts/generate_campaign_comparison.py	533	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_311)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_311)
+RENAME	scripts/generate_campaign_comparison.py	545	add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_312)	add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_312)
+KEEP/DEFER	scripts/generate_campaign_comparison.py	558	["Personalization & Content", "9", "7", "Exzelon has Jinja2 + humanizer + fingerprint"],	
+KEEP/DEFER	scripts/generate_campaign_comparison.py	559	["Send Scheduling & Timing", "8", "7", "Exzelon has send-time optimizer + smart throttle"],	
+KEEP/DEFER	scripts/generate_campaign_comparison.py	560	["Deliverability & Safety", "9", "8", "Exzelon has send gate + 5 safety controls"],	
+KEEP/DEFER	scripts/generate_campaign_comparison.py	562	["Contact Management", "8", "7", "Exzelon has auto-enrollment + enrichment"],	
+KEEP/DEFER	scripts/generate_campaign_comparison.py	563	["AI & Automation", "10", "7", "Exzelon has orchestrator + safety + audit + resilience"],	
+KEEP/DEFER	scripts/generate_campaign_comparison.py	566	["Team & Collaboration", "8", "7", "Exzelon has multi-tenant + 3-layer permissions"],	
+RENAME	scripts/generate_campaign_comparison.py	569	add_styled_table(doc, ["Category", "Exzelon /10", "Instantly /10", "Notes"], scorecard_rows)	add_styled_table(doc, ["Category", "Neuraforz /10", "Instantly /10", "Notes"], scorecard_rows)
+RENAME	scripts/generate_campaign_comparison.py	579	add_para(doc, f"Exzelon Total: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)", bold=True, size=12)	add_para(doc, f"Neuraforz Total: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)", bold=True, size=12)
+RENAME	scripts/generate_campaign_comparison.py	588	add_para(doc, f"Exzelon leads in {wins} categories, Instantly leads in {losses}, tied in {ties}", size=10)	add_para(doc, f"Neuraforz leads in {wins} categories, Instantly leads in {losses}, tied in {ties}", size=10)
+RENAME	scripts/generate_campaign_comparison.py	590	f"Exzelon's strengths: AI & Automation (10), Deliverability & Safety (9), "	f"Neuraforz's strengths: AI & Automation (10), Deliverability & Safety (9), "
+RENAME	scripts/generate_campaign_comparison.py	785	"With Phase 1 + Phase 2 completed (~164h, ~6 weeks), Exzelon's campaign system would "	"With Phase 1 + Phase 2 completed (~164h, ~6 weeks), Neuraforz's campaign system would "
+KEEP/DEFER	scripts/generate_campaign_comparison.py	793	"Campaign_Comparison_Instantly_vs_Exzelon.docx"	
+RENAME	scripts/generate_campaign_comparison.py	797	print(f"Exzelon Campaign Score: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)")	print(f"Neuraforz Campaign Score: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)")
+RENAME	scripts/generate_candidate_matching_design.js	67	body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Exzelon RA Agent  ·  Planning & Design Document  ·  v1.0  ·  2026-07-21', size: 20, color: GRAY })] }));	body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Neuraforz RA Agent  ·  Planning & Design Document  ·  v1.0  ·  2026-07-21', size: 20, color: GRAY })] }));
+RENAME	scripts/generate_candidate_matching_design.js	73	T('This document specifies a new capability for the Exzelon RA Agent: for each sourced job posting (a hiring req at a target company), automatically find '),	T('This document specifies a new capability for the Neuraforz RA Agent: for each sourced job posting (a hiring req at a target company), automatically find '),
+RENAME	scripts/generate_candidate_matching_design.js	94	body.push(P([T('Today the RA Agent sources job postings and pitches the '), T('hiring company', { bold: true }), T(' (the job poster / decision-maker) on Exzelon’s staffing services. This feature adds	body.push(P([T('Today the RA Agent sources job postings and pitches the '), T('hiring company', { bold: true }), T(' (the job poster / decision-maker) on Neuraforz’s staffing services. This feature ad
+RENAME	scripts/generate_candidate_matching_design.js	364	creator: 'Exzelon RA Agent',	creator: 'Neuraforz RA Agent',
+RENAME	scripts/generate_candidate_matching_design.js	396	new TextRun({ text: 'Exzelon RA Agent — Candidate Matching Design (Confidential)', size: 16, color: GRAY }),	new TextRun({ text: 'Neuraforz RA Agent — Candidate Matching Design (Confidential)', size: 16, color: GRAY }),
+KEEP/DEFER	scripts/generate_comparison_doc.py	4	Produces: Instantly_vs_Exzelon_Comparison.docx in project root.	
+RENAME	scripts/generate_comparison_doc.py	97	def add_score_table(doc, category, instantly_score, exzelon_score, max_score=10):	def add_score_table(doc, category, instantly_score, neuraforz_score, max_score=10):
+RENAME	scripts/generate_comparison_doc.py	112	color = RED if exzelon_score < instantly_score else GREEN	color = RED if neuraforz_score < instantly_score else GREEN
+RENAME	scripts/generate_comparison_doc.py	113	run = p.add_run(f"NeuraLeads {exzelon_score}/{max_score}")	run = p.add_run(f"NeuraLeads {neuraforz_score}/{max_score}")
+RENAME	scripts/generate_comparison_doc.py	227	exzelon_total = sum(s[2] for s in scores)	neuraforz_total = sum(s[2] for s in scores)
+RENAME	scripts/generate_comparison_doc.py	232	run = p.add_run(f"NeuraLeads AI {exzelon_total}/{len(scores)*10} ({exzelon_total*100//(len(scores)*10)}%)")	run = p.add_run(f"NeuraLeads AI {neuraforz_total}/{len(scores)*10} ({neuraforz_total*100//(len(scores)*10)}%)")
+KEEP/DEFER	scripts/generate_comparison_doc.py	777	output_path = os.path.join(os.path.dirname(__file__), "..", "Instantly_vs_Exzelon_Comparison.docx")	
+KEEP/DEFER	scripts/generate_comparison_doc_v3.py	9	Produces: Instantly_vs_Exzelon_Comparison_V3.docx in project root.	
+RENAME	scripts/generate_comparison_doc_v3.py	209	exzelon_total = sum(s[2] for s in scores)	neuraforz_total = sum(s[2] for s in scores)
+RENAME	scripts/generate_comparison_doc_v3.py	216	run = p.add_run(f"NeuraLeads AI {exzelon_total}/{max_total} ({exzelon_total*100//max_total}%)")	run = p.add_run(f"NeuraLeads AI {neuraforz_total}/{max_total} ({neuraforz_total*100//max_total}%)")
+RENAME	scripts/generate_comparison_doc_v3.py	226	f"NeuraLeads moved from 126/140 (V2) to {exzelon_total}/{max_total} (V3) with "	f"NeuraLeads moved from 126/140 (V2) to {neuraforz_total}/{max_total} (V3) with "
+KEEP/DEFER	scripts/generate_comparison_doc_v3.py	847	output_path = os.path.join(os.path.dirname(__file__), "..", "Instantly_vs_Exzelon_Comparison_V3.docx")	
+RENAME	scripts/generate_deliverability_gaps_doc.py	4	of the Exzelon RA Agent, grouped by priority (CRITICAL/HIGH/MEDIUM/LOW) with	of the Neuraforz RA Agent, grouped by priority (CRITICAL/HIGH/MEDIUM/LOW) with
+RENAME	scripts/generate_deliverability_gaps_doc.py	189	run = subtitle.add_run("Exzelon RA Agent \u2014 Comprehensive Audit & Remediation Plan")	run = subtitle.add_run("Neuraforz RA Agent \u2014 Comprehensive Audit & Remediation Plan")
+RENAME	scripts/generate_deliverability_gaps_doc.py	248	"This audit evaluates the Exzelon RA Agent's email deliverability infrastructure and "	"This audit evaluates the Neuraforz RA Agent's email deliverability infrastructure and "
+KEEP/DEFER	scripts/generate_sme_doc.py	925	output_path = os.path.join(output_dir, 'Exzelon_RA_Agent_SME_Assessment.docx')	
+KEEP/DEFER	scripts/generate_sop_v1.py	7	Produces: Exzelon_RA_Agent_SOP_v1.docx in project root (C:\Ali\Rizwan-Taiyab\Exzelon\AI-Agent-RA\)	
+KEEP/DEFER	scripts/generate_sop_v1.py	26	# Output goes to the parent directory (C:\Ali\Rizwan-Taiyab\Exzelon\AI-Agent-RA\)	
+KEEP/DEFER	scripts/generate_sop_v1.py	28	OUTPUT_PATH = os.path.join(OUTPUT_DIR, "Exzelon_RA_Agent_SOP_v1.docx")	
+KEEP/DEFER	scripts/generate_sop_v1.py	1423	["Backend Service", "exzelon-api (4 uvicorn workers, port 8000)"],	
+KEEP/DEFER	scripts/generate_sop_v1.py	1424	["Frontend Service", "exzelon-web (Next.js production, port 3000)"],	
+KEEP/DEFER	scripts/generate_sop_v1.py	1427	["Database", "MySQL 8.0 (user: ra_user, DB: exzelon_ra_agent)"],	
+KEEP/DEFER	scripts/generate_sop_v2.py	13	Produces: Exzelon_RA_Agent_SOP.docx in parent directory	
+KEEP/DEFER	scripts/generate_sop_v2.py	57	OUTPUT_PATH = os.path.join(OUTPUT_DIR, "Exzelon_RA_Agent_SOP.docx")	
+KEEP/DEFER	scripts/generate_sop_v2.py	390	["Backend Service", "exzelon-api (4 uvicorn workers, port 8000)"],	
+KEEP/DEFER	scripts/generate_sop_v2.py	391	["Frontend Service", "exzelon-web (Next.js production, port 3000)"],	
+KEEP/DEFER	scripts/generate_sop_v2.py	394	["Database", "MySQL 8.0 (user: ra_user, DB: exzelon_ra_agent)"],	
+RENAME	scripts/generate_test_report.py	274	run = subtitle.add_run("Exzelon RA Agent — NeuraLeads AI")	run = subtitle.add_run("Neuraforz RA Agent — NeuraLeads AI")
+KEEP/DEFER	scripts/generate_test_report.py	356	("Tenant", "Exzelon (tenant_id=1)"),	
+RENAME	scripts/generate_test_report.py	566	print("  Exzelon RA Agent — NeuraLeads AI")	print("  Neuraforz RA Agent — NeuraLeads AI")
+KEEP/DEFER	scripts/migrate_to_exzelon.py	2	Data migration script: cold_email_ai_agent → exzelon_ra_agent	
+KEEP/DEFER	scripts/migrate_to_exzelon.py	4	Reads from the source database (READ ONLY), creates exzelon_ra_agent database,	
+PARTIAL	scripts/migrate_to_exzelon.py	13	python scripts/migrate_to_exzelon.py [--source-db cold_email_ai_agent] [--target-db exzelon_ra_agent]	python scripts/migrate_to_neuraforz.py [--source-db cold_email_ai_agent] [--target-db exzelon_ra_agent]
+KEEP/DEFER	scripts/migrate_to_exzelon.py	235	parser = argparse.ArgumentParser(description="Migrate cold_email_ai_agent to exzelon_ra_agent")	
+KEEP/DEFER	scripts/migrate_to_exzelon.py	237	parser.add_argument("--target-db", default="exzelon_ra_agent", help="Target database name")	
+KEEP/DEFER	scripts/seed_inbox.py	28	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	47	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	63	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	79	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	95	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	111	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	127	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	143	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	156	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	172	"to_email": "outreach@exzelon.com",	
+KEEP/DEFER	scripts/seed_inbox.py	202	raw_message_id=f"msg-{msg_id}@exzelon.com",	
+KEEP/DEFER	scripts/validate_fantastic_jobs.py	5	Exzelon ICP (US, 1-200 employees, non-IT/non-staffing/non-healthcare, direct	
+KEEP/DEFER	scripts/vps_diag.py	5	os.chdir("/opt/exzelon-ra-agent/backend")	

@@ -1,5 +1,12 @@
 # Plan WIP
 
+## PLATFORM REBRAND EXZELON -> NEURAFORZ (2026-12-04) — branch chore/rebrand-neuraforz
+> Full plan: `Plan_Rebrand_Neuraforz.md`. Exzelon stays as client (Tenant #1). Phase 1 (code/docs) done locally,
+> uncommitted pending test results; NEXT: commit, bind GitHub account, PR. Phase 2 (prod infra) needs a Chicago window.
+- [x] 1. Phase 1 rename (224 lines, 56 files) + webhook dual-header + seed password fix + guard tests
+- [ ] 2. Commit + PR (GitHub account binding needed)
+- [ ] 3. Phase 2 prod infra / Phase 3 repo + move clone to ~/Ali/Neuraforz/NeuraLeads / Phase 4 RP header
+
 ## WARMUP DAY ONCE PER CALENDAR DAY (2026-11-13) — branch bugfix/warmup-day-once-per-day
 > Every assessment advanced warmup_days_completed, so manual "Run Assessment" skipped ramp days (~1,000 manual runs Mar-Sep).
 - [x] 1. assess_mailbox: advance only while day <= calendar days since warmup_started_at (legacy rows w/o start date unchanged)

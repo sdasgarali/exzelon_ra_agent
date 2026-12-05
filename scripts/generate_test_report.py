@@ -271,7 +271,7 @@ def generate_report(modules):
 
     subtitle = doc.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = subtitle.add_run("Exzelon RA Agent — NeuraLeads AI")
+    run = subtitle.add_run("Neuraforz RA Agent — NeuraLeads AI")
     run.font.size = Pt(16)
     run.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
@@ -563,7 +563,7 @@ def generate_report(modules):
 def main():
     print("=" * 60)
     print("  E2E Test Report Generator")
-    print("  Exzelon RA Agent — NeuraLeads AI")
+    print("  Neuraforz RA Agent — NeuraLeads AI")
     print("=" * 60)
     print()
 

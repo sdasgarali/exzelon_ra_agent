@@ -15,7 +15,7 @@ _LOGO_IMG_RE = re.compile(r"<img\b[^>]*\{\{logo_url\}\}[^>]*>", re.IGNORECASE)
 def tenant_logo_url(db: Session, tenant_id: Optional[int]) -> str:
     """The workspace's own logo (white-label brand logo first, then profile logo).
 
-    Empty when none is set — there is deliberately no platform/Exzelon fallback:
+    Empty when none is set — there is deliberately no platform/Neuraforz fallback:
     a customer's emails must never carry another company's logo.
     """
     if not tenant_id:

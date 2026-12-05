@@ -1,4 +1,4 @@
-# Disaster Recovery Runbook — Exzelon RA Agent (NeuraLeads)
+# Disaster Recovery Runbook — Neuraforz RA Agent (NeuraLeads)
 
 > Owner: platform team · Last updated: 2026-10-12 (Plan_Launch_Readiness_6 B1-B4, M3-M5; was ELR-018)
 > Scope: recover the production service (`neuraleads.ai`, VPS `187.124.74.175`)

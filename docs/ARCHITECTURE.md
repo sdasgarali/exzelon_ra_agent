@@ -1209,9 +1209,9 @@ http://localhost:3003
 
 ### Default Credentials
 ```
-Admin: admin@exzelon.com / admin123
-Operator: operator@exzelon.com / operator123
-Viewer: viewer@exzelon.com / viewer123
+Admin: admin@neuraforz.com / admin123
+Operator: operator@neuraforz.com / operator123
+Viewer: viewer@neuraforz.com / viewer123
 ```
 
 ### Docker Commands

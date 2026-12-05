@@ -383,7 +383,13 @@ async def resource_pool_webhook(request: Request, db: Session = Depends(get_db))
     back to the originating lead + source + campaign. Idempotent per RP entity.
     """
     raw = await request.body()
-    provided_sig = request.headers.get("X-Exzelon-Signature", "")
+    # X-Neuraforz-Signature/Event are current; X-Exzelon-Signature/Event are the pre-rebrand names, still accepted
+    # until Resource Pool is switched over (Plan_Rebrand_Neuraforz.md, Phase 4).
+    provided_sig = request.headers.get("X-Neuraforz-Signature", "")
+    legacy_header = False
+    if not provided_sig:
+        provided_sig = request.headers.get("X-Exzelon-Signature", "")
+        legacy_header = bool(provided_sig)
 
     secret = (get_tenant_setting(db, "resourcepool_webhook_secret", tenant_id=1, default="") or "").strip()
     if not secret:
@@ -392,13 +398,17 @@ async def resource_pool_webhook(request: Request, db: Session = Depends(get_db))
     expected = hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
     if not (provided_sig and hmac.compare_digest(expected, provided_sig)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid signature")
+    if legacy_header:
+        logger.warning("Resource Pool webhook used deprecated X-Exzelon-Signature header; "
+                       "switch the sender to X-Neuraforz-Signature")
 
     try:
         envelope = json.loads(raw)
     except (ValueError, TypeError):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Malformed JSON")
 
-    event = envelope.get("event") or request.headers.get("X-Exzelon-Event", "")
+    event = envelope.get("event") or (
+        request.headers.get("X-Neuraforz-Event") or request.headers.get("X-Exzelon-Event", ""))
     data = envelope.get("data") or {}
     if event not in _RP_ATTR_EVENTS:
         return {"ok": True, "ignored": event}  # ack unknown/unsubscribed events

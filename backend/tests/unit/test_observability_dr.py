@@ -25,6 +25,6 @@ def test_sha256_file_matches_hashlib(tmp_path):
     import hashlib
     from app.services.backup_service import _sha256_file
     f = tmp_path / "x.bin"
-    payload = b"exzelon-backup-bytes" * 100
+    payload = b"neuraforz-backup-bytes" * 100
     f.write_bytes(payload)
     assert _sha256_file(f) == hashlib.sha256(payload).hexdigest()

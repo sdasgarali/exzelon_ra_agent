@@ -3,7 +3,7 @@
 # Plan — MySQL → Supabase (Postgres) Migration
 
 > Status: DRAFT, awaiting approval. Nothing implemented yet.
-> Owner: Exzelon RA Agent (NeuraLeads). Created 2026-09-17.
+> Owner: Neuraforz RA Agent (NeuraLeads). Created 2026-09-17.
 
 ## 0. What we are moving
 

@@ -1,7 +1,7 @@
 # Master Plan — Enterprise Subscription Launch Remediation
 
 > Companion to `Master_Plan.md` (product vision) and `Enterprise_Launch_Readiness_Report_2026-08-25.md` (findings).
-> Scope: everything that must be true before Exzelon RA Agent (NeuraLeads) can be sold as a **commercial enterprise subscription** product.
+> Scope: everything that must be true before Neuraforz RA Agent (NeuraLeads) can be sold as a **commercial enterprise subscription** product.
 > Ticket scheme: **ELR-NNN** (Enterprise Launch Readiness). Each ticket → maps to a finding ID from the readiness report and a REQ-XXX.
 
 ---

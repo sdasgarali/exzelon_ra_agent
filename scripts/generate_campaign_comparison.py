@@ -1,7 +1,7 @@
-"""Generate Campaign Deep-Dive: Exzelon RA Agent vs Instantly.ai (.docx).
+"""Generate Campaign Deep-Dive: Neuraforz RA Agent vs Instantly.ai (.docx).
 
 Comprehensive campaign system comparison with:
-- How Exzelon campaigns work (end-to-end flow)
+- How Neuraforz campaigns work (end-to-end flow)
 - Feature-by-feature comparison against Instantly.ai
 - Improvement areas with priority and effort estimates
 
@@ -101,7 +101,7 @@ def add_styled_table(doc, headers, rows, header_bg=HEADER_BG):
     return table
 
 
-def add_score_table(doc, category, exzelon_score, instantly_score, notes=""):
+def add_score_table(doc, category, neuraforz_score, instantly_score, notes=""):
     """Add a single-row score comparison."""
     table = doc.add_table(rows=1, cols=4)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -111,17 +111,17 @@ def add_score_table(doc, category, exzelon_score, instantly_score, notes=""):
     set_cell_text(cells[0], category, bold=True, size=10)
     set_cell_shading(cells[0], "F3F4F6")
 
-    # Exzelon score
-    ex_color = LIGHT_GREEN if exzelon_score >= instantly_score else LIGHT_RED
+    # Neuraforz score
+    ex_color = LIGHT_GREEN if neuraforz_score >= instantly_score else LIGHT_RED
     set_cell_shading(cells[1], ex_color)
-    set_cell_text(cells[1], f"Exzelon: {exzelon_score}/10", bold=True, size=10,
-                  color="166534" if exzelon_score >= instantly_score else "991B1B")
+    set_cell_text(cells[1], f"Neuraforz: {neuraforz_score}/10", bold=True, size=10,
+                  color="166534" if neuraforz_score >= instantly_score else "991B1B")
 
     # Instantly score
-    in_color = LIGHT_GREEN if instantly_score >= exzelon_score else LIGHT_RED
+    in_color = LIGHT_GREEN if instantly_score >= neuraforz_score else LIGHT_RED
     set_cell_shading(cells[2], in_color)
     set_cell_text(cells[2], f"Instantly: {instantly_score}/10", bold=True, size=10,
-                  color="166534" if instantly_score >= exzelon_score else "991B1B")
+                  color="166534" if instantly_score >= neuraforz_score else "991B1B")
 
     set_cell_text(cells[3], notes, size=9)
 
@@ -164,7 +164,7 @@ def generate_document():
         run.font.size = Pt(28)
         run.font.color.rgb = RGBColor.from_string(DARK)
 
-    subtitle = doc.add_heading("Exzelon RA Agent vs Instantly.ai", level=1)
+    subtitle = doc.add_heading("Neuraforz RA Agent vs Instantly.ai", level=1)
     for run in subtitle.runs:
         run.font.size = Pt(18)
         run.font.color.rgb = RGBColor.from_string(BLUE)
@@ -181,7 +181,7 @@ def generate_document():
     add_heading(doc, "Table of Contents", level=1)
     toc_items = [
         "1. Executive Summary",
-        "2. How Exzelon Campaigns Work (End-to-End Flow)",
+        "2. How Neuraforz Campaigns Work (End-to-End Flow)",
         "   2.1 Campaign Lifecycle",
         "   2.2 Sequence Engine Architecture",
         "   2.3 Safety & Compliance Layer",
@@ -218,7 +218,7 @@ def generate_document():
     add_heading(doc, "1. Executive Summary", level=1)
 
     add_para(doc, (
-        "This document provides a comprehensive deep-dive into Exzelon RA Agent's campaign system, "
+        "This document provides a comprehensive deep-dive into Neuraforz RA Agent's campaign system, "
         "comparing it feature-by-feature against Instantly.ai — the market-leading cold email platform. "
         "The analysis covers campaign creation, sequence execution, deliverability controls, AI integration, "
         "analytics, and identifies 23 improvement areas with effort estimates."
@@ -230,7 +230,7 @@ def generate_document():
     add_para(doc, "Overall Campaign Capability Scores:", bold=True, size=11)
     summary_rows = [
         ["Platform", "Score", "Strengths", "Gaps"],
-        ["Exzelon RA Agent", "7.5/10",
+        ["Neuraforz RA Agent", "7.5/10",
          "AI governance, safety controls, send gate, multi-tenant, preview mode",
          "No visual builder, no open tracking in conditions, limited multi-channel"],
         ["Instantly.ai", "8.5/10",
@@ -241,7 +241,7 @@ def generate_document():
 
     doc.add_paragraph()
     add_para(doc, (
-        "Key Finding: Exzelon's campaign engine is architecturally superior in safety and AI governance "
+        "Key Finding: Neuraforz's campaign engine is architecturally superior in safety and AI governance "
         "(send gate, campaign safety, AI orchestrator, content fingerprinting), but Instantly leads in "
         "user experience, visual campaign building, inbox placement testing, and multi-channel execution. "
         "Closing the gap requires 5 critical improvements and 8 high-priority enhancements."
@@ -250,15 +250,15 @@ def generate_document():
     doc.add_page_break()
 
     # ════════════════════════════════════════════════════════════════
-    # 2. HOW EXZELON CAMPAIGNS WORK
+    # 2. HOW NEURAFORZ CAMPAIGNS WORK
     # ════════════════════════════════════════════════════════════════
-    add_heading(doc, "2. How Exzelon Campaigns Work", level=1)
+    add_heading(doc, "2. How Neuraforz Campaigns Work", level=1)
 
     # 2.1 Campaign Lifecycle
     add_heading(doc, "2.1 Campaign Lifecycle", level=2)
 
     add_para(doc, (
-        "Every campaign in Exzelon follows a strict state machine with 5 states and defined transitions:"
+        "Every campaign in Neuraforz follows a strict state machine with 5 states and defined transitions:"
     ), size=10)
 
     lifecycle_rows = [
@@ -383,7 +383,7 @@ def generate_document():
         ["Auto-enrollment rules", "[WIN] Rule-based auto-enrollment (validation, priority, state, score, source)", "[PARTIAL] List-based enrollment, no rule engine"],
         ["Enrollment preview", "[WIN] Preview matching contacts before enrolling", "[LOSE] No enrollment preview"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_31)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_31)
 
     # 3.2 Sequence Builder & Step Types
     add_heading(doc, "3.2 Sequence Builder & Step Types", level=2)
@@ -399,7 +399,7 @@ def generate_document():
         ["Reply-to-thread", "[WIN] Per-step toggle (reply_to_thread boolean)", "[TIE] Thread replies by default"],
         ["Template linking", "[WIN] Link step to email_template by template_id", "[PARTIAL] Copy from templates, no live linking"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_32)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_32)
 
     # 3.3 A/B Testing
     add_heading(doc, "3.3 A/B Testing & Optimization", level=2)
@@ -411,7 +411,7 @@ def generate_document():
         ["Per-step analytics", "[TIE] sent/opened/clicked/replied/bounced per step", "[TIE] Per-step performance metrics"],
         ["Winner selection", "[LOSE] Manual only", "[WIN] Automatic winner selection based on reply rates"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_33)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_33)
 
     # 3.4 Personalization & Content
     add_heading(doc, "3.4 Personalization & Content", level=2)
@@ -426,7 +426,7 @@ def generate_document():
         ["Spam score check", "[WIN] 106 trigger words + 6 regex patterns + link/image ratio", "[PARTIAL] SpamAssassin integration (inbox placement test)"],
         ["Unsubscribe footer", "[TIE] Auto-generated per-email with tracking_id", "[TIE] Auto-inserted unsubscribe link"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_34)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_34)
 
     # 3.5 Send Scheduling & Timing
     add_heading(doc, "3.5 Send Scheduling & Timing", level=2)
@@ -439,7 +439,7 @@ def generate_document():
         ["Smart throttle", "[WIN] Jittered daily limits (85-95%) + random inter-send delays", "[PARTIAL] Fixed limits per account"],
         ["Processing frequency", "[TIE] Every 2 minutes via APScheduler", "[TIE] Continuous processing"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_35)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_35)
 
     # 3.6 Deliverability & Safety
     add_heading(doc, "3.6 Deliverability & Safety", level=2)
@@ -459,7 +459,7 @@ def generate_document():
         ["Read emulation", "[TIE] IMAP read emulation for warmup emails", "[TIE] Human-like opens and scrolling simulation"],
         ["SISR (IP rotation)", "[PARTIAL] ISP-aware round-robin (model exists)", "[WIN] Dedicated IPs on Light Speed plan"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_36)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_36)
 
     # 3.7 Analytics & Reporting
     add_heading(doc, "3.7 Analytics & Reporting", level=2)
@@ -476,7 +476,7 @@ def generate_document():
         ["Export/download", "[LOSE] No analytics export", "[WIN] CSV export of campaign activities"],
         ["Real-time activity feed", "[PARTIAL] Via automation_events table", "[WIN] Real-time activity feed with filters"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_37)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_37)
 
     # 3.8 Contact Management
     add_heading(doc, "3.8 Contact Management & Enrollment", level=2)
@@ -491,7 +491,7 @@ def generate_document():
         ["Bounce auto-removal", "[TIE] Status change to BOUNCED", "[TIE] Auto-removal on bounce"],
         ["Contact enrichment", "[WIN] Enriched contact view with lead/company data", "[TIE] Basic contact details"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_38)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_38)
 
     # 3.9 AI & Automation
     add_heading(doc, "3.9 AI & Automation", level=2)
@@ -507,7 +507,7 @@ def generate_document():
         ["AI resilience", "[WIN] Retry + backoff + provider fallback chain", "[PARTIAL] Single-provider"],
         ["Webhook events", "[TIE] 8 event types with HMAC-SHA256 signing", "[TIE] Webhook delivery for campaign events"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_39)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_39)
 
     # 3.10 Integrations & API
     add_heading(doc, "3.10 Integrations & API", level=2)
@@ -519,7 +519,7 @@ def generate_document():
         ["Email verification", "[TIE] 7 providers (NeverBounce, ZeroBounce, Hunter, etc.)", "[TIE] Built-in verification (0.25 credits/address)"],
         ["B2B lead database", "[LOSE] No native lead database (uses external APIs)", "[WIN] 450M+ contacts with filters"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_310)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_310)
 
     # 3.11 Multi-Channel
     add_heading(doc, "3.11 Multi-Channel Support", level=2)
@@ -530,7 +530,7 @@ def generate_document():
         ["Phone/Calling", "[PARTIAL] Step type defined, Twilio integration exists", "[WIN] Native calling in Hyper CRM tier"],
         ["Multi-channel orchestration", "[LOSE] Single-channel (email) campaign engine", "[PARTIAL] SMS + Call in CRM, not in sequence builder"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_311)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_311)
 
     # 3.12 Team & Collaboration
     add_heading(doc, "3.12 Team & Collaboration", level=2)
@@ -542,7 +542,7 @@ def generate_document():
         ["Audit trail", "[WIN] Automation events log all actions", "[PARTIAL] Basic activity log"],
         ["Agency/white-label", "[LOSE] No white-label support", "[WIN] Multi-client setup, agency features"],
     ]
-    add_styled_table(doc, ["Feature", "Exzelon RA Agent", "Instantly.ai"], rows_312)
+    add_styled_table(doc, ["Feature", "Neuraforz RA Agent", "Instantly.ai"], rows_312)
 
     doc.add_page_break()
 
@@ -566,7 +566,7 @@ def generate_document():
         ["Team & Collaboration", "8", "7", "Exzelon has multi-tenant + 3-layer permissions"],
     ]
 
-    add_styled_table(doc, ["Category", "Exzelon /10", "Instantly /10", "Notes"], scorecard_rows)
+    add_styled_table(doc, ["Category", "Neuraforz /10", "Instantly /10", "Notes"], scorecard_rows)
 
     doc.add_paragraph()
 
@@ -576,7 +576,7 @@ def generate_document():
     ex_pct = round(ex_total / (len(scorecard_rows) * 10) * 100)
     in_pct = round(in_total / (len(scorecard_rows) * 10) * 100)
 
-    add_para(doc, f"Exzelon Total: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)", bold=True, size=12)
+    add_para(doc, f"Neuraforz Total: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)", bold=True, size=12)
     add_para(doc, f"Instantly Total: {in_total}/{len(scorecard_rows)*10} ({in_pct}%)", bold=True, size=12)
     add_para(doc, f"Gap: {in_total - ex_total} points", bold=True, size=12)
 
@@ -585,9 +585,9 @@ def generate_document():
     wins = sum(1 for r in scorecard_rows if int(r[1]) > int(r[2]))
     losses = sum(1 for r in scorecard_rows if int(r[1]) < int(r[2]))
     ties = sum(1 for r in scorecard_rows if int(r[1]) == int(r[2]))
-    add_para(doc, f"Exzelon leads in {wins} categories, Instantly leads in {losses}, tied in {ties}", size=10)
+    add_para(doc, f"Neuraforz leads in {wins} categories, Instantly leads in {losses}, tied in {ties}", size=10)
     add_para(doc, (
-        f"Exzelon's strengths: AI & Automation (10), Deliverability & Safety (9), "
+        f"Neuraforz's strengths: AI & Automation (10), Deliverability & Safety (9), "
         f"Personalization & Content (9). Instantly's strengths: Analytics (9), "
         f"Campaign Creation (9), A/B Testing (9), Integrations (9)."
     ), size=10)
@@ -782,7 +782,7 @@ def generate_document():
 
     doc.add_paragraph()
     add_para(doc, (
-        "With Phase 1 + Phase 2 completed (~164h, ~6 weeks), Exzelon's campaign system would "
+        "With Phase 1 + Phase 2 completed (~164h, ~6 weeks), Neuraforz's campaign system would "
         "achieve approximate parity with Instantly.ai on UX and analytics while maintaining its "
         "lead in AI governance, safety controls, and multi-tenant architecture."
     ), size=10, bold=True)
@@ -794,7 +794,7 @@ def generate_document():
     )
     doc.save(output_path)
     print(f"Document saved to: {os.path.abspath(output_path)}")
-    print(f"Exzelon Campaign Score: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)")
+    print(f"Neuraforz Campaign Score: {ex_total}/{len(scorecard_rows)*10} ({ex_pct}%)")
     print(f"Instantly Campaign Score: {in_total}/{len(scorecard_rows)*10} ({in_pct}%)")
     return output_path
 
