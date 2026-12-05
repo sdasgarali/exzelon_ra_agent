@@ -33,7 +33,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
     <div className={`${archivo.variable} light-only font-archivo marketing-gradient-bg min-h-screen overflow-x-clip`}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <Navbar />
       <main>{children}</main>

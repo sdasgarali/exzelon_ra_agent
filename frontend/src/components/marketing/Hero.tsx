@@ -49,12 +49,15 @@ export default function Hero() {
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
               href="/signup"
+              id="hero-cta"
+              data-cta="hero"
               className="rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 shadow-[0_1px_0_rgba(0,0,0,0.06)] transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Start free
             </Link>
             <Link
               href="#pipeline"
+              data-cta="hero-secondary"
               className="rounded-lg border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:border-white/50 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               How the gate works

@@ -77,6 +77,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/signup"
+                data-cta="nav"
                 className="bg-white hover:bg-white/90 text-brand-700 font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors"
               >
                 Start free
@@ -132,6 +133,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href="/signup"
+                  data-cta="nav-mobile"
                   onClick={() => setMobileOpen(false)}
                   className="block text-center bg-primary-500 hover:bg-primary-400 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors"
                 >

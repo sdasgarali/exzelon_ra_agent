@@ -3,6 +3,9 @@ import Link from 'next/link'
 import Hero from '@/components/marketing/Hero'
 import FeatureGrid from '@/components/marketing/FeatureGrid'
 import FeatureShowcase from '@/components/marketing/FeatureShowcase'
+import InlineCTA from '@/components/marketing/InlineCTA'
+import LandingFAQ from '@/components/marketing/LandingFAQ'
+import StickyMobileCTA from '@/components/marketing/StickyMobileCTA'
 import { OG_IMAGE } from '@/lib/og-image'
 
 export const metadata: Metadata = {
@@ -143,7 +146,7 @@ function WhySwitch() {
 
 function Close() {
   return (
-    <section className="bg-brand-600 px-6 py-20 lg:py-28">
+    <section id="close-cta" className="bg-brand-600 px-6 py-20 lg:py-28">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="max-w-[18ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-white">
@@ -158,12 +161,14 @@ function Close() {
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           <Link
             href="/signup"
+            data-cta="close"
             className="rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Start free
           </Link>
           <Link
             href="/pricing"
+            data-cta="close-pricing"
             className="rounded-lg border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:border-white/50 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             See pricing
@@ -181,10 +186,26 @@ export default function LandingPage() {
       <div id="pipeline">
         <FeatureGrid />
       </div>
+      <InlineCTA
+        position="after-specs"
+        lead="Every figure above is real configuration, not a slide. Run it on your own ICP and read the report before anything sends."
+      />
       <FeatureShowcase />
+      <InlineCTA
+        tone="paper-100"
+        position="after-gate"
+        lead="Domain reputation is the one asset you can't buy back. Start on the free plan and watch the gate work on your own data."
+      />
       <Integrations />
       <WhySwitch />
+      <InlineCTA
+        tone="paper-100"
+        position="after-why"
+        lead="One flat price for the whole team, and the free plan never expires. Try it on your own ICP before you consolidate anything."
+      />
+      <LandingFAQ />
       <Close />
+      <StickyMobileCTA />
     </>
   )
 }
