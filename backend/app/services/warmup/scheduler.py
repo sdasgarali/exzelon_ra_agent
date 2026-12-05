@@ -1266,7 +1266,7 @@ def _is_scheduler_running_in_another_worker() -> bool:
         return False
     try:
         import fcntl
-        lock_path = "/tmp/exzelon-scheduler.lock"
+        lock_path = "/tmp/neuraforz-scheduler.lock"
         fd = open(lock_path, "r")
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)

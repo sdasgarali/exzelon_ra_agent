@@ -17,8 +17,12 @@ logger = structlog.get_logger()
 BACKUP_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "backups"
 BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
+# New dumps use BACKUP_PREFIX. Dumps written before the Exzelon -> Neuraforz rebrand
+# (exzelon_ra_agent_*) stay listable, restorable and subject to retention.
+BACKUP_PREFIX = "neuraforz_ra_agent_"
 # Filename pattern for validation (prevents path traversal)
-FILENAME_PATTERN = re.compile(r"^exzelon_ra_agent_\d{8}_\d{6}\.sql\.gz$")
+FILENAME_PATTERN = re.compile(r"^(?:neuraforz|exzelon)_ra_agent_\d{8}_\d{6}\.sql\.gz$")
+_BACKUP_GLOB = "*_ra_agent_*.sql.gz"
 
 # Integrity sanity floor for a dump (B3). Prod dumps are ~19 MB gzipped; anything
 # under 1 MB means mysqldump stopped early or dumped an empty/wrong schema.
@@ -50,7 +54,7 @@ def _format_size(size_bytes: int) -> str:
 
 
 def _parse_timestamp_from_filename(filename: str) -> Optional[datetime]:
-    """Extract datetime from backup filename like exzelon_ra_agent_20260301_143000.sql.gz."""
+    """Extract datetime from backup filename like neuraforz_ra_agent_20260301_143000.sql.gz."""
     match = re.search(r"(\d{8})_(\d{6})", filename)
     if not match:
         return None
@@ -231,7 +235,7 @@ def effective_retention_days(setting_value) -> int:
 def latest_backup_time() -> Optional[datetime]:
     """Local time of the newest valid local backup (from its filename), or None."""
     newest = None
-    for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):
+    for p in BACKUP_DIR.glob(_BACKUP_GLOB):
         if not FILENAME_PATTERN.match(p.name):
             continue
         ts = _parse_timestamp_from_filename(p.name)
@@ -246,7 +250,7 @@ def create_backup() -> dict:
     Returns dict with {filename, size_bytes, size_human, created_at}.
     """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"exzelon_ra_agent_{timestamp}.sql.gz"
+    filename = f"{BACKUP_PREFIX}{timestamp}.sql.gz"
     backup_path = BACKUP_DIR / filename
 
     # Build mysqldump command (password via env var, not CLI arg)
@@ -344,7 +348,7 @@ def create_backup() -> dict:
 def list_backups() -> list[dict]:
     """List all backup files, sorted newest first."""
     backups = []
-    for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):
+    for p in BACKUP_DIR.glob(_BACKUP_GLOB):
         if not FILENAME_PATTERN.match(p.name):
             continue
         ts = _parse_timestamp_from_filename(p.name)
@@ -451,7 +455,7 @@ def cleanup_old_backups(retention_days: int) -> int:
     """Delete backups older than retention_days. Returns count of deleted files."""
     cutoff = datetime.now() - timedelta(days=retention_days)
     deleted = 0
-    for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz"):
+    for p in BACKUP_DIR.glob(_BACKUP_GLOB):
         if not FILENAME_PATTERN.match(p.name):
             continue
         ts = _parse_timestamp_from_filename(p.name)
@@ -460,7 +464,7 @@ def cleanup_old_backups(retention_days: int) -> int:
             deleted += 1
             logger.info("Old backup cleaned up", filename=p.name)
     # Dumps that failed the integrity check are kept for inspection, then aged out.
-    for p in BACKUP_DIR.glob("exzelon_ra_agent_*.sql.gz.failed"):
+    for p in BACKUP_DIR.glob(_BACKUP_GLOB + ".failed"):
         ts = _parse_timestamp_from_filename(p.name)
         if ts and ts < cutoff:
             p.unlink(missing_ok=True)

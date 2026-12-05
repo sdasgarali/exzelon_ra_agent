@@ -40,7 +40,7 @@ docker-compose up api    # Backend only with dependencies
 - **Config**: `core/config.py` — Pydantic Settings from `.env`
 - **API routes**: `api/endpoints/` mounted under `/api/v1` via `api/router.py`
 - **Auth**: JWT (30-min access + 7-day refresh), Argon2, RBAC (built-in roles super_admin/admin/bdm/recruiter — `operator`→`bdm`, `viewer`→`recruiter` — plus per-tenant custom roles via `services/role_registry.py`), multi-tenant, email verification. Deps in `api/deps/auth.py`
-- **Database**: SQLAlchemy 2.0 ORM, MySQL (`exzelon_ra_agent` on localhost:3306). SQLite for testing.
+- **Database**: SQLAlchemy 2.0 ORM, MySQL (`neuraforz_ra_agent` on localhost:3306). SQLite for testing.
 
 ### Frontend (`frontend/src/`)
 - **App Router**: Next.js 14, dashboard pages under `app/dashboard/`
@@ -104,7 +104,7 @@ Tests use in-memory SQLite (overridden in `tests/conftest.py`). Fixtures provide
 ## Environment Setup
 
 1. Copy `.env.example` to `.env`
-2. Local dev: MySQL (`DB_TYPE=mysql`, `exzelon_ra_agent`), MySQL 8.x on localhost:3306
+2. Local dev: MySQL (`DB_TYPE=mysql`, `neuraforz_ra_agent`), MySQL 8.x on localhost:3306
 3. Frontend: `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:8000/api/v1`)
 4. Billing: set `BILLING_ENABLED=true`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` in `.env`
 
@@ -114,9 +114,9 @@ Tests use in-memory SQLite (overridden in `tests/conftest.py`). Fixtures provide
 |------|-------|
 | **URL** | `https://neuraleads.ai` |
 | **VPS** | `187.124.74.175` (Hostinger, Ubuntu 24.04) |
-| **App dir** | `/opt/exzelon-ra-agent/` |
-| **Deploy** | `./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"` |
-| **Services** | `exzelon-api` (port 8000), `exzelon-web` (port 3000), nginx, mysql, redis |
+| **App dir** | `/opt/neuraforz-ra-agent/` |
+| **Deploy** | `./deploy/vps_ssh.sh "bash /opt/neuraforz-ra-agent/deploy/deploy.sh"` |
+| **Services** | `neuraforz-api` (port 8000), `neuraforz-web` (port 3000), nginx, mysql, redis |
 
 For full deployment details (SSH, logs, nginx, systemd, rollback): **Read `CLAUDE_REFERENCE/deployment.md`**
 

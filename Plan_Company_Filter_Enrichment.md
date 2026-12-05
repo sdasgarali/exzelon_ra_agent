@@ -26,7 +26,7 @@
 
 ## Follow-ups (optional, not done)
 - Expose the 5 new gate settings in Settings → Source Tuning UI (currently defaults only).
-- Deploy: frontend rebuild + `systemctl restart exzelon-api exzelon-web`.
+- Deploy: frontend rebuild + `systemctl restart neuraforz-api neuraforz-web`.
 - Verify Groq key present on prod tenant-1 (else enrichment silently skips for JSearch/Adzuna/etc.).
 
 ## Acceptance

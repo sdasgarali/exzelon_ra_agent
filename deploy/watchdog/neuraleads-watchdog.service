@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 # Runs as root so it can drop to ra-user (runuser) for the backend alert CLI.
-ExecStart=/bin/bash /opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.sh
+ExecStart=/bin/bash /opt/neuraforz-ra-agent/deploy/watchdog/neuraleads-watchdog.sh
 EnvironmentFile=-/etc/default/neuraleads-watchdog
 StateDirectory=neuraleads-watchdog
 TimeoutStartSec=120

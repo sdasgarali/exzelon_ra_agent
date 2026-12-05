@@ -387,11 +387,11 @@ def appendix_c_architecture_v2(doc):
     rows = [
         ["Host", "187.124.74.175 (Hostinger, 4 vCPU, 16GB RAM, 193GB disk)"],
         ["Domain", "https://ra.partnerwithus.tech"],
-        ["Backend Service", "exzelon-api (4 uvicorn workers, port 8000)"],
-        ["Frontend Service", "exzelon-web (Next.js production, port 3000)"],
+        ["Backend Service", "neuraforz-api (4 uvicorn workers, port 8000)"],
+        ["Frontend Service", "neuraforz-web (Next.js production, port 3000)"],
         ["Reverse Proxy", "nginx (SSL termination, security headers)"],
         ["SSL", "Let's Encrypt (auto-renews via certbot.timer)"],
-        ["Database", "MySQL 8.0 (user: ra_user, DB: exzelon_ra_agent)"],
+        ["Database", "MySQL 8.0 (user: ra_user, DB: neuraforz_ra_agent)"],
         ["Cache", "Redis 7 (reserved for future use)"],
     ]
     add_styled_table(doc, headers, rows)

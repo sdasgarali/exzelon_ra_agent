@@ -1,7 +1,7 @@
 """
-Data migration script: cold_email_ai_agent → exzelon_ra_agent
+Data migration script: cold_email_ai_agent → neuraforz_ra_agent
 
-Reads from the source database (READ ONLY), creates exzelon_ra_agent database,
+Reads from the source database (READ ONLY), creates neuraforz_ra_agent database,
 copies all data with the following transformations:
   - Drops: tenants, permissions, role_permissions tables
   - Strips: tenant_id column from all tables during copy
@@ -10,7 +10,7 @@ copies all data with the following transformations:
   - Changes: role enum to ENUM('super_admin','admin','operator','viewer')
 
 Usage:
-  python scripts/migrate_to_neuraforz.py [--source-db cold_email_ai_agent] [--target-db exzelon_ra_agent]
+  python scripts/migrate_to_neuraforz.py [--source-db cold_email_ai_agent] [--target-db neuraforz_ra_agent]
 """
 import argparse
 import sys
@@ -232,9 +232,9 @@ def _copy_users(cursor, conn, source_db, target_db, copy_columns):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Migrate cold_email_ai_agent to exzelon_ra_agent")
+    parser = argparse.ArgumentParser(description="Migrate cold_email_ai_agent to neuraforz_ra_agent")
     parser.add_argument("--source-db", default="cold_email_ai_agent", help="Source database name")
-    parser.add_argument("--target-db", default="exzelon_ra_agent", help="Target database name")
+    parser.add_argument("--target-db", default="neuraforz_ra_agent", help="Target database name")
     parser.add_argument("--dry-run", action="store_true", help="Show what would be done without making changes")
     args = parser.parse_args()
 

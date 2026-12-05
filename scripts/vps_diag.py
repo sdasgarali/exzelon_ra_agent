@@ -2,7 +2,7 @@
 import sys
 import os
 
-os.chdir("/opt/exzelon-ra-agent/backend")
+os.chdir("/opt/neuraforz-ra-agent/backend")
 sys.path.insert(0, ".")
 
 from app.core.config import settings as cfg

@@ -30,7 +30,7 @@ def ops(tmp_path, monkeypatch):
 
 
 def _touch_backup(bdir, when: datetime):
-    name = f"exzelon_ra_agent_{when.strftime('%Y%m%d_%H%M%S')}.sql.gz"
+    name = f"neuraforz_ra_agent_{when.strftime('%Y%m%d_%H%M%S')}.sql.gz"
     (bdir / name).write_bytes(b"x")
     return name
 
@@ -273,7 +273,7 @@ def test_offsite_failure_alerts(ops, monkeypatch, tmp_path):
     monkeypatch.setattr(bs, "_s3_client", no_client)
     alerts = []
     monkeypatch.setattr(ops.alerting, "send_alert", lambda kind, s, b: alerts.append(kind) or True)
-    f = tmp_path / "exzelon_ra_agent_20261012_020000.sql.gz"
+    f = tmp_path / "neuraforz_ra_agent_20261012_020000.sql.gz"
     f.write_bytes(b"d")
     out = bs._upload_offsite(f, "abc")
     assert out["status"] == "failed"
@@ -294,8 +294,8 @@ def test_offsite_prune_deletes_only_old_backup_objects(ops, monkeypatch):
     monkeypatch.setattr(settings, "BACKUP_S3_PREFIX", "db-backups")
     now = datetime.now(timezone.utc)
     objs = [
-        {"Key": "db-backups/exzelon_ra_agent_20260101_020000.sql.gz.enc", "LastModified": now - timedelta(days=40)},
-        {"Key": "db-backups/exzelon_ra_agent_20261010_020000.sql.gz.enc", "LastModified": now - timedelta(days=2)},
+        {"Key": "db-backups/neuraforz_ra_agent_20260101_020000.sql.gz.enc", "LastModified": now - timedelta(days=40)},
+        {"Key": "db-backups/neuraforz_ra_agent_20261010_020000.sql.gz.enc", "LastModified": now - timedelta(days=2)},
         {"Key": "db-backups/notes.txt", "LastModified": now - timedelta(days=400)},
     ]
     s3 = mock.Mock()

@@ -24,7 +24,7 @@ Schema changes now go through **Alembic**, not ad-hoc `ALTER TABLE` blocks in
 3. Fill in `upgrade()` / `downgrade()` with explicit `op.*` calls.
 4. `alembic upgrade head` locally to test; `alembic downgrade -1` to verify rollback.
 5. Deploy runs `alembic upgrade head`: `deploy/deploy.sh` takes a pre-deploy dump
-   (`/opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz`), pulls, installs, builds,
+   (`/opt/neuraforz-ra-agent/backups/pre-deploy-<ts>.sql.gz`), pulls, installs, builds,
    then runs `alembic upgrade head` + prints `alembic current` immediately before the
    restart. If the migration fails the script stops **without restarting**, so the old
    code keeps serving; it prints the dump-restore and `git checkout <prev>` commands.

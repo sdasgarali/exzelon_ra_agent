@@ -117,14 +117,14 @@ User: apex neuraleads.ai, old ra.partnerwithus.tech 301-redirects, code + prod c
       PROD_BASE_URL/PROD_CORS_ORIGINS updated; frontend .env.local rebuilt; settings.warmup_tracking_base_url
       updated. Backups: /root/nginx-backups/ra-app.bak-20260925-160709, /root/exzelon-{root,frontend}-env.bak-20260925-160709
 - [ ] 5. USER: add https://neuraleads.ai/dashboard/mailboxes as redirect URI in the Azure (MS365) app, then
-      set MS365_OAUTH_REDIRECT_URI to it in /opt/exzelon-ra-agent/.env + restart exzelon-api.
+      set MS365_OAUTH_REDIRECT_URI to it in /opt/neuraforz-ra-agent/.env + restart neuraforz-api.
       Until then it deliberately stays on ra.partnerwithus.tech (301 keeps ?code= and lands on the new host).
 - [ ] 6. Later: drop https://ra.partnerwithus.tech from PROD_CORS_ORIGINS once nothing uses it.
 
 ## Immediate TODO (pickup 2026-09-24)
 - [ ] 1. PROD: daily_send_limit is 30, must be 35 (e2e settings test changed it; my DB restore was
       blocked by the auto-mode classifier). User sets it in Settings > Business Rules, or grants a
-      prod-DB write. Snapshot of both settings tables: /opt/exzelon-ra-agent/backups/pre-e2e-settings.json
+      prod-DB write. Snapshot of both settings tables: /opt/neuraforz-ra-agent/backups/pre-e2e-settings.json
 - [ ] 2. PROD: decide keep/delete "E2E Sandbox" tenant #12 + its admin user #32
       (kabirbiswas131+e2e@gmail.com; random password in the 09-23 session scratchpad only).
 - [ ] 3. REAL BUG: Deals board in super-admin "All Tenants" view shows 63 columns (each tenant's
@@ -160,9 +160,9 @@ Do not configure Stripe on prod until the user asks. Until then Upgrade / credit
 ## PROD DEPLOY — DONE 2026-09-23 (master 4624c72 live; Alembic head 0004)
 Prod was at master a20b29a. deploy.sh does NOT run Alembic and takes NO backup -> manual:
 - [x] 1. push feature/credit-system-pricing, PR, squash-merge to master
-- [x] 2. mysqldump exzelon_ra_agent -> /opt/exzelon-ra-agent/backups/pre-credit-system-<ts>.sql.gz
+- [x] 2. mysqldump neuraforz_ra_agent -> /opt/neuraforz-ra-agent/backups/pre-credit-system-<ts>.sql.gz
 - [x] 3. alembic current; stamp 0001_baseline if unstamped; alembic upgrade head (0002-0004)
-- [x] 4. git pull, pip install, npm run build, restart exzelon-api + exzelon-web
+- [x] 4. git pull, pip install, npm run build, restart neuraforz-api + neuraforz-web
 - [x] 5. health checks (api, site, login, migration logs)
 ROLLBACK: restore backups/pre-migrate-20260923-125816.sql.gz + `git checkout a20b29a` + rebuild + restart.
 Verified: all pages 200, 0 tracebacks, plans enterprise->max x3, starter->free x3.

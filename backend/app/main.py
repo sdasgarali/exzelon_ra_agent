@@ -588,14 +588,14 @@ async def lifespan(app: FastAPI):
         try:
             from sqlalchemy import text as _lock_text
             _migration_lock_conn = engine.connect()
-            result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('exzelon_migration', 30)"))
+            result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('neuraforz_migration', 30)"))
             _got_lock = result.scalar() == 1
             if _got_lock:
                 logger.info("Acquired migration lock")
             else:
                 logger.info("Migration lock held by another worker, waiting...")
                 # Try once more with longer timeout
-                result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('exzelon_migration', 60)"))
+                result = _migration_lock_conn.execute(_lock_text("SELECT GET_LOCK('neuraforz_migration', 60)"))
                 _got_lock = result.scalar() == 1
         except Exception as lock_err:
             logger.warning(f"Advisory lock not available: {lock_err}")
@@ -2505,7 +2505,7 @@ async def lifespan(app: FastAPI):
     if _migration_lock_conn and _got_lock:
         try:
             from sqlalchemy import text as _unlock_text
-            _migration_lock_conn.execute(_unlock_text("SELECT RELEASE_LOCK('exzelon_migration')"))
+            _migration_lock_conn.execute(_unlock_text("SELECT RELEASE_LOCK('neuraforz_migration')"))
             _migration_lock_conn.close()
             logger.info("Released migration lock")
         except Exception as unlock_err:
@@ -2524,7 +2524,7 @@ async def lifespan(app: FastAPI):
     if sys.platform != "win32":
         import fcntl
         try:
-            _lock_path = "/tmp/exzelon-scheduler.lock"
+            _lock_path = "/tmp/neuraforz-scheduler.lock"
             _scheduler_lock_fd = open(_lock_path, "w")
             fcntl.flock(_scheduler_lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             # Lock acquired — this worker owns the scheduler
@@ -2926,7 +2926,7 @@ async def global_exception_handler(request, exc):
             f"Request: {request.method} {request.url.path}\n\n"
             f"Traceback (last 4000 chars):\n{tb[-4000:]}\n\n"
             f"Further unhandled exceptions are suppressed for "
-            f"{settings.ALERT_MIN_INTERVAL_MINUTES} min — see journalctl -u exzelon-api.",
+            f"{settings.ALERT_MIN_INTERVAL_MINUTES} min — see journalctl -u neuraforz-api.",
         )
     except Exception:
         pass

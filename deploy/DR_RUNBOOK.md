@@ -13,8 +13,8 @@
 ## Backup inventory
 | Kind | Where | Retention | Made by |
 |---|---|---|---|
-| Daily | `backend/data/backups/exzelon_ra_agent_<YYYYMMDD>_<HHMMSS>.sql.gz` | **max(`backup_retention_days` setting, `BACKUP_LOCAL_RETENTION_DAYS`=14)** days | `job_daily_backup` (02:00 UTC), cleanup `job_backup_cleanup` (02:30 UTC) |
-| Pre-deploy | `/opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz` | newest 10 | `deploy/deploy.sh` (aborts the deploy if the dump fails) |
+| Daily | `backend/data/backups/neuraforz_ra_agent_<YYYYMMDD>_<HHMMSS>.sql.gz` | **max(`backup_retention_days` setting, `BACKUP_LOCAL_RETENTION_DAYS`=14)** days | `job_daily_backup` (02:00 UTC), cleanup `job_backup_cleanup` (02:30 UTC) |
+| Pre-deploy | `/opt/neuraforz-ra-agent/backups/pre-deploy-<ts>.sql.gz` | newest 10 | `deploy/deploy.sh` (aborts the deploy if the dump fails) |
 | Off-site | `s3://$BACKUP_S3_BUCKET/$BACKUP_S3_PREFIX/<file>.sql.gz[.enc]` | 30 days (pruned after each upload) | `create_backup()` when `BACKUP_S3_BUCKET` is set |
 
 - `BACKUP_LOCAL_RETENTION_DAYS` is a **floor**: the admin setting `backup_retention_days`
@@ -47,13 +47,13 @@ Returns 200 or 503 with per-check JSON: `database` (critical), `scheduler` heart
 **Watchdog** — `deploy/watchdog/neuraleads-watchdog.{sh,service,timer}`, runs every 5 min on the
 VPS. State in `/var/lib/neuraleads-watchdog/`. Install:
 ```bash
-cp /opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.service \
-   /opt/exzelon-ra-agent/deploy/watchdog/neuraleads-watchdog.timer /etc/systemd/system/
+cp /opt/neuraforz-ra-agent/deploy/watchdog/neuraleads-watchdog.service \
+   /opt/neuraforz-ra-agent/deploy/watchdog/neuraleads-watchdog.timer /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now neuraleads-watchdog.timer
 systemctl list-timers neuraleads-watchdog.timer          # next run
 systemctl start neuraleads-watchdog.service && journalctl -u neuraleads-watchdog -n 20
 # Test the mail path (sends one real email to ALERT_EMAIL):
-cd /opt/exzelon-ra-agent/backend && runuser -u ra-user -- venv/bin/python -m app.services.alerting \
+cd /opt/neuraforz-ra-agent/backend && runuser -u ra-user -- venv/bin/python -m app.services.alerting \
     send --kind test --no-dedup --subject "Alert path test" --body "watchdog mail test"
 ```
 Optional overrides in `/etc/default/neuraleads-watchdog` (`READY_URL`, `FAIL_THRESHOLD`, ...).
@@ -70,7 +70,7 @@ external uptime monitor on `/health` for that case.
    `neuraleads-backups`, **Allow access to bucket: only `neuraleads-db-backups`**, type
    **Read and Write**, leave "file name prefix" empty. Copy the **keyID** and
    **applicationKey** (shown once).
-4. **Set the env keys** in `/opt/exzelon-ra-agent/backend/.env` (APP_ENV=PROD → `PROD_` prefix;
+4. **Set the env keys** in `/opt/neuraforz-ra-agent/backend/.env` (APP_ENV=PROD → `PROD_` prefix;
    env_loader strips it):
    ```
    PROD_BACKUP_S3_BUCKET=neuraleads-db-backups
@@ -85,16 +85,16 @@ external uptime monitor on `/health` for that case.
    headers are disabled on custom endpoints (B2 rejects some of them).
    **Keep a copy of `ENCRYPTION_KEY` outside the VPS** (password manager) — without it the
    off-site `.enc` files cannot be decrypted.
-5. `systemctl restart exzelon-api`
+5. `systemctl restart neuraforz-api`
 6. **Verify** — trigger a backup (Admin → Backups → Create, or wait for 02:00 UTC), then:
    ```bash
-   journalctl -u exzelon-api --since "10 min ago" | grep -E "backup_offsite_(uploaded|failed)"
+   journalctl -u neuraforz-api --since "10 min ago" | grep -E "backup_offsite_(uploaded|failed)"
    ```
    and check the object appears in the B2 bucket browser under `db-backups/`. A failure also
    sends a `backup_offsite_failed` alert email.
 
 ## Restore procedure
-1. **Provision** a host with MySQL 8, Python 3.12+, and the app at `/opt/exzelon-ra-agent/`
+1. **Provision** a host with MySQL 8, Python 3.12+, and the app at `/opt/neuraforz-ra-agent/`
    (see `CLAUDE_REFERENCE/deployment.md`). Restore the `.env` from your secret store.
 2. **Fetch the latest backup**:
    - Local present? use `backend/data/backups/…` (or `backups/pre-deploy-…` for a deploy rollback).
@@ -104,35 +104,35 @@ external uptime monitor on `/health` for that case.
    `python -c "import os;from cryptography.fernet import Fernet; open('b.sql.gz','wb').write(Fernet(os.environ['ENCRYPTION_KEY'].encode()).decrypt(open('<file>.enc','rb').read()))"`
 4. **Verify integrity**: `sha256sum b.sql.gz` must equal the object metadata `sha256`; `gzip -t b.sql.gz`.
 5. **Restore**: prefer the admin API/`restore_backup()` (it snapshots first). Manual fallback:
-   `gunzip -c b.sql.gz | mysql exzelon_ra_agent` (as root on the VPS). Dumps contain no
+   `gunzip -c b.sql.gz | mysql neuraforz_ra_agent` (as root on the VPS). Dumps contain no
    `USE`/`CREATE DATABASE`, so the target schema is whatever you name on the command line.
 6. **Migrations**: `cd backend && venv/bin/alembic upgrade head && venv/bin/alembic current`.
-7. **Restart + check**: `systemctl restart exzelon-api exzelon-web`, then
+7. **Restart + check**: `systemctl restart neuraforz-api neuraforz-web`, then
    `curl -fsS https://neuraleads.ai/health` and `curl -s https://neuraleads.ai/api/v1/ready`.
 8. **Post-restore**: verify a tenant login + a dashboard load; re-point DNS if the host changed.
 
 ## Bad-deploy rollback
 `deploy/deploy.sh` prints the exact commands at the end of every run (and on failure):
 ```bash
-cd /opt/exzelon-ra-agent && git checkout <previous-sha>
+cd /opt/neuraforz-ra-agent && git checkout <previous-sha>
 cd backend && source venv/bin/activate && pip install -r requirements.txt
 cd ../frontend && npm run build
-systemctl restart exzelon-api exzelon-web
+systemctl restart neuraforz-api neuraforz-web
 # Only if a migration damaged data (loses writes made since the dump):
-systemctl stop exzelon-api && gunzip -c /opt/exzelon-ra-agent/backups/pre-deploy-<ts>.sql.gz | mysql exzelon_ra_agent && systemctl start exzelon-api
+systemctl stop neuraforz-api && gunzip -c /opt/neuraforz-ra-agent/backups/pre-deploy-<ts>.sql.gz | mysql neuraforz_ra_agent && systemctl start neuraforz-api
 ```
 If `alembic upgrade head` fails during a deploy, the script stops **before** restarting, so
 production keeps running the previous code; fix forward or roll the checkout back.
 
 ## Restore drill (B4)
 `deploy/restore_drill.sh` restores the newest local dump into the scratch database
-**`exzelon_restore_drill`** (fixed name; refuses a dump containing `USE`/`CREATE DATABASE`),
+**`neuraforz_restore_drill`** (fixed name; refuses a dump containing `USE`/`CREATE DATABASE`),
 compares row counts of `tenants, users, lead_details, contact_details, sender_mailboxes,
 credit_usage` with production, prints PASS/FAIL + restore time, and **always drops the scratch
-database** (EXIT trap). It never writes to `exzelon_ra_agent`.
+database** (EXIT trap). It never writes to `neuraforz_ra_agent`.
 ```bash
-bash /opt/exzelon-ra-agent/deploy/restore_drill.sh                    # newest dump
-bash /opt/exzelon-ra-agent/deploy/restore_drill.sh /path/to/dump.sql.gz
+bash /opt/neuraforz-ra-agent/deploy/restore_drill.sh                    # newest dump
+bash /opt/neuraforz-ra-agent/deploy/restore_drill.sh /path/to/dump.sql.gz
 ```
 A table passes when `|prod − restored| ≤ max(50, 20 % of prod)` (the dump is up to 24h old;
 tune with `DRILL_TOLERANCE_ABS` / `DRILL_TOLERANCE_PCT`). Exit 0 = PASS, 1 = FAIL, 2 = could not run.

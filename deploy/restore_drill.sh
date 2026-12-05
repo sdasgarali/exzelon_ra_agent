@@ -10,10 +10,10 @@
 # the restore.
 #
 # Usage (on the VPS, as root — uses the MySQL socket):
-#   bash /opt/exzelon-ra-agent/deploy/restore_drill.sh               # newest dump
-#   bash /opt/exzelon-ra-agent/deploy/restore_drill.sh /path/x.sql.gz  # specific dump
+#   bash /opt/neuraforz-ra-agent/deploy/restore_drill.sh               # newest dump
+#   bash /opt/neuraforz-ra-agent/deploy/restore_drill.sh /path/x.sql.gz  # specific dump
 #
-# Env overrides: PROD_DB (default exzelon_ra_agent), MYSQL_CMD (default "mysql"),
+# Env overrides: PROD_DB (default neuraforz_ra_agent), MYSQL_CMD (default "mysql"),
 #   DRILL_TOLERANCE_PCT (default 20), DRILL_TOLERANCE_ABS (default 50)
 # Row counts are expected to drift a little (the dump is up to 24h old), so a
 # table passes when |prod - restored| <= max(ABS, prod * PCT / 100).
@@ -21,9 +21,9 @@
 # =============================================================================
 set -uo pipefail
 
-APP_DIR="/opt/exzelon-ra-agent"
-PROD_DB="${PROD_DB:-exzelon_ra_agent}"
-readonly SCRATCH_DB="exzelon_restore_drill"     # fixed on purpose — not overridable
+APP_DIR="/opt/neuraforz-ra-agent"
+PROD_DB="${PROD_DB:-neuraforz_ra_agent}"
+readonly SCRATCH_DB="neuraforz_restore_drill"     # fixed on purpose — not overridable
 MYSQL_CMD="${MYSQL_CMD:-mysql}"
 TOL_PCT="${DRILL_TOLERANCE_PCT:-20}"
 TOL_ABS="${DRILL_TOLERANCE_ABS:-50}"
@@ -34,7 +34,7 @@ q()   { $MYSQL_CMD -N -B -e "$1" 2>/dev/null; }
 
 # --- Safety guards ------------------------------------------------------------
 [ "$SCRATCH_DB" != "$PROD_DB" ] || die "scratch DB name equals PROD_DB — refusing"
-[[ "$SCRATCH_DB" == exzelon_restore_drill ]] || die "unexpected scratch DB name"
+[[ "$SCRATCH_DB" == neuraforz_restore_drill ]] || die "unexpected scratch DB name"
 command -v "${MYSQL_CMD%% *}" >/dev/null || die "mysql client not found"
 q "SELECT 1" >/dev/null || die "cannot connect to MySQL with '$MYSQL_CMD' (run as root on the VPS)"
 [ -n "$(q "SHOW DATABASES LIKE '${PROD_DB}'")" ] || die "production DB '${PROD_DB}' not found"
@@ -42,7 +42,7 @@ q "SELECT 1" >/dev/null || die "cannot connect to MySQL with '$MYSQL_CMD' (run a
 # --- Pick the dump --------------------------------------------------------------
 DUMP="${1:-}"
 if [ -z "$DUMP" ]; then
-    DUMP="$(ls -1t "${APP_DIR}"/backend/data/backups/exzelon_ra_agent_*.sql.gz \
+    DUMP="$(ls -1t "${APP_DIR}"/backend/data/backups/neuraforz_ra_agent_*.sql.gz \
                     "${APP_DIR}"/backups/pre-deploy-*.sql.gz 2>/dev/null | head -n 1 || true)"
 fi
 [ -n "$DUMP" ] && [ -f "$DUMP" ] || die "no dump found (looked in backend/data/backups and backups/)"
