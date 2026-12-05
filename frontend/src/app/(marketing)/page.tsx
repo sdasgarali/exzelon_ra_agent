@@ -6,6 +6,7 @@ import FeatureShowcase from '@/components/marketing/FeatureShowcase'
 import InlineCTA from '@/components/marketing/InlineCTA'
 import LandingFAQ from '@/components/marketing/LandingFAQ'
 import StickyMobileCTA from '@/components/marketing/StickyMobileCTA'
+import SeeItRun from '@/components/marketing/SeeItRun'
 import { OG_IMAGE } from '@/lib/og-image'
 
 export const metadata: Metadata = {
@@ -195,6 +196,11 @@ export default function LandingPage() {
         tone="paper-100"
         position="after-gate"
         lead="Domain reputation is the one asset you can't buy back. Start on the free plan and watch the gate work on your own data."
+      />
+      <SeeItRun />
+      <InlineCTA
+        position="after-demo"
+        lead="That's a demo workspace. Point the same run at your own industries and read your first report tomorrow morning."
       />
       <Integrations />
       <WhySwitch />
