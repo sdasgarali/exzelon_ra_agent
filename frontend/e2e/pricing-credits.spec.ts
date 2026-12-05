@@ -1,20 +1,11 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import { loginAsAdmin, loginAsSuperAdmin } from './helpers/auth'
+import { apiGet } from './helpers/api'
 
 /**
  * Credit & pricing system (Phases 0-5). The admin fixture is expected to belong
  * to a MAX-plan tenant; the numbers asserted here come from PLAN_MATRIX.
  */
-
-async function apiGet(page: Page, path: string) {
-  return page.evaluate(async (p) => {
-    // Same key + dual storage as lib/store.ts (localStorage when "remember me", else session).
-    const raw = localStorage.getItem('auth-storage') ?? sessionStorage.getItem('auth-storage') ?? '{}'
-    const token = JSON.parse(raw)?.state?.token || ''
-    const r = await fetch((location.origin.includes('localhost') ? 'http://localhost:8000' : location.origin) + '/api/v1' + p, { headers: { Authorization: `Bearer ${token}` } })
-    return { status: r.status, body: await r.json().catch(() => null) }
-  }, path)
-}
 
 test.describe('Public pricing page', () => {
   test('advertises Free / Pro / Max / Custom and no retired tiers', async ({ page }) => {

@@ -17,7 +17,7 @@ test.describe.serial('Authentication — Login & Session', () => {
     await expect(page).toHaveURL(/\/dashboard/)
 
     // Verify the sidebar rendered (confirms auth state is loaded)
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     // Verify the dashboard nav link is active
@@ -33,7 +33,7 @@ test.describe.serial('Authentication — Login & Session', () => {
     await expect(page).toHaveURL(/\/dashboard/)
 
     // Verify the sidebar rendered
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
@@ -129,7 +129,7 @@ test.describe.serial('Authentication — Login & Session', () => {
     await expect(page).toHaveURL(/\/dashboard/)
 
     // Sidebar should still be rendered
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible({ timeout: 15000 })
 
     await takeScreenshot(page, 'auth_session_persistence')
@@ -140,7 +140,7 @@ test.describe.serial('Authentication — Role-Based Navigation Visibility', () =
   test('8a. Super Admin sees Activity Log, Tenant Management, and Roles & Permissions in nav', async ({ page }) => {
     await loginAsSuperAdmin(page)
 
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     // SA-only nav items should be visible
@@ -154,7 +154,7 @@ test.describe.serial('Authentication — Role-Based Navigation Visibility', () =
   test('8b. Admin does NOT see Activity Log, Tenant Management, or Roles & Permissions in nav', async ({ page }) => {
     await loginAsAdmin(page)
 
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     // SA-only nav items should NOT be visible for admin

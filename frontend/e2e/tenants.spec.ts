@@ -177,7 +177,7 @@ test.describe.serial('Tenant Management — Admin Access Denied', () => {
     }
 
     // Verify the sidebar does NOT have "Tenant Management" for admin
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByText('Tenant Management')).not.toBeVisible()
 

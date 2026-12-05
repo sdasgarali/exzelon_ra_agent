@@ -31,7 +31,7 @@ test.describe('Leads Page - Super Admin', () => {
     expect(rowCount).toBeGreaterThan(0)
 
     // Verify the results count text shows a positive total
-    const resultsText = page.locator('text=/of \\d+ results/')
+    const resultsText = page.locator('text=/of \\d+ results/').first()
     await expect(resultsText).toBeVisible()
 
     await takeScreenshot(page, 'leads-list-loaded')
@@ -88,7 +88,7 @@ test.describe('Leads Page - Super Admin', () => {
 
   test('4 - Pagination works (click Next)', async ({ page }) => {
     // Verify pagination controls are visible
-    const paginationText = page.locator('text=/Page \\d+ of \\d+/')
+    const paginationText = page.locator('text=/Page \\d+ of \\d+/').first()
     await expect(paginationText).toBeVisible()
 
     // Verify we are on page 1
@@ -96,7 +96,8 @@ test.describe('Leads Page - Super Admin', () => {
     expect(pageText).toContain('Page 1 of')
 
     // Click the "Next" button
-    const nextButton = page.locator('button', { hasText: 'Next' })
+    // Pagination renders above and below the table; either bar works.
+    const nextButton = page.locator('button', { hasText: 'Next' }).first()
     await expect(nextButton).toBeVisible()
     await expect(nextButton).toBeEnabled()
     await nextButton.click()
