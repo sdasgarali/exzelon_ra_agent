@@ -40,12 +40,12 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
             <Link href="/" className="mb-4 inline-block">
               <Logo size={30} />
             </Link>
-            <p className="text-slate-500 text-sm leading-relaxed">
+            <p className="text-slate-400 text-sm leading-relaxed">
               AI-powered outreach automation. From lead sourcing to closed deals.
             </p>
             {supportEmail && (
               <p className="mt-4 text-sm">
-                <span className="block text-slate-500">Support</span>
+                <span className="block text-slate-400">Support</span>
                 <a
                   href={`mailto:${supportEmail}`}
                   className="text-slate-300 hover:text-white transition-colors break-all"
@@ -70,14 +70,14 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-slate-500 hover:text-slate-300 transition-colors text-sm"
+                        className="text-slate-400 hover:text-slate-200 transition-colors text-sm"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-slate-500 hover:text-slate-300 transition-colors text-sm"
+                        className="text-slate-400 hover:text-slate-200 transition-colors text-sm"
                       >
                         {link.label}
                       </Link>
@@ -91,14 +91,14 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
 
         {/* Bottom bar */}
         <div className="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-slate-600 text-sm">
+          <p className="text-slate-400 text-sm">
             &copy; {new Date().getFullYear()} NeuraLeads. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy" className="text-slate-600 hover:text-slate-400 transition-colors text-sm">
+            <Link href="/privacy" className="text-slate-400 hover:text-slate-200 transition-colors text-sm">
               Privacy
             </Link>
-            <Link href="/terms" className="text-slate-600 hover:text-slate-400 transition-colors text-sm">
+            <Link href="/terms" className="text-slate-400 hover:text-slate-200 transition-colors text-sm">
               Terms
             </Link>
           </div>
