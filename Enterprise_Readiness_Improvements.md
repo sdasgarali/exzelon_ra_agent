@@ -510,7 +510,7 @@ async def add_security_headers(request: Request, call_next):
 | N4 | **No security scanning in CI** — no SAST, dependency vulnerability scanning | `.github/workflows/ci.yml` | 1-68 | P1 |
 | N5 | **No post-deployment smoke tests** — no automated verification after deploy | N/A | — (missing) | P1 |
 | N6 | **No zero-downtime deployment** — `systemctl restart` kills processes immediately | N/A | — | P1 |
-| N7 | **Systemd service files not in repo** — services managed manually, not version-controlled | `/opt/exzelon-ra-agent/` | — (outside repo) | P2 |
+| N7 | **Systemd service files not in repo** — services managed manually, not version-controlled | `/opt/neuraforz-ra-agent/` | — (outside repo) | P2 |
 | N8 | **No Docker image registry integration** — images built locally only | `.github/workflows/ci.yml` | — | P2 |
 | N9 | **No build failure notifications** — CI failures may go unnoticed | `.github/workflows/ci.yml` | — | P2 |
 | N10 | **Frontend CI build hardcodes localhost URL** | `.github/workflows/ci.yml` | 65-67 | P2 |
@@ -523,7 +523,7 @@ async def add_security_headers(request: Request, call_next):
 4. **Add security scanning** (P1, ~4h): Add `pip-audit` for Python dependencies and `npm audit` for Node dependencies to CI. Add `bandit` for Python SAST.
 5. **Add staging environment** (P1, ~8h): Set up staging VPS or Docker Compose staging profile. Deploy to staging before production. Add approval gate.
 6. **Implement zero-downtime deploys** (P1, ~8h): Use uvicorn's graceful shutdown + nginx upstream health checks, or switch to container-based blue-green deployment.
-7. **Version-control systemd service files** (P2, ~2h): Add `deploy/systemd/exzelon-api.service` and `exzelon-web.service` to repo.
+7. **Version-control systemd service files** (P2, ~2h): Add `deploy/systemd/neuraforz-api.service` and `neuraforz-web.service` to repo.
 8. **Add post-deployment smoke tests** (P1, ~4h): Script that hits `/health`, `/api/v1/auth/me` with test token, and verifies frontend HTML loads.
 
 **Effort**: ~54 hours

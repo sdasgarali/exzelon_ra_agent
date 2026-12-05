@@ -66,4 +66,4 @@ Make export WYSIWYG by reusing the list endpoint's filter logic on both sides.
 
 ## Blockers / Notes
 - text_filter_from_params uses `.get()` → dict from `body.model_dump()` is compatible.
-- Deploy: `git pull` → rebuild frontend → restart exzelon-api + exzelon-web.
+- Deploy: `git pull` → rebuild frontend → restart neuraforz-api + neuraforz-web.

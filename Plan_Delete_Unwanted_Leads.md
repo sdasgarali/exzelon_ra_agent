@@ -1,6 +1,6 @@
 # Plan — Delete Unwanted Leads (preserve companies + contacts)
 
-**Date:** 2026-07-21 · **Env:** production (`187.124.74.175`, db `exzelon_ra_agent`)
+**Date:** 2026-07-21 · **Env:** production (`187.124.74.175`, db `neuraforz_ra_agent`)
 **Scope chosen:** the 38 leads rejected by the production `LeadEligibilityGate`
 **Method chosen:** hard delete + full backup
 

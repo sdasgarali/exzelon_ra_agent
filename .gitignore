@@ -124,3 +124,7 @@ qa-results/
 qa-enterprise/evidence/
 qa-enterprise/report/
 .playwright-mcp/
+
+# Local SQLite DB copies/backups (may contain API keys from settings tables)
+*.db.*
+*.db.bak*

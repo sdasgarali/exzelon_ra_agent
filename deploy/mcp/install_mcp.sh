@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Install or update the NeuraLeads MCP connector on the VPS. Idempotent; run as root:
-#   bash /opt/exzelon-ra-agent/deploy/mcp/install_mcp.sh
+#   bash /opt/neuraforz-ra-agent/deploy/mcp/install_mcp.sh
 # Before the FIRST run: confirm the port is free (`ss -tlnp | grep :8010`), and if it is not,
 # set MCP_HTTP_PORT in mcp_server/.env and the nginx upstream to a free one.
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-/opt/exzelon-ra-agent}"
+APP_DIR="${APP_DIR:-/opt/neuraforz-ra-agent}"
 MCP_DIR="${APP_DIR}/mcp_server"
 VENV="${MCP_DIR}/.venv"
 ENV_FILE="${MCP_DIR}/.env"

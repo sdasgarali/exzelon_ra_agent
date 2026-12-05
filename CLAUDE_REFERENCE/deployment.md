@@ -11,7 +11,7 @@
 | **SSL** | Let's Encrypt (auto-renews via `certbot.timer`) |
 | **SSH** | `root@187.124.74.175` (password auth — see `~/.ssh/habib-hostinger/secrets.txt`) |
 | **Linux user** | `ra-user` (runs app services) |
-| **App directory** | `/opt/exzelon-ra-agent/` |
+| **App directory** | `/opt/neuraforz-ra-agent/` |
 | **Git branch** | `master` (single branch) |
 | **GitHub repo** | `sdasgarali/exzelon_ra_agent` |
 
@@ -19,16 +19,16 @@
 
 | Service | Unit Name | Port | Command | Notes |
 |---------|-----------|------|---------|-------|
-| Backend API | `exzelon-api` | 127.0.0.1:8000 | `systemctl restart exzelon-api` | 4 uvicorn workers, logs to journald |
-| Frontend | `exzelon-web` | 3000 | `systemctl restart exzelon-web` | Next.js production, logs to journald |
+| Backend API | `neuraforz-api` | 127.0.0.1:8000 | `systemctl restart neuraforz-api` | 4 uvicorn workers, logs to journald |
+| Frontend | `neuraforz-web` | 3000 | `systemctl restart neuraforz-web` | Next.js production, logs to journald |
 | Reverse Proxy | `nginx` | 80/443 | `systemctl reload nginx` | SSL termination, security headers |
-| Database | `mysql` | 3306 | `systemctl restart mysql` | User: `ra_user`, DB: `exzelon_ra_agent` |
+| Database | `mysql` | 3306 | `systemctl restart mysql` | User: `ra_user`, DB: `neuraforz_ra_agent` |
 | Cache | `redis-server` | 6379 | `systemctl restart redis-server` | Rate limits, token blacklist, ops heartbeat + alert de-dup (all degrade gracefully without it) |
 
 ## Directory Layout (VPS)
 
 ```
-/opt/exzelon-ra-agent/
+/opt/neuraforz-ra-agent/
 ├── backend/
 │   ├── .env                  # Backend config (DB creds, API keys, secrets)
 │   ├── venv/                 # Python 3.11 virtual environment
@@ -48,8 +48,8 @@
 │   ├── nginx.conf            # Nginx config template
 │   ├── vps_ssh.sh            # SSH helper for non-interactive access
 │   └── systemd/
-│       ├── exzelon-api.service
-│       └── exzelon-web.service
+│       ├── neuraforz-api.service
+│       └── neuraforz-web.service
 └── scripts/                  # Migration and utility scripts
 ```
 
@@ -57,16 +57,16 @@
 
 ```bash
 # On VPS directly:
-bash /opt/exzelon-ra-agent/deploy/deploy.sh
+bash /opt/neuraforz-ra-agent/deploy/deploy.sh
 
 # From local machine via SSH:
-./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"
+./deploy/vps_ssh.sh "bash /opt/neuraforz-ra-agent/deploy/deploy.sh"
 ```
 
 The script performs: **pre-deploy DB dump** (aborts on failure) -> git pull -> pip install ->
 npm build -> **`alembic upgrade head`** (aborts before restart on failure) -> restart services ->
 **wait up to 60s for `/health`** -> print `/api/v1/ready` JSON -> print rollback commands
-(previous SHA + `gunzip -c <dump> | mysql exzelon_ra_agent`). Overrides: `DEPLOY_DB_NAME`,
+(previous SHA + `gunzip -c <dump> | mysql neuraforz_ra_agent`). Overrides: `DEPLOY_DB_NAME`,
 `PREDEPLOY_BACKUP_DIR`, `PREDEPLOY_KEEP` (10), `HEALTH_WAIT_SECONDS` (60).
 
 ## Readiness, watchdog & alerts (launch readiness M1-M4)
@@ -88,25 +88,25 @@ npm build -> **`alembic upgrade head`** (aborts before restart on failure) -> re
 
 ```bash
 # 1. Pull latest code
-cd /opt/exzelon-ra-agent && git pull origin master
+cd /opt/neuraforz-ra-agent && git pull origin master
 
 # 2. Backend: install deps
-cd /opt/exzelon-ra-agent/backend && source venv/bin/activate && pip install -r requirements.txt
+cd /opt/neuraforz-ra-agent/backend && source venv/bin/activate && pip install -r requirements.txt
 
 # 3. Frontend: rebuild
-cd /opt/exzelon-ra-agent/frontend && npm run build
+cd /opt/neuraforz-ra-agent/frontend && npm run build
 
 # 4. Restart services
-systemctl restart exzelon-api exzelon-web
+systemctl restart neuraforz-api neuraforz-web
 
 # 5. Verify
-systemctl status exzelon-api exzelon-web
+systemctl status neuraforz-api neuraforz-web
 curl -s https://neuraleads.ai/health
 ```
 
 ## Critical: Frontend `.env.local`
 
-The frontend **requires** `/opt/exzelon-ra-agent/frontend/.env.local` with:
+The frontend **requires** `/opt/neuraforz-ra-agent/frontend/.env.local` with:
 ```
 NEXT_PUBLIC_API_URL=https://neuraleads.ai/api/v1
 ```
@@ -114,7 +114,7 @@ Without this, `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000/api/v1`, 
 
 ## Backend `.env` keys added 2026-10-12 (credit loopholes)
 
-Add to `/opt/exzelon-ra-agent/backend/.env` before deploying `bugfix/credit-loopholes`:
+Add to `/opt/neuraforz-ra-agent/backend/.env` before deploying `bugfix/credit-loopholes`:
 
 | Key | Prod value | Why |
 |---|---|---|
@@ -137,18 +137,18 @@ serving until the restart, and it cannot read a migrated schema, so migrate and 
 back-to-back):
 
 ```bash
-cd /opt/exzelon-ra-agent && git pull --ff-only origin master
+cd /opt/neuraforz-ra-agent && git pull --ff-only origin master
 cd backend && source venv/bin/activate && pip install -r requirements.txt
 cd ../frontend && npm run build
 # 1. backup  (ra_user lacks PROCESS -> --no-tablespaces)
-mysqldump --single-transaction --no-tablespaces --routines --triggers exzelon_ra_agent | gzip > /opt/exzelon-ra-agent/backups/pre-migrate-$(date +%Y%m%d-%H%M%S).sql.gz
+mysqldump --single-transaction --no-tablespaces --routines --triggers neuraforz_ra_agent | gzip > /opt/neuraforz-ra-agent/backups/pre-migrate-$(date +%Y%m%d-%H%M%S).sql.gz
 # 2. migrate  (DATABASE_URL from settings)
 cd ../backend && alembic upgrade head && alembic current
 # 3. restart immediately
-systemctl restart exzelon-api exzelon-web
+systemctl restart neuraforz-api neuraforz-web
 ```
 
-Backups live in `/opt/exzelon-ra-agent/backups/` (e.g. `pre-migrate-20260923-125816.sql.gz`).
+Backups live in `/opt/neuraforz-ra-agent/backups/` (e.g. `pre-migrate-20260923-125816.sql.gz`).
 Rollback = restore the dump, `git checkout <previous>`, rebuild, restart.
 
 Known pre-existing startup noise: `demo_seeder` logs "Failed to seed demo data" (duplicate
@@ -158,11 +158,11 @@ Known pre-existing startup noise: `demo_seeder` logs "Failed to seed demo data" 
 
 Version-controlled in `deploy/systemd/`. To install or update on VPS:
 ```bash
-cp /opt/exzelon-ra-agent/deploy/systemd/*.service /etc/systemd/system/
+cp /opt/neuraforz-ra-agent/deploy/systemd/*.service /etc/systemd/system/
 systemctl daemon-reload
-systemctl restart exzelon-api exzelon-web
+systemctl restart neuraforz-api neuraforz-web
 ```
-**`exzelon-api` binds uvicorn to `127.0.0.1:8000`** (launch readiness M6, was `0.0.0.0`) —
+**`neuraforz-api` binds uvicorn to `127.0.0.1:8000`** (launch readiness M6, was `0.0.0.0`) —
 nginx's `api_backend` upstream and the MCP server already use `127.0.0.1:8000`; ufw also
 blocks 8000. `deploy.sh` does NOT copy unit files: after pulling a change to
 `deploy/systemd/*`, run the three commands above (verify with `ss -tlnp | grep 8000` →
@@ -172,7 +172,7 @@ blocks 8000. `deploy.sh` does NOT copy unit files: after pulling a change to
 
 Template in `deploy/nginx.conf` (live file: `/etc/nginx/sites-enabled/ra-app`). To update on VPS:
 ```bash
-cp /opt/exzelon-ra-agent/deploy/nginx.conf /etc/nginx/sites-available/ra-app
+cp /opt/neuraforz-ra-agent/deploy/nginx.conf /etc/nginx/sites-available/ra-app
 sed -i 's/YOUR_DOMAIN/neuraleads.ai/g' /etc/nginx/sites-available/ra-app
 nginx -t && systemctl reload nginx
 ```
@@ -203,12 +203,12 @@ Optional service for AI tools; see `CLAUDE_REFERENCE/mcp-connector.md`.
 
 | Item | Value |
 |---|---|
-| Code | `/opt/exzelon-ra-agent/mcp_server/` (own venv `.venv`, Python 3.11+) |
+| Code | `/opt/neuraforz-ra-agent/mcp_server/` (own venv `.venv`, Python 3.11+) |
 | Service | `neuraleads-mcp` (`deploy/systemd/neuraleads-mcp.service`), user `ra-user` |
 | Port | **8010**, loopback only. Verify free first: `ss -tlnp \| grep :8010` |
-| Env | `/opt/exzelon-ra-agent/mcp_server/.env` (API URL `http://127.0.0.1:8000/api/v1`, port, `MCP_ALLOWED_HOSTS`). Holds no API keys. |
+| Env | `/opt/neuraforz-ra-agent/mcp_server/.env` (API URL `http://127.0.0.1:8000/api/v1`, port, `MCP_ALLOWED_HOSTS`). Holds no API keys. |
 | Nginx | include `deploy/mcp/nginx-mcp-location.conf` (`location = /mcp`) in the neuraleads.ai 443 block, `nginx -t`, reload |
-| Install/update | `bash /opt/exzelon-ra-agent/deploy/mcp/install_mcp.sh` (idempotent; health-checks `/healthz`) |
+| Install/update | `bash /opt/neuraforz-ra-agent/deploy/mcp/install_mcp.sh` (idempotent; health-checks `/healthz`) |
 | Logs | `journalctl -u neuraleads-mcp -f` |
 | Smoke test | `curl -s -X POST https://neuraleads.ai/mcp -H "Authorization: Bearer <key>" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` |
 
@@ -222,9 +222,9 @@ re-check `/health` before treating it as a failure.
 ## Viewing Logs
 
 ```bash
-journalctl -u exzelon-api -f              # Backend logs (live)
-journalctl -u exzelon-web -f              # Frontend logs (live)
-journalctl -u exzelon-api --since "1h ago" # Last hour
+journalctl -u neuraforz-api -f              # Backend logs (live)
+journalctl -u neuraforz-web -f              # Frontend logs (live)
+journalctl -u neuraforz-api --since "1h ago" # Last hour
 journalctl -u nginx -f                    # Nginx access/error
 ```
 
@@ -248,16 +248,16 @@ VPS_SSH_KEY=~/.ssh/other_key VPS_HOST=root@1.2.3.4 ./deploy/vps_ssh.sh "command"
 ## Rollback
 
 ```bash
-cd /opt/exzelon-ra-agent
+cd /opt/neuraforz-ra-agent
 git log --oneline -10           # Find the commit to rollback to
 git checkout <commit-hash>      # Detached HEAD at that commit
 cd frontend && npm run build
-systemctl restart exzelon-api exzelon-web
+systemctl restart neuraforz-api neuraforz-web
 ```
 
 ## Domain cutover: ra.partnerwithus.tech -> neuraleads.ai
 
-**Done 2026-09-25.** Prod env keys live in the ROOT `/opt/exzelon-ra-agent/.env` with the `PROD_`
+**Done 2026-09-25.** Prod env keys live in the ROOT `/opt/neuraforz-ra-agent/.env` with the `PROD_`
 prefix (`PROD_BASE_URL`, `PROD_CORS_ORIGINS`); `backend/.env` holds only a few unprefixed keys.
 The DB setting `warmup_tracking_base_url` also stores the host. `MS365_OAUTH_REDIRECT_URI` intentionally
 still points at the old host until the new URI is registered in Azure (the 301 preserves the query string).
@@ -280,7 +280,7 @@ change is config-only after the code change. Steps on the VPS:
    `MS365_OAUTH_REDIRECT_URI` and any Google OAuth redirect URI to the new host.
 5. **frontend/.env.local:** `NEXT_PUBLIC_API_URL=https://neuraleads.ai/api/v1` (+ `NEXT_PUBLIC_SITE_URL`
    if set). These are baked in at build time -> `npm run build`.
-6. `systemctl restart exzelon-api exzelon-web`; check `curl -fsS https://neuraleads.ai/health`
+6. `systemctl restart neuraforz-api neuraforz-web`; check `curl -fsS https://neuraleads.ai/health`
    and `curl -sI https://ra.partnerwithus.tech/login` (expect 301 -> neuraleads.ai/login).
 7. **External consoles (manual):** add the new redirect URIs in Azure (MS365 app) and Google Cloud
    OAuth clients, and the new webhook URL in Stripe once Stripe is set up.
@@ -289,7 +289,7 @@ Rollback: restore the three `.bak-<ts>` files, rebuild frontend, restart service
 
 ## Stripe on prod (LIVE since 2026-11-07)
 
-Prod takes **real payments**. Keys live in the ROOT `/opt/exzelon-ra-agent/.env` (never in git): `PROD_BILLING_ENABLED=true`,
+Prod takes **real payments**. Keys live in the ROOT `/opt/neuraforz-ra-agent/.env` (never in git): `PROD_BILLING_ENABLED=true`,
 `PROD_STRIPE_SECRET_KEY` (a **restricted** `rk_live_` key, "full access except sensitive operations": no payouts/transfers),
 `PROD_STRIPE_PUBLISHABLE_KEY` (unused by the code today; checkout is server-side), `PROD_STRIPE_WEBHOOK_SECRET`,
 and the live price ids `PROD_STRIPE_PRICE_{PRO,PRO_ANNUAL,MAX,MAX_ANNUAL,CREDIT_TOPUP}`.
@@ -300,6 +300,6 @@ customer.subscription.*, payment_intent.payment_failed, charge.refunded, charge.
 Check: `GET /api/v1/public/site-info` → `"payments_enabled": true`.
 
 **Rotating the key:** create a new restricted key in Stripe → back up `.env` → replace `PROD_STRIPE_SECRET_KEY` →
-`systemctl restart exzelon-api` → delete the old key in Stripe. **Changing a price:** create a new Price in Stripe (prices are
+`systemctl restart neuraforz-api` → delete the old key in Stripe. **Changing a price:** create a new Price in Stripe (prices are
 immutable), update the matching `PROD_STRIPE_PRICE_*`, restart, and keep `core/plans.py` PLAN_MATRIX in sync.
 Local dev keeps using **test** keys (`DEV_STRIPE_*` in the local `.env`).

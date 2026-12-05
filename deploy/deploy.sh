@@ -4,14 +4,14 @@
 # =============================================================================
 # Target: Ubuntu 24.04 VPS at 187.124.74.175
 # Domain: neuraleads.ai
-# App Dir: /opt/exzelon-ra-agent
+# App Dir: /opt/neuraforz-ra-agent
 # Run As: root (on VPS) or via SSH from local machine
 #
 # Usage (on VPS directly):
-#   bash /opt/exzelon-ra-agent/deploy/deploy.sh
+#   bash /opt/neuraforz-ra-agent/deploy/deploy.sh
 #
 # Usage (from local machine via SSH):
-#   ./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"
+#   ./deploy/vps_ssh.sh "bash /opt/neuraforz-ra-agent/deploy/deploy.sh"
 #
 # What this script does:
 #   1. Takes a pre-deploy DB backup (mysqldump | gzip) — aborts if it fails
@@ -20,7 +20,7 @@
 #   4. Builds frontend (Next.js)
 #   5. Runs Alembic migrations (`alembic upgrade head`) — aborts BEFORE restart
 #      if they fail, so the running services stay on the old code
-#   6. Restarts services (exzelon-api, exzelon-web)
+#   6. Restarts services (neuraforz-api, neuraforz-web)
 #   7. Waits up to 60s for /health, then prints /api/v1/ready
 #   8. Prints the exact rollback commands (previous SHA + pre-deploy dump)
 #
@@ -33,7 +33,7 @@ set -Eeuo pipefail  # -E: ERR trap (rollback hint) also fires inside functions
 # ---------------------------------------------------------------------------
 # Connection & Path Constants (self-contained — no external config needed)
 # ---------------------------------------------------------------------------
-APP_DIR="/opt/exzelon-ra-agent"
+APP_DIR="/opt/neuraforz-ra-agent"
 BACKEND_DIR="${APP_DIR}/backend"
 FRONTEND_DIR="${APP_DIR}/frontend"
 VENV_DIR="${BACKEND_DIR}/venv"
@@ -45,7 +45,7 @@ GIT_BRANCH="master"
 LINUX_USER="ra-user"
 
 # Database + pre-deploy backup (root on the VPS dumps via the MySQL socket)
-DB_NAME="${DEPLOY_DB_NAME:-exzelon_ra_agent}"
+DB_NAME="${DEPLOY_DB_NAME:-neuraforz_ra_agent}"
 PREDEPLOY_BACKUP_DIR="${PREDEPLOY_BACKUP_DIR:-${APP_DIR}/backups}"
 PREDEPLOY_KEEP="${PREDEPLOY_KEEP:-10}"
 HEALTH_WAIT_SECONDS="${HEALTH_WAIT_SECONDS:-60}"
@@ -57,8 +57,8 @@ PREDEPLOY_DUMP=""
 SERVICES_RESTARTED=false
 
 # Services
-API_SERVICE="exzelon-api"
-WEB_SERVICE="exzelon-web"
+API_SERVICE="neuraforz-api"
+WEB_SERVICE="neuraforz-web"
 
 # Frontend env (must exist for browser-side API calls)
 FRONTEND_ENV_FILE="${FRONTEND_DIR}/.env.local"

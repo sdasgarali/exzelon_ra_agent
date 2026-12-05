@@ -5,7 +5,7 @@
 > https://ra.partnerwithus.tech/dashboard the "Valid Emails" and "Emails Sent" tiles
 > both read 0. Diagnosed against prod MySQL (read-only) on 2026-09-14.
 > DONE — all steps complete, verified against prod data, committed on this branch.
-> NEXT: open PR → merge → deploy via `./deploy/vps_ssh.sh "bash /opt/exzelon-ra-agent/deploy/deploy.sh"`.
+> NEXT: open PR → merge → deploy via `./deploy/vps_ssh.sh "bash /opt/neuraforz-ra-agent/deploy/deploy.sh"`.
 
 ## Diagnosis (confirmed against prod DB, 2026-09-14)
 

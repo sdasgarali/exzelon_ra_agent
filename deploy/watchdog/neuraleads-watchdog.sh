@@ -19,7 +19,7 @@ set -uo pipefail
 READY_URL="${READY_URL:-https://neuraleads.ai/api/v1/ready}"
 FAIL_THRESHOLD="${FAIL_THRESHOLD:-2}"
 STATE_DIR="${STATE_DIR:-/var/lib/neuraleads-watchdog}"
-BACKEND_DIR="${BACKEND_DIR:-/opt/exzelon-ra-agent/backend}"
+BACKEND_DIR="${BACKEND_DIR:-/opt/neuraforz-ra-agent/backend}"
 RUN_AS="${RUN_AS:-ra-user}"
 CURL_TIMEOUT="${CURL_TIMEOUT:-20}"
 
@@ -89,7 +89,7 @@ log "FAIL #$FAILS ($READY_URL -> $HTTP_CODE)"
 
 if [ "$FAILS" -ge "$FAIL_THRESHOLD" ] && [ "$ALERTED" -eq 0 ]; then
     log "threshold reached — sending alert email"
-    if printf 'The NeuraLeads readiness probe has failed %s consecutive checks (every 5 min).\n\nURL: %s\nHTTP status: %s\nTime: %s\n\nResponse / error (first 3000 bytes):\n%s\n\nFirst steps on the VPS:\n  systemctl status exzelon-api exzelon-web nginx mysql\n  journalctl -u exzelon-api --since "30 min ago"\n  curl -s http://127.0.0.1:8000/ready\n\nYou will get ONE recovery email when it is healthy again.\n' \
+    if printf 'The NeuraLeads readiness probe has failed %s consecutive checks (every 5 min).\n\nURL: %s\nHTTP status: %s\nTime: %s\n\nResponse / error (first 3000 bytes):\n%s\n\nFirst steps on the VPS:\n  systemctl status neuraforz-api neuraforz-web nginx mysql\n  journalctl -u neuraforz-api --since "30 min ago"\n  curl -s http://127.0.0.1:8000/ready\n\nYou will get ONE recovery email when it is healthy again.\n' \
             "$FAILS" "$READY_URL" "$HTTP_CODE" "$NOW" "$(head -c 3000 "$BODY_FILE")" \
             | send_mail "DOWN: neuraleads.ai readiness failing (HTTP $HTTP_CODE)"; then
         echo 1 > "$ALERTED_FILE"

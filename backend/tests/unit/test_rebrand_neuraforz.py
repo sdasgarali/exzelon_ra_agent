@@ -26,8 +26,9 @@ ALLOWED = [
     r"(?<![\w@.])exzelon\.com",
     # --- Legacy webhook header: remove in Phase 4 ---
     r"X-Exzelon-(Signature|Event)",
-    # --- Production infrastructure names: remove in Phase 2 ---
-    r"exzelon_ra_agent", r"exzelon_migration", r"exzelon-scheduler\.lock", r"exzelon-api",
+    # --- Pre-rebrand backup filenames: still accepted so old dumps stay restorable ---
+    r"Exzelon -> Neuraforz",
+    r"\(\?:neuraforz\|exzelon\)_ra_agent_", r"\(exzelon_ra_agent_\*\)",
 ]
 
 
@@ -92,3 +93,55 @@ def test_tour_popover_class_renamed():
     hook = (FRONTEND_SRC / "hooks" / "use-tour.ts").read_text(encoding="utf-8")
     assert ".neuraforz-tour-popover" in css and "exzelon-tour-popover" not in css
     assert "'neuraforz-tour-popover'" in hook
+
+
+# --- Phase 2: backup filename prefix (old dumps must stay usable) ---
+
+def _touch_dump(dirpath, name, days_old=0):
+    import os
+    import time
+    p = dirpath / name
+    p.write_bytes(b"x")
+    t = time.time() - days_old * 86400
+    os.utime(p, (t, t))
+    return p
+
+
+def test_backups_new_prefix_and_legacy_prefix_both_listed(tmp_path, monkeypatch):
+    from app.services import backup_service as bs
+    monkeypatch.setattr(bs, "BACKUP_DIR", tmp_path)
+    _touch_dump(tmp_path, "neuraforz_ra_agent_20261205_010000.sql.gz")
+    _touch_dump(tmp_path, "exzelon_ra_agent_20261201_010000.sql.gz")
+    _touch_dump(tmp_path, "other_db_20261201_010000.sql.gz")  # never listed
+    names = {b["filename"] for b in bs.list_backups()}
+    assert names == {"neuraforz_ra_agent_20261205_010000.sql.gz", "exzelon_ra_agent_20261201_010000.sql.gz"}
+    assert bs.latest_backup_time().strftime("%Y%m%d") == "20261205"
+    # Legacy file resolves for restore/download; traversal still rejected.
+    assert bs.get_backup_path("exzelon_ra_agent_20261201_010000.sql.gz").exists()
+    with pytest.raises(Exception):
+        bs.get_backup_path("../exzelon_ra_agent_20261201_010000.sql.gz")
+
+
+def test_backup_retention_prunes_legacy_prefix_too(tmp_path, monkeypatch):
+    from app.services import backup_service as bs
+    monkeypatch.setattr(bs, "BACKUP_DIR", tmp_path)
+    old = _touch_dump(tmp_path, "exzelon_ra_agent_20200101_010000.sql.gz")
+    keep = _touch_dump(tmp_path, f"neuraforz_ra_agent_{__import__('datetime').datetime.now():%Y%m%d_%H%M%S}.sql.gz")
+    assert bs.cleanup_old_backups(30) == 1
+    assert not old.exists() and keep.exists()
+
+
+def test_new_backups_use_neuraforz_prefix():
+    from app.services import backup_service as bs
+    assert bs.BACKUP_PREFIX == "neuraforz_ra_agent_"
+    assert bs.FILENAME_PATTERN.match("neuraforz_ra_agent_20261205_010000.sql.gz")
+
+
+def test_infra_names_are_neuraforz():
+    from app.core.config import Settings
+    assert Settings.model_fields["DB_NAME"].default == "neuraforz_ra_agent"
+    units = REPO / "deploy" / "systemd"
+    assert (units / "neuraforz-api.service").exists() and (units / "neuraforz-web.service").exists()
+    assert not list(units.glob("exzelon-*.service"))
+    api_unit = (units / "neuraforz-api.service").read_text()
+    assert "/opt/neuraforz-ra-agent/backend" in api_unit and "exzelon" not in api_unit.lower()

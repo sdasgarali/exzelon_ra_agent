@@ -9,7 +9,7 @@
 
 | Item | Today | After |
 |---|---|---|
-| Engine | MySQL 8.x, db `exzelon_ra_agent`, user `ra_user` | Supabase Postgres 15+ |
+| Engine | MySQL 8.x, db `neuraforz_ra_agent`, user `ra_user` | Supabase Postgres 15+ |
 | Driver | `pymysql==1.1.0` (sync only) | `psycopg[binary]` or `psycopg2-binary` |
 | ORM | SQLAlchemy 2.0.25 (unchanged) | SQLAlchemy 2.0.25 (unchanged) |
 | Schema mgmt | Alembic (`0001_baseline`) + legacy raw-DDL block in `main.py` | Alembic only |
@@ -86,7 +86,7 @@ sequences that must be re-synced after load or every INSERT fails on duplicate P
 - [ ] C1. Resolve R2 (RLS deny-all, or non-public schema).
 - [ ] C2. Staging run: point a non-prod API at Supabase, exercise login, dashboard,
       contacts grid, campaign send (dry-run), reports.
-- [ ] C3. Prod cutover: maintenance window → stop `exzelon-api` → final delta export →
+- [ ] C3. Prod cutover: maintenance window → stop `neuraforz-api` → final delta export →
       load → flip `.env` → start → smoke test.
 - [ ] C4. Keep MySQL running read-only for N days as rollback. Rollback = flip `.env` back.
 - [ ] C5. Update `CLAUDE.md`, `CLAUDE_REFERENCE/deployment.md`, `deploy/MIGRATIONS.md`,

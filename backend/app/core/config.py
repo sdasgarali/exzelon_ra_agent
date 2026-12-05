@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     DB_TYPE: Literal["mysql", "postgresql", "sqlite"] = "sqlite"
     DB_HOST: str = "localhost"
     DB_PORT: int = 3306
-    DB_NAME: str = "exzelon_ra_agent"
+    DB_NAME: str = "neuraforz_ra_agent"
     DB_USER: str = "ra_user"
     DB_PASSWORD: str = ""
 

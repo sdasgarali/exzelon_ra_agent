@@ -40,7 +40,7 @@ class TestListBackups:
 
 class TestCreateBackup:
     _fake_result = {
-        "filename": "exzelon_ra_agent_20260302_120000.sql.gz",
+        "filename": "neuraforz_ra_agent_20260302_120000.sql.gz",
         "size_bytes": 1234,
         "size_human": "1.2 KB",
         "created_at": "2026-03-02T12:00:00",
@@ -73,13 +73,13 @@ class TestCreateBackup:
 class TestDeleteBackup:
     def test_admin_forbidden(self, client, auth_headers):
         """Admin should NOT be able to delete — super_admin only."""
-        resp = client.delete("/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz", headers=auth_headers)
+        resp = client.delete("/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz", headers=auth_headers)
         assert resp.status_code == 403
 
     def test_super_admin_can_delete(self, client, sa_headers, db_session):
         with mock.patch("app.services.backup_service.delete_backup", return_value=True):
             resp = client.delete(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz",
                 headers=sa_headers,
             )
         assert resp.status_code == 200
@@ -89,7 +89,7 @@ class TestDeleteBackup:
     def test_delete_not_found(self, client, sa_headers):
         with mock.patch("app.services.backup_service.delete_backup", return_value=False):
             resp = client.delete(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz",
                 headers=sa_headers,
             )
         assert resp.status_code == 404
@@ -102,15 +102,15 @@ class TestDeleteBackup:
 class TestRestoreBackup:
     _fake_restore = {
         "success": True,
-        "filename": "exzelon_ra_agent_20260302_120000.sql.gz",
-        "pre_restore_backup": "exzelon_ra_agent_20260302_130000.sql.gz",
+        "filename": "neuraforz_ra_agent_20260302_120000.sql.gz",
+        "pre_restore_backup": "neuraforz_ra_agent_20260302_130000.sql.gz",
         "message": "Database restored successfully",
     }
 
     def test_admin_forbidden(self, client, auth_headers):
         """Admin should NOT be able to restore — super_admin only."""
         resp = client.post(
-            "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+            "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
             json={"confirm": True},
             headers=auth_headers,
         )
@@ -118,7 +118,7 @@ class TestRestoreBackup:
 
     def test_requires_confirm(self, client, sa_headers):
         resp = client.post(
-            "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+            "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
             json={"confirm": False},
             headers=sa_headers,
         )
@@ -130,7 +130,7 @@ class TestRestoreBackup:
             path_obj.exists.return_value = False
             mock_path.return_value = path_obj
             resp = client.post(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
                 json={"confirm": True},
                 headers=sa_headers,
             )
@@ -143,7 +143,7 @@ class TestRestoreBackup:
             path_obj.exists.return_value = True
             mock_path.return_value = path_obj
             resp = client.post(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
                 json={"confirm": True},
                 headers=sa_headers,
             )
@@ -157,7 +157,7 @@ class TestRestoreBackup:
             path_obj.exists.return_value = True
             mock_path.return_value = path_obj
             client.post(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
                 json={"confirm": True},
                 headers=sa_headers,
             )
@@ -173,7 +173,7 @@ class TestRestoreBackup:
             path_obj.exists.return_value = True
             mock_path.return_value = path_obj
             resp = client.post(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/restore",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/restore",
                 json={"confirm": True},
                 headers=sa_headers,
             )
@@ -199,20 +199,20 @@ class TestRestoreBackup:
 class TestDownloadBackup:
     def test_admin_can_download(self, client, auth_headers, tmp_path):
         """Admin should pass RBAC and get a file download."""
-        fake_file = tmp_path / "exzelon_ra_agent_20260302_120000.sql.gz"
+        fake_file = tmp_path / "neuraforz_ra_agent_20260302_120000.sql.gz"
         fake_file.write_bytes(b"\x1f\x8b fake gzip content")
 
         with mock.patch("app.services.backup_service.get_backup_path") as mock_path:
             mock_path.return_value = fake_file
             resp = client.get(
-                "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/download",
+                "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/download",
                 headers=auth_headers,
             )
         assert resp.status_code == 200
 
     def test_viewer_forbidden(self, client, viewer_headers):
         resp = client.get(
-            "/api/v1/backups/exzelon_ra_agent_20260302_120000.sql.gz/download",
+            "/api/v1/backups/neuraforz_ra_agent_20260302_120000.sql.gz/download",
             headers=viewer_headers,
         )
         assert resp.status_code == 403

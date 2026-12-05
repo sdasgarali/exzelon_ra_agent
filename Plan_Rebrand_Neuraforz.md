@@ -49,16 +49,16 @@ GitHub repo, local folder.
 - [x] 1.7 Rename `scripts/migrate_to_exzelon.py` (git mv) + references
 - [x] 1.8 Regression tests: KEEP-list guard test (tenant #1 name, template copy, client mailboxes still
       "Exzelon") + "no platform Exzelon" grep test with allowlist = KEEP list
-- [ ] 1.9 Full suite: `pytest`, `npm run lint`, `npm test`, `npm run build` — zero regressions
-- [ ] 1.10 PR → review → squash-merge → normal deploy → smoke test neuraleads.ai
+- [x] 1.9 Full suite: `pytest`, `npm run lint`, `npm test`, `npm run build` — zero regressions
+- [x] 1.10 PR → review → squash-merge → normal deploy → smoke test neuraleads.ai
 
 ## Phase 2 — Production infrastructure (PR #2 + maintenance window ~20–30 min)
 Prepared in PR #2; executed only after a separate go-ahead with a chosen Chicago time.
-- [ ] 2.1 PR #2 contents: `deploy/systemd/neuraforz-api.service`, `neuraforz-web.service` (git mv),
+- [x] 2.1 PR #2 contents: `deploy/systemd/neuraforz-api.service`, `neuraforz-web.service` (git mv),
       all `/opt/exzelon-ra-agent` → `/opt/neuraforz-ra-agent` (58 refs), DB name default
       `neuraforz_ra_agent`, lock names (`/tmp/neuraforz-scheduler.lock`, `GET_LOCK('neuraforz_migration')`),
       watchdog/MCP units, DR runbook, restore drill, backup filename prefix
-- [ ] 2.2 `deploy/rebrand_migrate.sh` (idempotent, `--dry-run`) + `deploy/rebrand_rollback.sh`
+- [x] 2.2 `deploy/rebrand_migrate.sh` (idempotent, `--dry-run`) + `deploy/rebrand_rollback.sh`
 - [ ] 2.3 Pre-flight: `vps-pre-deploy-checker`; full `mysqldump` + `tar` of `/opt/exzelon-ra-agent`
       (incl. `.env` files) to `/opt/backups/rebrand-YYYYMMDD/`; record SHAs; check cron, logrotate,
       nginx for old paths (`grep -r exzelon /etc`)
@@ -111,3 +111,14 @@ Prepared in PR #2; executed only after a separate go-ahead with a chosen Chicago
 - Tenant #1 admin `admin@exzelon.com` (startup migration in `main.py`) kept: renaming would create a
   second admin in the client tenant on next prod deploy. Guarded by `test_client_content_keeps_exzelon`.
 - Untracked local WIP `frontend/src/components/marketing/ROICalculator.tsx`: `exzelonCost`→`neuraforzCost` (not committed).
+
+## Phase 2 notes (2026-12-04)
+- PR #155 (phase 1) merged + deployed cf4b240.
+- DB move = atomic `RENAME TABLE` (67 tables, no views/triggers/routines/events). Rehearsed on MySQL 8 with
+  70 tables: default `group_concat_max_len` (1024) truncates the list — script sets it per session and
+  verifies the pair count before renaming. Move + reverse both verified.
+- venvs are re-pointed with sed (shebangs, .pth, editable finders) instead of rebuilt — rehearsed incl.
+  an editable install with the old path removed. Script verifies imports before continuing.
+- Backups: new prefix `neuraforz_ra_agent_`; old `exzelon_ra_agent_*` dumps stay listable/restorable/pruned.
+- Out of scope on the VPS: `exzelonpcc.partnerwithus.tech` (client's separate PCC app), `/etc/hosts`
+  `mail.exzelon.com` (client mail domain).
