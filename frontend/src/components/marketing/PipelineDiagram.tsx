@@ -67,6 +67,8 @@ const STAGES: Stage[] = [
 ]
 
 const MAX = STAGES[0].kept
+/** Bars at least this wide (%) carry their count inside; narrower ones put it outside-right. */
+const LABEL_INSIDE_MIN = 25
 const MIN_BAR = 1.6 // floor % so the final stage stays visible
 
 function pct(n: number) {
@@ -133,9 +135,9 @@ function RecordFlow({
           }}
         >
           <span
-            className={`absolute right-0 h-[5px] w-[5px] rounded-full ${dotClass}`}
+            className={`absolute right-0 h-[7px] w-[7px] rounded-full ${dotClass}`}
             style={{
-              top: 'calc(100% - 8px)',
+              top: 'calc(100% - 10px)',
               opacity: 0,
               animation: `${d.drop ? 'rec-dot-drop-in' : 'rec-dot-pass'} ${CYCLE_MS}ms linear ${d.delay}ms infinite both`,
               animationPlayState: state,
@@ -143,9 +145,9 @@ function RecordFlow({
           />
           {d.drop && (
             <span
-              className={`absolute right-0 h-[5px] w-[5px] rounded-full ${rejectClass}`}
-              style={{
-                top: 'calc(100% - 8px)',
+              className={`absolute right-0 h-[7px] w-[7px] rounded-full ${rejectClass}`}
+                style={{
+                  top: 'calc(100% - 10px)',
                 opacity: 0,
                 animation: `rec-dot-drop-out ${CYCLE_MS}ms linear ${d.delay}ms infinite both`,
                 animationPlayState: state,
@@ -198,6 +200,9 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
   const numC = onBrand ? 'text-white' : 'text-ink'
   const dropC = onBrand ? 'text-[#FFB3A0]' : 'text-signal'
   const rule = onBrand ? 'border-white/12' : 'border-paper-200'
+  // The payoff stage (30 / mailbox / day). Amber is 5.5:1 on brand-600.
+  const accentText = onBrand ? 'text-[#FFD27A]' : 'text-brand'
+  const accentFill = onBrand ? 'bg-[#FFD27A]' : 'bg-brand'
 
   return (
     <div ref={ref} className={className}>
@@ -208,20 +213,26 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
           return (
             <li
               key={s.label}
-              className={`border-t ${rule} py-4 first:border-t-0 first:pt-0`}
+              className={`border-t ${rule} py-3 first:border-t-0 first:pt-0 md:py-4`}
             >
               <div className="flex items-baseline justify-between gap-4">
-                <span className={`text-[13px] font-semibold tracking-tight ${labelC}`}>
+                <span className={`text-[13px] font-semibold tracking-tight ${isLast ? accentText : labelC}`}>
                   {s.label}
                 </span>
-                <span className={`shrink-0 text-[11px] tabular-nums ${metaC}`}>{s.meta}</span>
+                <span className={`shrink-0 text-[11px] tabular-nums ${metaC}`}>
+                  {s.meta}
+                  {/* Phones: the drop count joins this line (its own row is md+ only) */}
+                  {s.dropped ? (
+                    <span className={`ml-2 font-medium md:hidden ${dropC}`}>−{s.dropped.toLocaleString()}</span>
+                  ) : null}
+                </span>
               </div>
 
               {/* Bar — width is the real ratio of records surviving this stage */}
-              <div className="relative mt-2.5 h-7 w-full">
+              <div className="relative mt-2 h-8 w-full md:mt-2.5">
                 <div className={`absolute inset-0 rounded-[3px] ${track}`} />
                 <div
-                  className={`absolute inset-y-0 left-0 origin-left rounded-[3px] ${fill}`}
+                  className={`absolute inset-y-0 left-0 origin-left rounded-[3px] ${isLast ? accentFill : fill}`}
                   style={{
                     width: `${width}%`,
                     animation: run
@@ -240,10 +251,21 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
                     playing={visible}
                   />
                 )}
-                {/* Count sits inside the bar while it still fits, otherwise beside it */}
-                {width > 16 ? (
+                {/* One rule for every stage: wide bars carry the count inside (top-left,
+                    above the record dots), narrow bars put it outside-right. */}
+                {isLast ? (
                   <span
-                    className={`absolute inset-y-0 left-0 flex items-center pl-3 text-[13px] font-bold tabular-nums ${
+                    className="absolute inset-y-0 flex items-center gap-2 tabular-nums"
+                    style={{ left: `calc(${width}% + 0.625rem)` }}
+                  >
+                    <span className={`text-[26px] font-extrabold leading-none tracking-tight ${accentText}`}>
+                      {s.kept.toLocaleString()}
+                    </span>
+                    <span className={`text-[13px] font-semibold ${labelC}`}>per mailbox, per day</span>
+                  </span>
+                ) : width >= LABEL_INSIDE_MIN ? (
+                  <span
+                    className={`absolute left-0 top-0 pl-3 pt-[5px] text-[13px] font-bold leading-4 tabular-nums ${
                       onBrand ? 'text-brand-700' : 'text-white'
                     }`}
                   >
@@ -251,16 +273,15 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
                   </span>
                 ) : (
                   <span
-                    className={`absolute inset-y-0 flex items-center text-[13px] font-bold tabular-nums ${numC}`}
+                    className={`absolute top-0 pt-[5px] text-[13px] font-bold leading-4 tabular-nums ${numC}`}
                     style={{ left: `calc(${width}% + 0.5rem)` }}
                   >
                     {s.kept.toLocaleString()}
-                    {isLast && <span className={`ml-1.5 font-medium ${metaC}`}>/ mailbox / day</span>}
                   </span>
                 )}
               </div>
 
-              <div className="mt-2 flex items-start justify-between gap-4">
+              <div className="mt-2 hidden items-start justify-between gap-4 md:flex">
                 <p className={`max-w-[46ch] text-[12px] leading-snug ${detailC}`}>{s.detail}</p>
                 {s.dropped ? (
                   <span className={`shrink-0 text-[12px] font-medium tabular-nums ${dropC}`}>

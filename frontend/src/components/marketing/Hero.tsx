@@ -29,17 +29,20 @@ export default function Hero() {
         }}
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 pb-16 pt-24 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16 lg:pb-20 lg:pt-28">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 pb-12 pt-20 md:pb-16 md:pt-24 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:pb-20 lg:pt-28">
         {/* ── Argument ──
             Rendered static on purpose: the H1/subhead is the LCP element, and an
             opacity-0 start delayed it by ~2 s on mobile. Only the evidence panel rises in. */}
         <div>
           {/* max-width lives on the text elements, not the wrapper: a `ch` bound on
               the wrapper resolves against its own 16px font, not the headline's. */}
-          <h1 className="max-w-[13ch] text-[clamp(2.125rem,3.9vw,3.125rem)] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
-            Finding leads is easy.
-            <br />
-            Knowing what <em className="pr-[0.08em]">not</em> to send is the product.
+          {/* Each sentence is its own balanced block: one line for the first and at
+              most two for the second at 1280-1440 (was 5 ragged lines at 13ch). */}
+          <h1 className="max-w-[21ch] text-[clamp(2.125rem,3.6vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
+            <span className="block text-balance">Finding leads is easy.</span>
+            <span className="block text-balance">
+              Knowing what <em className="pr-[0.08em]">not</em> to send is the product.
+            </span>
           </h1>
 
           <p className="mt-6 max-w-[50ch] text-[16.5px] leading-relaxed text-white/80">
@@ -48,7 +51,17 @@ export default function Hero() {
             its run deciding what never leaves your mailbox — ten ordered checks at the door.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          {/* Phones: the funnel panel sits below the fold, so state its punchline here.
+              Same numbers and the same "illustrative" caveat as the panel's footnote. */}
+          <p className="mt-6 text-[15px] font-semibold tabular-nums text-white lg:hidden">
+            4,000 postings <span aria-hidden>→</span>
+            <span className="sr-only">in,</span> 30 sends per mailbox a night
+            <span className="block text-[12.5px] font-normal text-white/75">
+              Illustrative run — volumes vary by ICP.
+            </span>
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-10">
             <Link
               href="/signup"
               id="hero-cta"
