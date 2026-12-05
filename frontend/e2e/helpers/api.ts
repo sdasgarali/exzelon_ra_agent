@@ -11,22 +11,26 @@ const LOCAL_API_ORIGIN = process.env.E2E_API_ORIGIN || 'http://localhost:8000'
  */
 export async function apiRequest(
   page: Page,
-  method: 'GET' | 'DELETE',
+  method: 'GET' | 'DELETE' | 'PUT' | 'POST',
   path: string,
+  payload?: unknown,
 ): Promise<{ status: number; body: any }> {
   return page.evaluate(
-    async ({ method, path, localApi }) => {
+    async ({ method, path, payload, localApi }) => {
       // Same key + dual storage as lib/store.ts (localStorage when "remember me", else session).
       const raw = localStorage.getItem('auth-storage') ?? sessionStorage.getItem('auth-storage') ?? '{}'
       const token = JSON.parse(raw)?.state?.token || ''
       const origin = location.origin.includes('localhost') ? localApi : location.origin
+      const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
+      if (payload !== undefined) headers['Content-Type'] = 'application/json'
       const r = await fetch(origin + '/api/v1' + path, {
         method,
-        headers: { Authorization: `Bearer ${token}` },
+        headers,
+        body: payload === undefined ? undefined : JSON.stringify(payload),
       })
       return { status: r.status, body: await r.json().catch(() => null) }
     },
-    { method, path, localApi: LOCAL_API_ORIGIN },
+    { method, path, payload, localApi: LOCAL_API_ORIGIN },
   )
 }
 

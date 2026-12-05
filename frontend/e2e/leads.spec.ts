@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { loginAsSuperAdmin, loginAsAdmin } from './helpers/auth'
+import { apiGet, apiRequest } from './helpers/api'
 import { takeScreenshot } from './helpers/screenshots'
 
 // ── Super Admin Tests ──────────────────────────────────────────────────────────
@@ -146,7 +147,11 @@ test.describe('Leads Page - Super Admin', () => {
 // ── Archive / Restore Flow (serial) ──────────────────────────────────────────
 
 test.describe.serial('Leads Page - Archive and Restore Flow (Super Admin)', () => {
-  test('6 - Archive lead via bulk action', async ({ page }) => {
+  // Archives ONE lead and always restores that same lead (by ID) in `finally`. The old
+  // pair of tests archived "the first row" and restored "the first archived row" — on a
+  // shared database those can be different leads, and a failure between them left a real
+  // lead archived (2026-12-05: lead #26201 on prod, restored by hand).
+  test('6 - Archive a lead via bulk action, then restore the same lead', async ({ page }) => {
     await loginAsSuperAdmin(page)
     await page.goto('/dashboard/leads', { waitUntil: 'networkidle' })
     await page.waitForSelector('table', { timeout: 30000 })
@@ -155,72 +160,38 @@ test.describe.serial('Leads Page - Archive and Restore Flow (Super Admin)', () =
       { timeout: 30000 }
     )
 
-    // Select the first lead by clicking its checkbox
     const firstRowCheckbox = page.locator('table tbody tr').first().locator('input[type="checkbox"]')
     await expect(firstRowCheckbox).toBeVisible()
-    await firstRowCheckbox.check()
+    const label = (await firstRowCheckbox.getAttribute('aria-label')) || ''
+    const leadId = Number(label.match(/(\d+)$/)?.[1])
+    expect(leadId, `could not read lead id from "${label}"`).toBeGreaterThan(0)
 
-    // Verify selection info bar appears
-    const selectionBar = page.locator('text=/\\d+ lead\\(s\\) selected/')
-    await expect(selectionBar).toBeVisible()
+    let archived = false
+    try {
+      await firstRowCheckbox.check()
+      await expect(page.locator('text=/\\d+ lead\\(s\\) selected/')).toBeVisible()
 
-    // Click "Archive Selected" button
-    const archiveButton = page.locator('button', { hasText: /Archive Selected/ })
-    await expect(archiveButton).toBeVisible()
-    await archiveButton.click()
+      await page.locator('button', { hasText: /Archive Selected/ }).click()
+      const confirmModal = page.locator('.fixed.inset-0').filter({ has: page.getByRole('heading', { name: 'Confirm Archive' }) })
+      await expect(confirmModal).toBeVisible()
+      await confirmModal.getByRole('button', { name: /^Archive$/ }).click()
+      archived = true
 
-    // Confirm archive modal appears
-    const confirmModal = page.locator('text=Confirm Archive')
-    await expect(confirmModal).toBeVisible()
+      const successMsg = page.locator('.bg-green-50').filter({ hasText: /lead\(s\)/ }).first()
+      await expect(successMsg).toBeVisible({ timeout: 15000 })
+      await takeScreenshot(page, 'leads-archived')
 
-    // Click the Archive confirmation button in the modal
-    const confirmButton = page.locator('button', { hasText: 'Archive' }).last()
-    await confirmButton.click()
-
-    // Wait for success message
-    const successMsg = page.locator('.bg-green-50')
-    await expect(successMsg).toBeVisible({ timeout: 15000 })
-
-    await takeScreenshot(page, 'leads-archived')
-  })
-
-  test('7 - Restore archived lead', async ({ page }) => {
-    await loginAsSuperAdmin(page)
-    await page.goto('/dashboard/leads', { waitUntil: 'networkidle' })
-    await page.waitForSelector('table', { timeout: 30000 })
-    await page.waitForFunction(
-      () => !document.querySelector('td')?.textContent?.includes('Loading leads'),
-      { timeout: 30000 }
-    )
-
-    // Enable "Show Archived" toggle to see archived leads
-    const showArchivedCheckbox = page.locator('label').filter({ hasText: 'Show Archived' }).locator('input[type="checkbox"]')
-    await expect(showArchivedCheckbox).toBeVisible()
-    await showArchivedCheckbox.check()
-
-    // Wait for reload with archived leads
-    await page.waitForTimeout(1000)
-    await page.waitForFunction(
-      () => !document.querySelector('td')?.textContent?.includes('Loading leads'),
-      { timeout: 15000 }
-    )
-
-    // Find an archived lead (row with "Archived" badge) and select it
-    const archivedRow = page.locator('table tbody tr').filter({ hasText: 'Archived' }).first()
-    await expect(archivedRow).toBeVisible({ timeout: 10000 })
-    const archivedCheckbox = archivedRow.locator('input[type="checkbox"]')
-    await archivedCheckbox.check()
-
-    // Verify "Restore Selected" button appears (in archived view, only Restore is shown)
-    const restoreButton = page.locator('button', { hasText: /Restore Selected/ })
-    await expect(restoreButton).toBeVisible()
-    await restoreButton.click()
-
-    // Wait for success message
-    const successMsg = page.locator('.bg-green-50')
-    await expect(successMsg).toBeVisible({ timeout: 15000 })
-
-    await takeScreenshot(page, 'leads-restored')
+      // The lead is hidden by default and shows up under "Show Archived"
+      const archivedState = await apiGet(page, `/leads/${leadId}`)
+      expect(archivedState.body?.is_archived).toBe(true)
+    } finally {
+      if (archived) {
+        const restored = await apiRequest(page, 'PUT', '/leads/bulk/unarchive', { lead_ids: [leadId] })
+        expect(restored.status).toBe(200)
+        const after = await apiGet(page, `/leads/${leadId}`)
+        expect(after.body?.is_archived).toBe(false)
+      }
+    }
   })
 })
 
