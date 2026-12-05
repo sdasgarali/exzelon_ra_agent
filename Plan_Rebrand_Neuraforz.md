@@ -59,27 +59,27 @@ Prepared in PR #2; executed only after a separate go-ahead with a chosen Chicago
       `neuraforz_ra_agent`, lock names (`/tmp/neuraforz-scheduler.lock`, `GET_LOCK('neuraforz_migration')`),
       watchdog/MCP units, DR runbook, restore drill, backup filename prefix
 - [x] 2.2 `deploy/rebrand_migrate.sh` (idempotent, `--dry-run`) + `deploy/rebrand_rollback.sh`
-- [ ] 2.3 Pre-flight: `vps-pre-deploy-checker`; full `mysqldump` + `tar` of `/opt/exzelon-ra-agent`
+- [x] 2.3 Pre-flight: `vps-pre-deploy-checker`; full `mysqldump` + `tar` of `/opt/exzelon-ra-agent`
       (incl. `.env` files) to `/opt/backups/rebrand-YYYYMMDD/`; record SHAs; check cron, logrotate,
       nginx for old paths (`grep -r exzelon /etc`)
-- [ ] 2.4 Window: stop `exzelon-api`, `exzelon-web`, watchdog, MCP
-- [ ] 2.5 DB: create `neuraforz_ra_agent`, restore dump into it, grant `ra_user`; old DB kept read-only
-- [ ] 2.6 `mv /opt/exzelon-ra-agent /opt/neuraforz-ra-agent`; **recreate Python venv** (venv shebangs
+- [x] 2.4 Window: stop `exzelon-api`, `exzelon-web`, watchdog, MCP
+- [x] 2.5 DB: create `neuraforz_ra_agent`, restore dump into it, grant `ra_user`; old DB kept read-only
+- [x] 2.6 `mv /opt/exzelon-ra-agent /opt/neuraforz-ra-agent`; **recreate Python venv** (venv shebangs
       hard-code the old path); `npm ci && npm run build`; update `.env` DB name
-- [ ] 2.7 Install `neuraforz-*` units, `disable --now` old units; update cron/logrotate/nginx paths
-- [ ] 2.8 Compatibility symlink `/opt/exzelon-ra-agent → /opt/neuraforz-ra-agent` (remove after 14 days)
-- [ ] 2.9 Verify: `/health`, `/ready`, login, dashboard, campaign list, scheduler running exactly once,
+- [x] 2.7 Install `neuraforz-*` units, `disable --now` old units; update cron/logrotate/nginx paths
+- [x] 2.8 Compatibility symlink `/opt/exzelon-ra-agent → /opt/neuraforz-ra-agent` (remove after 14 days)
+- [x] 2.9 Verify: `/health`, `/ready`, login, dashboard, campaign list, scheduler running exactly once,
       warmup jobs present; watch journald 15 min
 - [ ] 2.10 After 7 clean days: drop old DB `exzelon_ra_agent` (**ask first**)
 - [ ] 2.11 Update global `~/.claude/CLAUDE.md` port ledger, project `CLAUDE.md`, `deployment.md`, memory
 
 ## Phase 3 — GitHub repo & local folder
-- [ ] 3.1 Bind GitHub account for this project (ask Asgar; `git-account-bind.py`)
-- [ ] 3.2 `gh repo rename neuraforz_ra_agent` (GitHub auto-redirects old URLs)
-- [ ] 3.3 Update `origin` on local clone and on VPS `/opt/neuraforz-ra-agent`
+- [x] 3.1 Bind GitHub account for this project (ask Asgar; `git-account-bind.py`)
+- [x] 3.2 `gh repo rename neuraforz_ra_agent` (GitHub auto-redirects old URLs)
+- [x] 3.3 Update `origin` on local clone and on VPS `/opt/neuraforz-ra-agent`
 - [ ] 3.4 Move local clone to `~/Ali/Neuraforz/NeuraLeads/` (end of session — Claude
       project memory is keyed by path; move memory dir accordingly)
-- [ ] 3.5 Update docs/links referencing `sdasgarali/exzelon_ra_agent`
+- [x] 3.5 Update docs/links referencing `sdasgarali/exzelon_ra_agent`
 
 ## Phase 4 — Resource Pool header cut-over (separate repo)
 - [ ] 4.1 Update Resource Pool (VPS :3002) sender to `X-Neuraforz-Signature`/`-Event`; deploy
@@ -122,3 +122,16 @@ Prepared in PR #2; executed only after a separate go-ahead with a chosen Chicago
 - Backups: new prefix `neuraforz_ra_agent_`; old `exzelon_ra_agent_*` dumps stay listable/restorable/pruned.
 - Out of scope on the VPS: `exzelonpcc.partnerwithus.tech` (client's separate PCC app), `/etc/hosts`
   `mail.exzelon.com` (client mail domain).
+
+## Cutover log (2026-12-05 UTC)
+- 04:35:31 backup `/root/rebrand-backup-20261205-043531` (DB dump 27M, env, units, nginx)
+- 04:35:41 services stopped; tables moved (67/67); dir moved + symlink; venvs re-pointed OK
+- Step 7 FAILED: root git "dubious ownership" on new path (root only trusted the old path).
+  Rolled forward: `git config --global --add safe.directory /opt/neuraforz-ra-agent`, re-ran steps 7–10
+  from the same script. Script now does this itself (PR #157).
+- 04:37:43 neuraforz-api up; deploy.sh health/readiness OK; MCP + watchdog started. Downtime ≈ 2 min.
+- Verified: public 200s, 67 tables, 17 users / 20,757 leads / 1,314 mailboxes, scheduler started once,
+  no errors in journald, 14 legacy backups listed.
+- 04:4x GitHub repo renamed `exzelon_ra_agent` -> `neuraforz_ra_agent`; local + VPS remotes updated.
+- Follow-ups: drop empty `exzelon_ra_agent` schema after 2026-12-12 (ask); remove `/opt/exzelon-ra-agent`
+  symlink after 2026-12-19; Phase 4 (Resource Pool header) open.

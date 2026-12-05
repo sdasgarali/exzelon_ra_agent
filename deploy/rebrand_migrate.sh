@@ -153,6 +153,9 @@ ok "venvs re-pointed and importable"
 
 # ---------------------------------------------------------------- 7. code + units
 step "7. Pull code, install ${NEW_API}/${NEW_WEB} units"
+# Repo is owned by ra-user; root's git only trusted the old path ("dubious ownership").
+git config --global --get-all safe.directory | grep -qx "$NEW_DIR" \
+    || git config --global --add safe.directory "$NEW_DIR"
 cd "$NEW_DIR"
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then git stash; fi
 git pull -q --ff-only origin master

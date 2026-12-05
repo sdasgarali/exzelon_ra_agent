@@ -13,7 +13,17 @@
 | **Linux user** | `ra-user` (runs app services) |
 | **App directory** | `/opt/neuraforz-ra-agent/` |
 | **Git branch** | `master` (single branch) |
-| **GitHub repo** | `sdasgarali/exzelon_ra_agent` |
+| **GitHub repo** | `sdasgarali/neuraforz_ra_agent` (renamed from `exzelon_ra_agent` 2026-12-05; old URL redirects) |
+
+## Rebrand cutover (2026-12-05)
+Platform renamed Exzelon -> Neuraforz (`Plan_Rebrand_Neuraforz.md`). On 2026-12-05 04:35–04:37 UTC
+(~2 min downtime) `deploy/rebrand_migrate.sh` moved `/opt/exzelon-ra-agent` -> `/opt/neuraforz-ra-agent`
+(old path kept as a compatibility **symlink**, remove after 2026-12-19), moved all 67 tables
+`exzelon_ra_agent` -> `neuraforz_ra_agent` (old schema left **empty**, drop after 2026-12-12 — ask owner),
+and replaced units `exzelon-api/web` with `neuraforz-api/web`. Backup + rollback:
+`/root/rebrand-backup-20261205-043531/` (`rebrand_rollback.sh <dir>`). Root git trusts the new path via
+`safe.directory`. Exzelon remains a client (Tenant #1); `exzelonpcc.partnerwithus.tech` is the client's
+separate PCC app and was not touched.
 
 ## Services
 
