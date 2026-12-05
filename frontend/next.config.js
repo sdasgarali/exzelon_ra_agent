@@ -60,9 +60,10 @@ const apiProxyOrigin = process.env.API_PROXY_ORIGIN
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
-  // AVIF first (smaller), WebP fallback. `sharp` is not in package.json, so Next
-  // encodes with its WASM fallback — slower on the first request per size, then
-  // served from .next/cache/images.
+  // AVIF first, WebP fallback — for any next/image use. Caveat (verified
+  // 2026-12-05): with output 'standalone' Next 14 will not optimise without `sharp`
+  // (not a dependency here) and serves originals, so the landing screenshots ship
+  // pre-sized AVIF/WebP through <picture> instead (components/marketing/ZoomableShot).
   images: {
     formats: ['image/avif', 'image/webp'],
   },
