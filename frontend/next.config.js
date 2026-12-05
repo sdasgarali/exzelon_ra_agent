@@ -10,9 +10,21 @@
 // plain http (:3000 -> :8000), which that policy blocks. Widen connect-src to the
 // dev API origin only when NODE_ENV is not production — the shipped policy is
 // byte-for-byte unchanged.
+// The dev API origin follows NEXT_PUBLIC_API_URL, so running the API on another
+// port (e.g. when :8000 is taken) doesn't silently block every request.
 const isDev = process.env.NODE_ENV !== 'production'
+const devApiOrigins = (() => {
+  const origins = new Set(['http://localhost:8000', 'http://127.0.0.1:8000'])
+  try {
+    const { origin } = new URL(process.env.NEXT_PUBLIC_API_URL || '')
+    origins.add(origin)
+  } catch {
+    // Unset or malformed URL: keep the :8000 defaults.
+  }
+  return [...origins].join(' ')
+})()
 const devConnectSrc = isDev
-  ? ' http://localhost:8000 http://127.0.0.1:8000 ws://localhost:3000 ws://127.0.0.1:3000'
+  ? ` ${devApiOrigins} ws://localhost:3000 ws://127.0.0.1:3000`
   : ''
 
 const securityHeaders = [
