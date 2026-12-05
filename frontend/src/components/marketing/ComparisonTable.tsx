@@ -2,7 +2,6 @@
 
 import { Fragment, useState } from 'react'
 import { Check, X, Minus, ChevronDown } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
 
 interface ComparisonRow {
@@ -181,9 +180,12 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
                       className="border-b border-white/5 cursor-pointer hover:bg-white/[0.02] transition-colors"
                     >
                       <td className="px-4 md:px-6 py-3 text-sm text-white font-medium flex items-center gap-2">
-                        <motion.div animate={{ rotate: expanded.has(cat.name) ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                          <ChevronDown className="w-4 h-4 text-slate-500" />
-                        </motion.div>
+                        <ChevronDown
+                          aria-hidden
+                          className={`w-4 h-4 text-slate-500 transition-transform duration-200 motion-reduce:transition-none ${
+                            expanded.has(cat.name) ? 'rotate-180' : ''
+                          }`}
+                        />
                         {cat.name}
                       </td>
                       <td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.neuraforzScore} /></td>
@@ -191,23 +193,18 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
                       <td className="px-4 md:px-6 py-3 text-center hidden md:table-cell"><ScoreBadge score={cat.smartleadScore} /></td>
                       <td className="px-4 md:px-6 py-3 text-center hidden md:table-cell"><ScoreBadge score={cat.lemlistScore} /></td>
                     </tr>
-                    <AnimatePresence>
-                      {expanded.has(cat.name) && cat.rows.map((row) => (
-                        <motion.tr
+                    {expanded.has(cat.name) && cat.rows.map((row) => (
+                        <tr
                           key={`${cat.name}-${row.feature}`}
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="bg-white/[0.01] border-b border-white/[0.03]"
+                          className="fade-in bg-white/[0.01] border-b border-white/[0.03]"
                         >
                           <td className="px-4 md:px-6 py-2.5 text-xs text-slate-500 pl-12">{row.feature}</td>
                           <td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.neuraforz} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.instantly} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center hidden md:table-cell"><CellValue value={row.smartlead} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center hidden md:table-cell"><CellValue value={row.lemlist} /></td>
-                        </motion.tr>
+                        </tr>
                       ))}
-                    </AnimatePresence>
                   </Fragment>
                 ))}
               </tbody>

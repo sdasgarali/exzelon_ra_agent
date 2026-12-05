@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import Logo from './Logo'
 import { useAuthStore } from '@/lib/store'
@@ -91,6 +90,8 @@ export default function Navbar() {
           onClick={() => setMobileOpen(!mobileOpen)}
           className="md:hidden text-white p-2"
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
           {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -98,10 +99,9 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="md:hidden bg-navy-900/98 backdrop-blur-md border-t border-white/5 px-6 py-4 space-y-3"
+        <div
+          id="mobile-menu"
+          className="menu-in md:hidden bg-navy-900/98 backdrop-blur-md border-t border-white/5 px-6 py-4 space-y-3"
         >
           {navLinks.map((link) => (
             <Link
@@ -142,7 +142,7 @@ export default function Navbar() {
               </>
             )}
           </div>
-        </motion.div>
+        </div>
       )}
     </nav>
   )

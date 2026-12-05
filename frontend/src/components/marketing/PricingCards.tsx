@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { PLAN_PRICES, type PlanKey } from '@/lib/plan-catalog'
 import Link from 'next/link'
 import { Check, X, Star } from 'lucide-react'
-import { motion } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
 
 /**
@@ -145,10 +144,11 @@ export default function PricingCards() {
             aria-label="Toggle annual billing"
             className={`relative w-14 h-7 rounded-full transition-colors ${annual ? 'bg-primary-500' : 'bg-slate-700'}`}
           >
-            <motion.div
-              className="absolute top-1 left-1 w-5 h-5 bg-white rounded-full"
-              animate={{ x: annual ? 28 : 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            <span
+              aria-hidden
+              className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                annual ? 'translate-x-7' : 'translate-x-0'
+              }`}
             />
           </button>
           <span className={`text-sm font-medium ${annual ? 'text-white' : 'text-slate-500'}`}>
