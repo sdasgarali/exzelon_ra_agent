@@ -91,6 +91,9 @@ test_screenshots/
 # negations the blanket *.png rule silently drops the logo/favicon from the
 # deploy and every brand image 404s in production.
 !frontend/public/brand/*.png
+# Landing-page product screenshots (WebP, synthetic demo data) are shipped assets too
+# — same trap: without this the 'See a run' section renders broken images in prod.
+!frontend/public/images/
 !frontend/src/app/icon.png
 !frontend/src/app/apple-icon.png
 
