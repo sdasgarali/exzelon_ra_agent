@@ -1,4 +1,4 @@
-# Services — Exzelon RA Agent
+# Services — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when working on any backend service or understanding system behavior.
 

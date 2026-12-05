@@ -1,4 +1,4 @@
-# Enterprise Launch Readiness Report — Exzelon RA Agent (NeuraLeads)
+# Enterprise Launch Readiness Report — Neuraforz RA Agent (NeuraLeads)
 
 **Date:** 2026-08-25 · **Branch:** master · **Context:** Go/No-Go for launch as a **commercial enterprise subscription** SaaS.
 **Method:** 5 parallel read-only audits (enterprise-readiness, tenant-isolation, test-coverage, email-deliverability, billing/subscription) + live test suites.

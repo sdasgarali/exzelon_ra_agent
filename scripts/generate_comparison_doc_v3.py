@@ -206,14 +206,14 @@ def generate():
     )
 
     instantly_total = sum(s[1] for s in scores)
-    exzelon_total = sum(s[2] for s in scores)
+    neuraforz_total = sum(s[2] for s in scores)
     max_total = len(scores) * 10
     p = doc.add_paragraph()
     run = p.add_run(f"Overall: Instantly.ai {instantly_total}/{max_total} ({instantly_total*100//max_total}%)  |  ")
     run.bold = True
     run.font.size = Pt(12)
     run.font.color.rgb = RGBColor.from_string(BLUE)
-    run = p.add_run(f"NeuraLeads AI {exzelon_total}/{max_total} ({exzelon_total*100//max_total}%)")
+    run = p.add_run(f"NeuraLeads AI {neuraforz_total}/{max_total} ({neuraforz_total*100//max_total}%)")
     run.bold = True
     run.font.size = Pt(12)
     run.font.color.rgb = RGBColor.from_string(GREEN)
@@ -223,7 +223,7 @@ def generate():
     run = p.add_run("V3 Improvement: ")
     run.bold = True
     p.add_run(
-        f"NeuraLeads moved from 126/140 (V2) to {exzelon_total}/{max_total} (V3) with "
+        f"NeuraLeads moved from 126/140 (V2) to {neuraforz_total}/{max_total} (V3) with "
         "a new Automation & Operations category. 7 former gaps are now closed. "
         "NeuraLeads leads in 6 categories, ties in 5, and trails in 3 (Campaign -1, Integrations -1, "
         "Mailbox -1). Agency/White-Label remains the only CRITICAL gap (-8 points)."

@@ -80,7 +80,7 @@
 | # | Endpoint | Method | Expected | Actual | Status |
 |---|----------|--------|----------|--------|--------|
 | 1 | /health | GET | healthy | status: healthy, env: development | PASS |
-| 2 | /api/v1/auth/login | POST | JWT token | Token returned, user: admin@exzelon.com | PASS |
+| 2 | /api/v1/auth/login | POST | JWT token | Token returned, user: admin@neuraforz.com | PASS |
 | 3 | /api/v1/leads | GET | 719+ leads | 723 leads (4 test data) | PASS |
 | 4 | /api/v1/clients | GET | 572 clients | 572 clients | PASS |
 | 5 | /api/v1/contacts | GET | contacts | 3 contacts | PASS |
@@ -99,7 +99,7 @@
 ### 5.1 Authentication Module
 | Test | Status | Details |
 |------|--------|---------|
-| Login with valid credentials | PASS | admin@exzelon.com / Admin@123 redirected to dashboard |
+| Login with valid credentials | PASS | admin@neuraforz.com / Admin@123 redirected to dashboard |
 | Dashboard loads after login | PASS | All stats cards, nav links visible |
 
 ### 5.2 Dashboard

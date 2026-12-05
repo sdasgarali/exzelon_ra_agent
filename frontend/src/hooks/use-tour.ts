@@ -16,7 +16,7 @@ export function useTour() {
         overlayColor: 'rgba(0, 0, 0, 0.6)',
         stagePadding: 8,
         stageRadius: 8,
-        popoverClass: 'exzelon-tour-popover',
+        popoverClass: 'neuraforz-tour-popover',
         steps: dashboardTourSteps,
         nextBtnText: 'Next',
         prevBtnText: 'Back',

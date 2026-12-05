@@ -107,7 +107,7 @@ def test_resource_pool_event_without_tenant_is_ignored_not_filed_under_tenant_on
     body = json.dumps({"event": "placement.created", "createdAt": "2026-11-06T00:00:00Z",
                        "data": {"externalRef": "ra-lead-999999", "placementId": "plc_orphan"}})
     r = client.post("/api/v1/integrations/resource-pool/webhook", content=body,
-                    headers={"X-Exzelon-Signature": _sign(body)})
+                    headers={"X-Neuraforz-Signature": _sign(body)})
     assert r.status_code == 200
     assert r.json().get("ignored") == "unknown_tenant"
     assert db_session.query(ResourcePoolAttribution).filter(

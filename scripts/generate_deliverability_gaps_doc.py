@@ -1,7 +1,7 @@
 """Generate Email Deliverability & Anti-AI Detection Gap Analysis document (.docx).
 
 Identifies 12 gaps in the current email deliverability and anti-AI-detection posture
-of the Exzelon RA Agent, grouped by priority (CRITICAL/HIGH/MEDIUM/LOW) with
+of the Neuraforz RA Agent, grouped by priority (CRITICAL/HIGH/MEDIUM/LOW) with
 technical remediation plans, effort estimates, and affected files.
 
 Run: python scripts/generate_deliverability_gaps_doc.py
@@ -186,7 +186,7 @@ def generate():
 
     subtitle = doc.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = subtitle.add_run("Exzelon RA Agent \u2014 Comprehensive Audit & Remediation Plan")
+    run = subtitle.add_run("Neuraforz RA Agent \u2014 Comprehensive Audit & Remediation Plan")
     run.font.size = Pt(16)
     run.font.color.rgb = RGBColor.from_string(GRAY)
 
@@ -245,7 +245,7 @@ def generate():
     doc.add_paragraph()
 
     doc.add_paragraph(
-        "This audit evaluates the Exzelon RA Agent's email deliverability infrastructure and "
+        "This audit evaluates the Neuraforz RA Agent's email deliverability infrastructure and "
         "its resilience against AI-content detection systems deployed by major ESPs (Gmail, "
         "Outlook, Yahoo). While the platform has strong foundations \u2014 DNS health checking, "
         "warmup engine, spam word detection, and domain throttling \u2014 there are 12 identified "

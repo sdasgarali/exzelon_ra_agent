@@ -7,7 +7,7 @@ import ScrollReveal from './ScrollReveal'
 
 interface ComparisonRow {
   feature: string
-  exzelon: string | boolean
+  neuraforz: string | boolean
   instantly: string | boolean
   smartlead: string | boolean
   lemlist: string | boolean
@@ -15,7 +15,7 @@ interface ComparisonRow {
 
 interface ComparisonCategory {
   name: string
-  exzelonScore: number
+  neuraforzScore: number
   instantlyScore: number
   smartleadScore: number
   lemlistScore: number
@@ -25,84 +25,84 @@ interface ComparisonCategory {
 const categories: ComparisonCategory[] = [
   {
     name: 'Lead Sourcing',
-    exzelonScore: 9, instantlyScore: 8, smartleadScore: 5, lemlistScore: 7,
+    neuraforzScore: 9, instantlyScore: 8, smartleadScore: 5, lemlistScore: 7,
     rows: [
-      { feature: 'Job board APIs', exzelon: '10 sources', instantly: 'Built-in DB', smartlead: false, lemlist: 'LinkedIn only' },
-      { feature: 'Contact discovery providers', exzelon: '7 providers', instantly: '1 built-in', smartlead: '1 built-in', lemlist: '1 built-in' },
-      { feature: 'AI lead scoring', exzelon: true, instantly: true, smartlead: false, lemlist: false },
-      { feature: 'ICP Wizard', exzelon: true, instantly: false, smartlead: false, lemlist: false },
-      { feature: 'Automated scheduling', exzelon: '3x/day', instantly: 'Manual', smartlead: false, lemlist: 'Manual' },
+      { feature: 'Job board APIs', neuraforz: '10 sources', instantly: 'Built-in DB', smartlead: false, lemlist: 'LinkedIn only' },
+      { feature: 'Contact discovery providers', neuraforz: '7 providers', instantly: '1 built-in', smartlead: '1 built-in', lemlist: '1 built-in' },
+      { feature: 'AI lead scoring', neuraforz: true, instantly: true, smartlead: false, lemlist: false },
+      { feature: 'ICP Wizard', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Automated scheduling', neuraforz: '3x/day', instantly: 'Manual', smartlead: false, lemlist: 'Manual' },
     ],
   },
   {
     name: 'Email Warmup',
-    exzelonScore: 10, instantlyScore: 9, smartleadScore: 9, lemlistScore: 7,
+    neuraforzScore: 10, instantlyScore: 9, smartleadScore: 9, lemlistScore: 7,
     rows: [
-      { feature: 'Peer-to-peer warmup', exzelon: true, instantly: true, smartlead: true, lemlist: 'Add-on' },
-      { feature: 'DNS health checks', exzelon: 'SPF/DKIM/DMARC', instantly: 'Basic', smartlead: 'Basic', lemlist: false },
-      { feature: 'Blacklist monitoring', exzelon: true, instantly: true, smartlead: true, lemlist: false },
-      { feature: 'Auto-reply generation', exzelon: 'AI-powered', instantly: 'Templates', smartlead: 'Templates', lemlist: false },
+      { feature: 'Peer-to-peer warmup', neuraforz: true, instantly: true, smartlead: true, lemlist: 'Add-on' },
+      { feature: 'DNS health checks', neuraforz: 'SPF/DKIM/DMARC', instantly: 'Basic', smartlead: 'Basic', lemlist: false },
+      { feature: 'Blacklist monitoring', neuraforz: true, instantly: true, smartlead: true, lemlist: false },
+      { feature: 'Auto-reply generation', neuraforz: 'AI-powered', instantly: 'Templates', smartlead: 'Templates', lemlist: false },
     ],
   },
   {
     name: 'Campaign Engine',
-    exzelonScore: 9, instantlyScore: 9, smartleadScore: 8, lemlistScore: 9,
+    neuraforzScore: 9, instantlyScore: 9, smartleadScore: 8, lemlistScore: 9,
     rows: [
-      { feature: 'Multi-step sequences', exzelon: true, instantly: true, smartlead: true, lemlist: true },
-      { feature: 'A/B testing', exzelon: 'Auto-optimize', instantly: true, smartlead: true, lemlist: true },
-      { feature: 'Spintax support', exzelon: 'Nested', instantly: true, smartlead: true, lemlist: true },
-      { feature: 'Condition branching', exzelon: true, instantly: true, smartlead: false, lemlist: true },
-      { feature: 'Timezone-aware delivery', exzelon: true, instantly: true, smartlead: true, lemlist: true },
+      { feature: 'Multi-step sequences', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
+      { feature: 'A/B testing', neuraforz: 'Auto-optimize', instantly: true, smartlead: true, lemlist: true },
+      { feature: 'Spintax support', neuraforz: 'Nested', instantly: true, smartlead: true, lemlist: true },
+      { feature: 'Condition branching', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+      { feature: 'Timezone-aware delivery', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
     ],
   },
   {
     name: 'AI Content',
-    exzelonScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
+    neuraforzScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
     rows: [
-      { feature: 'AI engines available', exzelon: '4 (Groq/OpenAI/Claude/Gemini)', instantly: '1 (proprietary)', smartlead: '1', lemlist: '1' },
-      { feature: 'AI sequence generation', exzelon: true, instantly: true, smartlead: false, lemlist: true },
-      { feature: 'AI sentiment analysis', exzelon: true, instantly: false, smartlead: false, lemlist: false },
-      { feature: 'Spam score checking', exzelon: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'AI engines available', neuraforz: '4 (Groq/OpenAI/Claude/Gemini)', instantly: '1 (proprietary)', smartlead: '1', lemlist: '1' },
+      { feature: 'AI sequence generation', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+      { feature: 'AI sentiment analysis', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Spam score checking', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
     ],
   },
   {
     name: 'Unified Inbox',
-    exzelonScore: 9, instantlyScore: 8, smartleadScore: 8, lemlistScore: 7,
+    neuraforzScore: 9, instantlyScore: 8, smartleadScore: 8, lemlistScore: 7,
     rows: [
-      { feature: 'Thread grouping', exzelon: true, instantly: true, smartlead: true, lemlist: true },
-      { feature: 'AI categorization', exzelon: '6 labels', instantly: 'Basic', smartlead: false, lemlist: false },
-      { feature: 'Smart reply suggestions', exzelon: 'AI-powered', instantly: false, smartlead: false, lemlist: false },
-      { feature: 'CRM auto-forward', exzelon: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Thread grouping', neuraforz: true, instantly: true, smartlead: true, lemlist: true },
+      { feature: 'AI categorization', neuraforz: '6 labels', instantly: 'Basic', smartlead: false, lemlist: false },
+      { feature: 'Smart reply suggestions', neuraforz: 'AI-powered', instantly: false, smartlead: false, lemlist: false },
+      { feature: 'CRM auto-forward', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
     ],
   },
   {
     name: 'CRM & Deals',
-    exzelonScore: 9, instantlyScore: 7, smartleadScore: 5, lemlistScore: 6,
+    neuraforzScore: 9, instantlyScore: 7, smartleadScore: 5, lemlistScore: 6,
     rows: [
-      { feature: 'Deal pipeline (Kanban)', exzelon: true, instantly: 'Basic', smartlead: false, lemlist: false },
-      { feature: 'HubSpot sync', exzelon: 'Bidirectional', instantly: 'One-way', smartlead: 'One-way', lemlist: 'One-way' },
-      { feature: 'Salesforce sync', exzelon: 'Bidirectional', instantly: 'One-way', smartlead: false, lemlist: false },
-      { feature: 'Deal tasks & activities', exzelon: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Deal pipeline (Kanban)', neuraforz: true, instantly: 'Basic', smartlead: false, lemlist: false },
+      { feature: 'HubSpot sync', neuraforz: 'Bidirectional', instantly: 'One-way', smartlead: 'One-way', lemlist: 'One-way' },
+      { feature: 'Salesforce sync', neuraforz: 'Bidirectional', instantly: 'One-way', smartlead: false, lemlist: false },
+      { feature: 'Deal tasks & activities', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
     ],
   },
   {
     name: 'Analytics',
-    exzelonScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
+    neuraforzScore: 10, instantlyScore: 8, smartleadScore: 7, lemlistScore: 8,
     rows: [
-      { feature: 'Campaign comparison', exzelon: true, instantly: true, smartlead: false, lemlist: true },
-      { feature: 'Team leaderboard', exzelon: true, instantly: false, smartlead: false, lemlist: false },
-      { feature: 'Revenue metrics', exzelon: true, instantly: false, smartlead: false, lemlist: false },
-      { feature: 'Cost tracking & ROI', exzelon: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Campaign comparison', neuraforz: true, instantly: true, smartlead: false, lemlist: true },
+      { feature: 'Team leaderboard', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Revenue metrics', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Cost tracking & ROI', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
     ],
   },
   {
     name: 'Pricing & Value',
-    exzelonScore: 10, instantlyScore: 7, smartleadScore: 7, lemlistScore: 6,
+    neuraforzScore: 10, instantlyScore: 7, smartleadScore: 7, lemlistScore: 6,
     rows: [
-      { feature: 'Starting price', exzelon: '$49/mo', instantly: '$30/mo', smartlead: '$39/mo', lemlist: '$69/mo' },
-      { feature: 'Per-seat fees', exzelon: 'None', instantly: 'None', smartlead: 'None', lemlist: '$69+/seat' },
-      { feature: 'Self-hosted option', exzelon: true, instantly: false, smartlead: false, lemlist: false },
-      { feature: 'White-label', exzelon: 'Enterprise', instantly: false, smartlead: false, lemlist: false },
+      { feature: 'Starting price', neuraforz: '$49/mo', instantly: '$30/mo', smartlead: '$39/mo', lemlist: '$69/mo' },
+      { feature: 'Per-seat fees', neuraforz: 'None', instantly: 'None', smartlead: 'None', lemlist: '$69+/seat' },
+      { feature: 'Self-hosted option', neuraforz: true, instantly: false, smartlead: false, lemlist: false },
+      { feature: 'White-label', neuraforz: 'Enterprise', instantly: false, smartlead: false, lemlist: false },
     ],
   },
 ]
@@ -124,12 +124,12 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
 
   const totalScores = categories.reduce(
     (acc, c) => ({
-      exzelon: acc.exzelon + c.exzelonScore,
+      neuraforz: acc.neuraforz + c.neuraforzScore,
       instantly: acc.instantly + c.instantlyScore,
       smartlead: acc.smartlead + c.smartleadScore,
       lemlist: acc.lemlist + c.lemlistScore,
     }),
-    { exzelon: 0, instantly: 0, smartlead: 0, lemlist: 0 }
+    { neuraforz: 0, instantly: 0, smartlead: 0, lemlist: 0 }
   )
 
   const toggle = (name: string) => {
@@ -144,7 +144,7 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
       <ScrollReveal>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-12">
           {[
-            { name: 'NeuraLeads', score: totalScores.exzelon, max: categories.length * 10, highlight: true },
+            { name: 'NeuraLeads', score: totalScores.neuraforz, max: categories.length * 10, highlight: true },
             { name: 'Flat-Fee Tool', score: totalScores.instantly, max: categories.length * 10 },
             { name: 'Warmup Tool', score: totalScores.smartlead, max: categories.length * 10 },
             { name: 'Per-Seat Tool', score: totalScores.lemlist, max: categories.length * 10 },
@@ -186,7 +186,7 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
                         </motion.div>
                         {cat.name}
                       </td>
-                      <td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.exzelonScore} /></td>
+                      <td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.neuraforzScore} /></td>
                       <td className="px-4 md:px-6 py-3 text-center"><ScoreBadge score={cat.instantlyScore} /></td>
                       <td className="px-4 md:px-6 py-3 text-center hidden md:table-cell"><ScoreBadge score={cat.smartleadScore} /></td>
                       <td className="px-4 md:px-6 py-3 text-center hidden md:table-cell"><ScoreBadge score={cat.lemlistScore} /></td>
@@ -201,7 +201,7 @@ export default function ComparisonTable({ compact = false }: { compact?: boolean
                           className="bg-white/[0.01] border-b border-white/[0.03]"
                         >
                           <td className="px-4 md:px-6 py-2.5 text-xs text-slate-500 pl-12">{row.feature}</td>
-                          <td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.exzelon} /></td>
+                          <td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.neuraforz} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center"><CellValue value={row.instantly} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center hidden md:table-cell"><CellValue value={row.smartlead} /></td>
                           <td className="px-4 md:px-6 py-2.5 text-center hidden md:table-cell"><CellValue value={row.lemlist} /></td>

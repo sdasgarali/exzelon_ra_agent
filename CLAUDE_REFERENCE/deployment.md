@@ -1,4 +1,4 @@
-# Production Deployment — Exzelon RA Agent
+# Production Deployment — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when deploying, debugging production, or managing VPS infrastructure.
 

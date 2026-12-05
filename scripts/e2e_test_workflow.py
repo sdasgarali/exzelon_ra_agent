@@ -833,7 +833,7 @@ def generate_report(state: WorkflowState, output_path: str):
 
     subtitle = doc.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = subtitle.add_run("Exzelon RA Agent — Production Validation")
+    run = subtitle.add_run("Neuraforz RA Agent — Production Validation")
     run.font.size = Pt(16)
     run.font.color.rgb = RGBColor.from_string(GRAY)
 
@@ -1167,13 +1167,13 @@ def generate_report(state: WorkflowState, output_path: str):
 # ──────────────────────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="E2E Test Workflow for Exzelon RA Agent")
+    parser = argparse.ArgumentParser(description="E2E Test Workflow for Neuraforz RA Agent")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="API base URL")
     parser.add_argument("--output", default="E2E_Test_Workflow_Report.docx", help="Output .docx path")
     args = parser.parse_args()
 
     print("=" * 60)
-    print("  Exzelon RA Agent — E2E Test Workflow")
+    print("  Neuraforz RA Agent — E2E Test Workflow")
     print(f"  Target: {args.base_url}")
     print(f"  Date:   {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60)

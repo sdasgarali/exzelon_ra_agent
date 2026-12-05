@@ -3,7 +3,7 @@ import { loginAsSuperAdmin, loginAsAdmin, getAdminEmail } from './helpers/auth'
 import { takeScreenshot } from './helpers/screenshots'
 
 test.describe.serial('User Management — Super Admin', () => {
-  // 0. Ensure admin@exzelon.com is set to 'admin' role (repair from previous test runs)
+  // 0. Ensure admin@neuraforz.com is set to 'admin' role (repair from previous test runs)
   test('0. Ensure admin user has admin role (setup)', async ({ page }) => {
     await loginAsSuperAdmin(page)
     await page.goto('/dashboard/users', { waitUntil: 'networkidle' })
@@ -153,7 +153,7 @@ test.describe.serial('User Management — Super Admin', () => {
       const row = allRows.nth(i)
       const rowText = await row.textContent() || ''
       const hasEdit = await row.locator('button', { hasText: 'Edit' }).count()
-      // Skip admin@exzelon.com and super_admin rows
+      // Skip admin@neuraforz.com and super_admin rows
       if (hasEdit > 0 && !rowText.includes(adminEmail) && !rowText.includes('super admin')) {
         targetEditBtn = row.locator('button', { hasText: 'Edit' })
         targetRowIndex = i

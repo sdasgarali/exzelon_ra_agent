@@ -58,7 +58,7 @@
 | `GET /api/docs` | 200 Swagger UI | 200 | PASS |
 | `POST /api/v1/auth/login` (valid) | 200 with token | 200 + JWT token | PASS |
 | `POST /api/v1/auth/login` (invalid) | 401 error | 401 Incorrect email or password | PASS |
-| `GET /api/v1/auth/me` | 200 with user | 200 admin@exzelon.com | PASS |
+| `GET /api/v1/auth/me` | 200 with user | 200 admin@neuraforz.com | PASS |
 | `POST /api/v1/auth/register` | 200 new user | 200 tester@test.com created | PASS |
 | Schema validation on startup | No errors | Fixed BUG #1, then clean | PASS |
 | Warmup profile seeding | 3 profiles | 3 system profiles exist | PASS |

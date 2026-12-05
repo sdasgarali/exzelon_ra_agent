@@ -10,7 +10,7 @@ This guide explains how to configure Microsoft 365 for sending emails via SMTP i
 4. [Step 2: Disable Security Defaults](#step-2-disable-security-defaults)
 5. [Step 3: Handle MFA / App Passwords](#step-3-handle-multi-factor-authentication-mfa)
 6. [Step 4: Conditional Access (Alternative)](#step-4-conditional-access-alternative-to-security-defaults)
-7. [Step 5: Configure in RA System](#step-5-configure-in-exzelon-ra-system)
+7. [Step 5: Configure in RA System](#step-5-configure-in-neuraforz-ra-system)
 8. [Testing Connection](#testing-connection)
 9. [Troubleshooting](#troubleshooting)
 10. [Security Best Practices](#security-best-practices)

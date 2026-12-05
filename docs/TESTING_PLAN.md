@@ -113,9 +113,9 @@ Located in: `backend/tests/e2e/`
 
 | Email | Password | Role | Purpose |
 |-------|----------|------|---------|
-| admin@exzelon.com | Admin@123 | Admin | Full access testing |
-| operator@exzelon.com | Operator@123 | Operator | Pipeline operations |
-| viewer@exzelon.com | Viewer@123 | Viewer | Read-only access |
+| admin@neuraforz.com | Admin@123 | Admin | Full access testing |
+| operator@neuraforz.com | Operator@123 | Operator | Pipeline operations |
+| viewer@neuraforz.com | Viewer@123 | Viewer | Read-only access |
 | testclient@example.com | TestClient@123 | Operator | Client user testing |
 
 ### 4.2 Test Companies
@@ -190,7 +190,7 @@ pytest tests/integration/test_auth.py::TestAuthEndpoints::test_login_success -v
 ## 6. UAT Test Scenarios
 
 ### 6.1 Scenario 1: Admin User Complete Workflow
-1. Login as admin@exzelon.com
+1. Login as admin@neuraforz.com
 2. Navigate to Dashboard
 3. View KPIs and statistics
 4. Navigate to Leads
@@ -201,7 +201,7 @@ pytest tests/integration/test_auth.py::TestAuthEndpoints::test_login_success -v
 9. Verify all settings are accessible
 
 ### 6.2 Scenario 2: Operator Pipeline Execution
-1. Login as operator@exzelon.com
+1. Login as operator@neuraforz.com
 2. Navigate to Pipelines
 3. Run Lead Sourcing pipeline
 4. Run Contact Enrichment pipeline
@@ -210,7 +210,7 @@ pytest tests/integration/test_auth.py::TestAuthEndpoints::test_login_success -v
 7. Verify pipeline runs are logged
 
 ### 6.3 Scenario 3: Viewer Read-Only Access
-1. Login as viewer@exzelon.com
+1. Login as viewer@neuraforz.com
 2. Verify Dashboard is accessible
 3. Verify Leads list is viewable
 4. Verify cannot create/edit/delete leads

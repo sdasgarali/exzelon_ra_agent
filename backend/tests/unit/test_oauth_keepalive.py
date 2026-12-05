@@ -33,7 +33,7 @@ def _ok(refresh_token, tenant):
 
 
 def test_refreshes_and_persists_rotated_token(db_session, test_tenant):
-    mb = _oauth_mailbox(db_session, test_tenant.tenant_id, "idle@exzelon-qa.com")
+    mb = _oauth_mailbox(db_session, test_tenant.tenant_id, "idle@neuraforz-qa.com")
     with patch("app.services.oauth_helper.refresh_oauth_token", side_effect=_ok) as refresh:
         result = refresh_idle_oauth_tokens(db_session)
 
@@ -46,8 +46,8 @@ def test_refreshes_and_persists_rotated_token(db_session, test_tenant):
 
 
 def test_dead_token_marks_mailbox_failed_with_reconnect_hint(db_session, test_tenant):
-    dead = _oauth_mailbox(db_session, test_tenant.tenant_id, "dead@exzelon-qa.com", refresh="dead")
-    alive = _oauth_mailbox(db_session, test_tenant.tenant_id, "alive@exzelon-qa.com", refresh="alive")
+    dead = _oauth_mailbox(db_session, test_tenant.tenant_id, "dead@neuraforz-qa.com", refresh="dead")
+    alive = _oauth_mailbox(db_session, test_tenant.tenant_id, "alive@neuraforz-qa.com", refresh="alive")
 
     def _refresh(token, tenant):
         if token == "dead":
@@ -67,11 +67,11 @@ def test_dead_token_marks_mailbox_failed_with_reconnect_hint(db_session, test_te
 
 
 def test_skips_archived_inactive_and_password_mailboxes(db_session, test_tenant):
-    _oauth_mailbox(db_session, test_tenant.tenant_id, "archived@exzelon-qa.com", archived=True)
-    _oauth_mailbox(db_session, test_tenant.tenant_id, "paused@exzelon-qa.com", active=False)
-    _oauth_mailbox(db_session, test_tenant.tenant_id, "never@exzelon-qa.com", refresh=None)
+    _oauth_mailbox(db_session, test_tenant.tenant_id, "archived@neuraforz-qa.com", archived=True)
+    _oauth_mailbox(db_session, test_tenant.tenant_id, "paused@neuraforz-qa.com", active=False)
+    _oauth_mailbox(db_session, test_tenant.tenant_id, "never@neuraforz-qa.com", refresh=None)
     db_session.add(SenderMailbox(
-        tenant_id=test_tenant.tenant_id, email="smtp@exzelon-qa.com", display_name="S",
+        tenant_id=test_tenant.tenant_id, email="smtp@neuraforz-qa.com", display_name="S",
         password="x", provider="smtp", auth_method="password", warmup_status=WarmupStatus.COLD_READY,
         is_active=True, connection_status="successful", daily_send_limit=30,
     ))

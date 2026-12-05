@@ -10,7 +10,7 @@ copies all data with the following transformations:
   - Changes: role enum to ENUM('super_admin','admin','operator','viewer')
 
 Usage:
-  python scripts/migrate_to_exzelon.py [--source-db cold_email_ai_agent] [--target-db exzelon_ra_agent]
+  python scripts/migrate_to_neuraforz.py [--source-db cold_email_ai_agent] [--target-db exzelon_ra_agent]
 """
 import argparse
 import sys

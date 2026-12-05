@@ -33,7 +33,7 @@ def _envelope(event, data):
 
 def test_webhook_no_secret_returns_503(client):
     body = _envelope("placement.created", {})
-    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
     assert resp.status_code == 503
 
 
@@ -41,7 +41,7 @@ def test_webhook_bad_signature_401(client, db_session):
     set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
     db_session.commit()
     body = _envelope("placement.created", {"placementId": "p1"})
-    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": "deadbeef"})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": "deadbeef"})
     assert resp.status_code == 401
 
 
@@ -52,7 +52,7 @@ def test_webhook_records_and_maps_attribution(client, db_session, test_tenant):
     data = {"externalRef": f"ra-lead-{lead.lead_id}", "placementId": "plc_9",
             "candidateId": "c1", "billRate": 85, "companyName": "Acme Mfg"}
     body = _envelope("placement.created", data)
-    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
     assert resp.status_code == 200
 
     rows = db_session.query(ResourcePoolAttribution).filter(
@@ -73,7 +73,7 @@ def test_webhook_maps_tenant_scoped_external_ref(client, db_session, test_tenant
     ext = f"ra-t{test_tenant.tenant_id}-lead-{lead.lead_id}"
     data = {"externalRef": ext, "placementId": "plc_ts", "billRate": 90}
     body = _envelope("placement.created", data)
-    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
     assert resp.status_code == 200
     r = db_session.query(ResourcePoolAttribution).filter(
         ResourcePoolAttribution.rp_entity_id == "plc_ts").one()
@@ -89,7 +89,7 @@ def test_webhook_is_idempotent(client, db_session, test_tenant):
     data = {"externalRef": f"ra-lead-{lead.lead_id}", "offerId": "off_1", "offerAmount": 120000}
     body = _envelope("offer.accepted", data)
     for _ in range(2):
-        assert client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)}).status_code == 200
+        assert client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)}).status_code == 200
     rows = db_session.query(ResourcePoolAttribution).filter(
         ResourcePoolAttribution.event_type == "offer.accepted",
         ResourcePoolAttribution.rp_entity_id == "off_1").all()
@@ -100,7 +100,7 @@ def test_webhook_ignores_unsubscribed_event(client, db_session):
     set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
     db_session.commit()
     body = _envelope("candidate.updated", {"id": "x"})
-    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Neuraforz-Signature": _sign(body)})
     assert resp.status_code == 200
     assert resp.json().get("ignored") == "candidate.updated"
 
@@ -177,3 +177,42 @@ def test_attribution_summary(client, db_session, test_tenant, auth_headers):
     assert body["totals"]["placements"] == 1
     assert body["totals"]["revenue_paid"] == 5000.0
     assert any(s["source"] == "fantastic_jobs" for s in body["by_source"])
+
+
+# --- Rebrand (Plan_Rebrand_Neuraforz.md): legacy X-Exzelon-* header still accepted ---
+
+def test_webhook_legacy_exzelon_header_still_accepted(client, db_session, test_tenant, caplog):
+    set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
+    db_session.commit()
+    lead = _mk_lead(db_session, test_tenant.tenant_id)
+    body = _envelope("placement.created", {"externalRef": f"ra-lead-{lead.lead_id}", "placementId": "plc_legacy"})
+    with caplog.at_level("WARNING"):
+        resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": _sign(body)})
+    assert resp.status_code == 200
+    assert any("deprecated X-Exzelon-Signature" in r.getMessage() for r in caplog.records)
+
+
+def test_webhook_legacy_header_bad_signature_401(client, db_session):
+    set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
+    db_session.commit()
+    body = _envelope("placement.created", {"placementId": "p_bad"})
+    resp = client.post(WEBHOOK, content=body, headers={"X-Exzelon-Signature": "deadbeef"})
+    assert resp.status_code == 401
+
+
+def test_webhook_new_header_wins_over_legacy(client, db_session, test_tenant):
+    """A valid new header is used even if a stale legacy header is also sent."""
+    set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
+    db_session.commit()
+    lead = _mk_lead(db_session, test_tenant.tenant_id)
+    body = _envelope("placement.created", {"externalRef": f"ra-lead-{lead.lead_id}", "placementId": "plc_both"})
+    resp = client.post(WEBHOOK, content=body,
+                       headers={"X-Neuraforz-Signature": _sign(body), "X-Exzelon-Signature": "stale"})
+    assert resp.status_code == 200
+
+
+def test_webhook_no_signature_header_401(client, db_session):
+    set_tenant_setting(db_session, "resourcepool_webhook_secret", SECRET, tenant_id=None)
+    db_session.commit()
+    body = _envelope("placement.created", {"placementId": "p_none"})
+    assert client.post(WEBHOOK, content=body).status_code == 401

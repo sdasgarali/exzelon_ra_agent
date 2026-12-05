@@ -23,8 +23,8 @@ This guide explains how each module works practically and how to configure them 
 
 1. **Frontend**: http://localhost:3003
 2. **Login Credentials**:
-   - Admin: `admin@exzelon.com` / `admin123`
-   - Operator: `operator@exzelon.com` / `operator123`
+   - Admin: `admin@neuraforz.com` / `admin123`
+   - Operator: `operator@neuraforz.com` / `operator123`
 
 ### Configure Providers (First Time Setup)
 

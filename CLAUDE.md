@@ -1,4 +1,4 @@
-# CLAUDE.md — Exzelon RA Agent
+# CLAUDE.md — Neuraforz RA Agent
 
 This file provides guidance to Claude Code. Detailed docs are in `CLAUDE_REFERENCE/`. Read them on demand.
 

@@ -1,4 +1,4 @@
-# Multi-Tenancy Architecture — Exzelon RA Agent
+# Multi-Tenancy Architecture — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when working on tenant isolation, plan limits, or multi-tenant features.
 

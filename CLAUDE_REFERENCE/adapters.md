@@ -1,4 +1,4 @@
-# Adapter Pattern — Exzelon RA Agent
+# Adapter Pattern — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when working on external integrations or adding new adapters.
 

@@ -1,4 +1,4 @@
-# Data Models — Exzelon RA Agent
+# Data Models — Neuraforz RA Agent
 
 > Referenced from: `CLAUDE.md` — Read this when working with database models, creating migrations, or understanding data relationships.
 

@@ -21,19 +21,19 @@ def seed_users(db):
     """Seed test users."""
     users = [
         {
-            "email": "admin@exzelon.com",
+            "email": "admin@neuraforz.com",
             "password": "Admin@123",
             "full_name": "Admin User",
             "role": UserRole.ADMIN
         },
         {
-            "email": "bdm@exzelon.com",
+            "email": "bdm@neuraforz.com",
             "password": "Bdm@123",
             "full_name": "BDM User",
             "role": UserRole.BDM
         },
         {
-            "email": "recruiter@exzelon.com",
+            "email": "recruiter@neuraforz.com",
             "password": "Recruiter@123",
             "full_name": "Recruiter User",
             "role": UserRole.RECRUITER
@@ -285,9 +285,9 @@ def run_seed():
         seed_mailboxes(db)
         print("\nDatabase seeding completed successfully!")
         print("\nTest credentials:")
-        print("  Admin: admin@exzelon.com / Admin@123")
-        print("  BDM: bdm@exzelon.com / Bdm@123")
-        print("  Recruiter: recruiter@exzelon.com / Recruiter@123")
+        print("  Admin: admin@neuraforz.com / Admin@123")
+        print("  BDM: bdm@neuraforz.com / Bdm@123")
+        print("  Recruiter: recruiter@neuraforz.com / Recruiter@123")
         print("  Test Client: testclient@example.com / TestClient@123")
         print("\nMailboxes seeded: 11 sender mailboxes (Cold-Ready status)")
     finally:

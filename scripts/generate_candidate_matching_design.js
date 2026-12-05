@@ -64,13 +64,13 @@ const body = [];
 body.push(new Paragraph({ spacing: { before: 1200, after: 60 }, children: [new TextRun({ text: 'Candidate–Job Matching Engine', bold: true, size: 52, color: NAVY, font: 'Arial' })] }));
 body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Attaching best-fit, actively-looking candidates (fit > 80%) to every sourced job', size: 26, color: BLUE })] }));
 body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Deep-research approach, cost model, architecture & UX design', size: 22, color: GRAY })] }));
-body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Exzelon RA Agent  ·  Planning & Design Document  ·  v1.0  ·  2026-07-21', size: 20, color: GRAY })] }));
+body.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Neuraforz RA Agent  ·  Planning & Design Document  ·  v1.0  ·  2026-07-21', size: 20, color: GRAY })] }));
 body.push(new Paragraph({ children: [new PageBreak()] }));
 
 // Exec summary
 body.push(H1('1. Executive Summary'));
 body.push(P([
-  T('This document specifies a new capability for the Exzelon RA Agent: for each sourced job posting (a hiring req at a target company), automatically find '),
+  T('This document specifies a new capability for the Neuraforz RA Agent: for each sourced job posting (a hiring req at a target company), automatically find '),
   T('active, best-fit candidates', { bold: true }),
   T(', compute an explainable '),
   T('0–100 fit score', { bold: true }),
@@ -91,7 +91,7 @@ body.push(P([T('~85% of the build reuses existing infrastructure', { bold: true 
 
 // Business context
 body.push(H1('2. Business Context & Objective'));
-body.push(P([T('Today the RA Agent sources job postings and pitches the '), T('hiring company', { bold: true }), T(' (the job poster / decision-maker) on Exzelon’s staffing services. This feature adds the '), T('supply side', { bold: true }), T(': for each open req, source and rank job-seekers who could fill it.')]));
+body.push(P([T('Today the RA Agent sources job postings and pitches the '), T('hiring company', { bold: true }), T(' (the job poster / decision-maker) on Neuraforz’s staffing services. This feature adds the '), T('supply side', { bold: true }), T(': for each open req, source and rank job-seekers who could fill it.')]));
 body.push(H3('Objective'));
 body.push(bullet([T('For every job/lead, attach a ranked list of candidates with an explainable fit score, filtered to '), T('> 80%', { bold: true }), T('.')]));
 body.push(bullet('Prioritise candidates who are actively looking (open-to-work / recent activity).'));
@@ -361,7 +361,7 @@ body.push(src('Accessibility', 'w3.org/WAI — WCAG 1.4.1 / 1.4.13 / 2.5.8 · AP
 
 // ---------- assemble ----------
 const doc = new Document({
-  creator: 'Exzelon RA Agent',
+  creator: 'Neuraforz RA Agent',
   title: 'Candidate–Job Matching Engine — Design',
   styles: {
     default: { document: { run: { font: 'Arial', size: 21 } } },
@@ -393,7 +393,7 @@ const doc = new Document({
     footers: { default: new Footer({ children: [new Paragraph({
       tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
       children: [
-        new TextRun({ text: 'Exzelon RA Agent — Candidate Matching Design (Confidential)', size: 16, color: GRAY }),
+        new TextRun({ text: 'Neuraforz RA Agent — Candidate Matching Design (Confidential)', size: 16, color: GRAY }),
         new TextRun({ text: '\tPage ', size: 16, color: GRAY }),
         new TextRun({ children: [PageNumber.CURRENT], size: 16, color: GRAY }),
       ],

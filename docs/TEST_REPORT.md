@@ -223,9 +223,9 @@ This report presents the comprehensive testing results for the NeuraLeads AI Age
 
 | Role | Email | Password | Verified |
 |------|-------|----------|----------|
-| Admin | admin@exzelon.com | Admin@123 | YES |
-| Operator | operator@exzelon.com | Operator@123 | YES |
-| Viewer | viewer@exzelon.com | Viewer@123 | YES |
+| Admin | admin@neuraforz.com | Admin@123 | YES |
+| Operator | operator@neuraforz.com | Operator@123 | YES |
+| Viewer | viewer@neuraforz.com | Viewer@123 | YES |
 | Test Client | testclient@example.com | TestClient@123 | YES |
 
 ---
@@ -287,7 +287,7 @@ docker exec ra_api pytest tests/ --cov=app --cov-report=term-missing
 # Manual API test
 TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=admin@exzelon.com&password=Admin@123" | \
+  -d "username=admin@neuraforz.com&password=Admin@123" | \
   grep -o '"access_token":"[^"]*' | cut -d'"' -f4)
 
 curl -s http://localhost:8000/api/v1/leads -H "Authorization: Bearer $TOKEN"
@@ -296,9 +296,9 @@ curl -s http://localhost:8000/api/v1/leads -H "Authorization: Bearer $TOKEN"
 ## Appendix B: Test Data Summary
 
 ### Users Created
-- admin@exzelon.com (Admin)
-- operator@exzelon.com (Operator)
-- viewer@exzelon.com (Viewer)
+- admin@neuraforz.com (Admin)
+- operator@neuraforz.com (Operator)
+- viewer@neuraforz.com (Viewer)
 - testclient@example.com (Test Client)
 
 ### Sample Data

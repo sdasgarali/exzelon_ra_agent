@@ -31,7 +31,7 @@ class USAJobsAdapter(JobSourceAdapter):
     def _headers(self) -> dict:
         return {
             "Authorization-Key": self.api_key or "",
-            "User-Agent": self.email or "exzelon-ra-agent@example.com",
+            "User-Agent": self.email or "neuraforz-ra-agent@example.com",
             "Host": "data.usajobs.gov",
         }
 
