@@ -577,6 +577,59 @@ def _backfill_lob_assignments():
         db.close()
 
 
+SCHEDULER_LOCK_PATH = "/tmp/neuraforz-scheduler.lock"
+
+
+def _start_scheduler():
+    """Start the APScheduler (warmup, campaigns, sourcing, ...) in at most one worker.
+
+    Returns the open lock file handle when this worker owns the scheduler, else None.
+    The caller must keep the handle alive for the process lifetime: the OS drops the
+    flock as soon as the handle is closed.
+
+    ``SCHEDULER_ENABLED=false`` turns the scheduler off entirely, for local
+    development against a database that holds real mailboxes. In that case the lock
+    file is never touched, so there is no need to hold it from another process.
+    """
+    if not settings.SCHEDULER_ENABLED:
+        logger.warning("Scheduler disabled (SCHEDULER_ENABLED=false) — no background jobs will run")
+        return None
+
+    import sys
+    if sys.platform == "win32":
+        # Windows dev: single worker, always start scheduler
+        try:
+            from app.services.warmup.scheduler import init_scheduler
+            init_scheduler()
+        except Exception as e:
+            logger.error("Failed to start warmup scheduler", error=str(e))
+        return None
+
+    # Multi-worker deployments (e.g. 4 uvicorn workers): only the first worker to
+    # acquire the file lock starts the scheduler.
+    import fcntl
+    lock_fd = None
+    try:
+        lock_fd = open(SCHEDULER_LOCK_PATH, "w")
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Lock acquired — this worker owns the scheduler
+        from app.services.warmup.scheduler import init_scheduler
+        init_scheduler()
+        logger.info("Scheduler started (lock acquired)", lock_path=SCHEDULER_LOCK_PATH)
+        return lock_fd
+    except OSError:
+        # Another worker already holds the lock — skip scheduler
+        if lock_fd:
+            lock_fd.close()
+        logger.info("Scheduler skipped (another worker owns the lock)")
+        return None
+    except Exception as e:
+        logger.error("Failed to start warmup scheduler", error=str(e))
+        # Keep the lock even though init failed, matching the previous behaviour:
+        # another worker must not start a second scheduler alongside a half-started one.
+        return lock_fd
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting application", app_name=settings.APP_NAME, env=settings.APP_ENV)
@@ -2516,36 +2569,7 @@ async def lifespan(app: FastAPI):
         except Exception:
             pass
 
-    # Start warmup scheduler — only ONE worker should run it.
-    # Use a file lock so that in multi-worker deployments (e.g. 4 uvicorn workers),
-    # only the first worker to acquire the lock starts the scheduler.
-    _scheduler_lock_fd = None
-    import sys
-    if sys.platform != "win32":
-        import fcntl
-        try:
-            _lock_path = "/tmp/neuraforz-scheduler.lock"
-            _scheduler_lock_fd = open(_lock_path, "w")
-            fcntl.flock(_scheduler_lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            # Lock acquired — this worker owns the scheduler
-            from app.services.warmup.scheduler import init_scheduler
-            init_scheduler()
-            logger.info("Scheduler started (lock acquired)", lock_path=_lock_path)
-        except OSError:
-            # Another worker already holds the lock — skip scheduler
-            if _scheduler_lock_fd:
-                _scheduler_lock_fd.close()
-                _scheduler_lock_fd = None
-            logger.info("Scheduler skipped (another worker owns the lock)")
-        except Exception as e:
-            logger.error("Failed to start warmup scheduler", error=str(e))
-    else:
-        # Windows dev: single worker, always start scheduler
-        try:
-            from app.services.warmup.scheduler import init_scheduler
-            init_scheduler()
-        except Exception as e:
-            logger.error("Failed to start warmup scheduler", error=str(e))
+    _scheduler_lock_fd = _start_scheduler()
 
     yield
 
