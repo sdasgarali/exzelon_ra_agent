@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test'
 import { loginAsSuperAdmin, loginAsAdmin, getAdminEmail } from './helpers/auth'
+import { apiGet, apiRequest } from './helpers/api'
 import { takeScreenshot } from './helpers/screenshots'
+
+// Tests 2–3 create a throwaway user, change its role, then delete it. A non-super-admin
+// user must belong to a tenant, so they run only when E2E_TENANT_NAME names a tenant
+// that exists for testing — never a real customer workspace.
+const E2E_TENANT_NAME = process.env.E2E_TENANT_NAME || ''
+let createdEmail: string | null = null
 
 test.describe.serial('User Management — Super Admin', () => {
   // 0. Ensure admin@neuraforz.com is set to 'admin' role (repair from previous test runs)
@@ -70,6 +77,7 @@ test.describe.serial('User Management — Super Admin', () => {
   })
 
   test('2. Create new user via Add User modal', async ({ page }) => {
+    test.skip(!E2E_TENANT_NAME, 'Set E2E_TENANT_NAME to a dedicated test tenant to run user create/edit/delete')
     await loginAsSuperAdmin(page)
 
     await page.goto('/dashboard/users', { waitUntil: 'networkidle' })
@@ -108,9 +116,9 @@ test.describe.serial('User Management — Super Admin', () => {
     const nameInput = modal.locator('input[type="text"]').first()
     await nameInput.fill(testName)
 
-    // Role select — choose 'operator'
-    const roleSelect = modal.locator('select')
-    await roleSelect.selectOption('operator')
+    // Role, then tenant (the tenant select is shown to super admins only)
+    await modal.locator('select').first().selectOption('recruiter')
+    await modal.locator('select').nth(1).selectOption({ label: E2E_TENANT_NAME })
 
     await takeScreenshot(page, 'users_create_form_filled')
 
@@ -127,84 +135,50 @@ test.describe.serial('User Management — Super Admin', () => {
 
     // Verify the new user appears in the table
     await expect(page.getByRole('cell', { name: testEmail })).toBeVisible({ timeout: 10000 })
+    createdEmail = testEmail
 
     await takeScreenshot(page, 'users_create_success')
   })
 
-  test('3. Change user role via Edit modal', async ({ page }) => {
+  test('3. Change the E2E user\'s role via Edit modal, then delete it', async ({ page }) => {
+    test.skip(!createdEmail, 'Needs the user created by test 2 (set E2E_TENANT_NAME)')
+    const email = createdEmail!
     await loginAsSuperAdmin(page)
 
     await page.goto('/dashboard/users', { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible({ timeout: 15000 })
-
-    // Wait for table data to load
     const table = page.locator('table')
     await expect(table).toBeVisible({ timeout: 15000 })
 
-    // Find a user row that has an Edit button and is NOT the admin user or a super_admin
-    // Target E2E test users (created by test 2) or any non-admin, non-SA user
-    const adminEmail = getAdminEmail()
-    const allRows = table.locator('tbody tr')
-    const rowCount = await allRows.count()
-    let targetEditBtn = null
-    let targetRowIndex = -1
+    try {
+      // Only ever touch the throwaway user from test 2 — never a real account.
+      const row = table.locator('tbody tr').filter({ hasText: email })
+      await expect(row).toHaveCount(1, { timeout: 10000 })
+      await row.locator('button', { hasText: 'Edit' }).click()
 
-    for (let i = 0; i < rowCount; i++) {
-      const row = allRows.nth(i)
-      const rowText = await row.textContent() || ''
-      const hasEdit = await row.locator('button', { hasText: 'Edit' }).count()
-      // Skip admin@neuraforz.com and super_admin rows
-      if (hasEdit > 0 && !rowText.includes(adminEmail) && !rowText.includes('super admin')) {
-        targetEditBtn = row.locator('button', { hasText: 'Edit' })
-        targetRowIndex = i
-        break
+      const modal = page.locator('.fixed.inset-0').filter({ has: page.getByText('Edit User') })
+      await expect(modal).toBeVisible({ timeout: 10000 })
+      const roleSelect = modal.locator('select').first()
+      await expect(roleSelect).toHaveValue('recruiter')
+      await roleSelect.selectOption('bdm')
+
+      await takeScreenshot(page, 'users_edit_role_change')
+
+      await modal.getByRole('button', { name: /^Update$/i }).click()
+      const successAlert = page.locator('.bg-green-50, [class*="bg-green"]').filter({ hasText: /updated successfully/i })
+      await expect(successAlert).toBeVisible({ timeout: 15000 })
+      await expect(modal).not.toBeVisible({ timeout: 5000 })
+
+      await takeScreenshot(page, 'users_edit_role_success')
+    } finally {
+      // Always remove the throwaway user, even if an assertion above failed.
+      const list = await apiGet(page, '/users')
+      const user = Array.isArray(list.body) ? list.body.find((u: any) => u.email === email) : null
+      if (user) {
+        const del = await apiRequest(page, 'DELETE', `/users/${user.user_id}`)
+        expect(del.status).toBe(204)
       }
-    }
-
-    expect(targetEditBtn).not.toBeNull()
-
-    // Click the target Edit button
-    await targetEditBtn!.click()
-
-    // Verify the Edit User modal opens
-    const modal = page.locator('.fixed.inset-0').filter({ has: page.getByText('Edit User') })
-    await expect(modal).toBeVisible({ timeout: 10000 })
-
-    // Get current role value and change it
-    const roleSelect = modal.locator('select')
-    const currentRole = await roleSelect.inputValue()
-
-    // Pick a different role to demonstrate the change
-    const newRole = currentRole === 'operator' ? 'viewer' : 'operator'
-    await roleSelect.selectOption(newRole)
-
-    await takeScreenshot(page, 'users_edit_role_change')
-
-    // Click the "Update" button
-    const updateBtn = modal.getByRole('button', { name: /^Update$/i })
-    await updateBtn.click()
-
-    // Wait for success message
-    const successAlert = page.locator('.bg-green-50, [class*="bg-green"]').filter({ hasText: /updated successfully/i })
-    await expect(successAlert).toBeVisible({ timeout: 15000 })
-
-    // Verify modal closed
-    await expect(modal).not.toBeVisible({ timeout: 5000 })
-
-    await takeScreenshot(page, 'users_edit_role_success')
-
-    // Revert the role change — find the same user row again (table may have re-rendered)
-    const revertRow = allRows.nth(targetRowIndex)
-    const revertEditBtn = revertRow.locator('button', { hasText: 'Edit' })
-    if (await revertEditBtn.count() > 0) {
-      await revertEditBtn.click()
-      const revertModal = page.locator('.fixed.inset-0').filter({ has: page.getByText('Edit User') })
-      await expect(revertModal).toBeVisible({ timeout: 10000 })
-      const revertSelect = revertModal.locator('select')
-      await revertSelect.selectOption(currentRole)
-      const revertBtn = revertModal.getByRole('button', { name: /^Update$/i })
-      await revertBtn.click()
-      await expect(revertModal).not.toBeVisible({ timeout: 15000 })
+      createdEmail = null
     }
   })
 
@@ -227,7 +201,7 @@ test.describe.serial('User Management — Super Admin', () => {
     expect(badgeCount).toBeGreaterThanOrEqual(1)
 
     // Verify badges contain valid role text (role.replace('_', ' '))
-    const validRoles = ['super admin', 'admin', 'operator', 'viewer']
+    const validRoles = ['super admin', 'admin', 'bdm', 'recruiter']
     for (let i = 0; i < Math.min(badgeCount, 5); i++) {
       const text = await roleBadges.nth(i).textContent()
       const normalizedText = text?.trim().toLowerCase() || ''
@@ -241,8 +215,8 @@ test.describe.serial('User Management — Super Admin', () => {
     // Verify role-specific badge color classes exist in the DOM
     // super_admin: bg-red-100
     // admin: bg-purple-100
-    // operator: bg-blue-100
-    // viewer: bg-gray-100
+    // bdm: bg-blue-100
+    // recruiter: bg-gray-100
     const superAdminBadge = table.locator('span.rounded-full', { hasText: 'super admin' })
     if (await superAdminBadge.count() > 0) {
       const classes = await superAdminBadge.first().getAttribute('class')
@@ -277,14 +251,14 @@ test.describe.serial('User Management — Admin', () => {
     const rowCount = await dataRows.count()
     expect(rowCount).toBeGreaterThanOrEqual(1)
 
-    // Verify the "Add User" button is visible (admins can create users)
-    const addUserBtn = page.getByRole('button', { name: /add user/i })
-    await expect(addUserBtn).toBeVisible()
+    // One user, one workspace (2026-09-23): a customer admin cannot add users —
+    // only super admin can (see pricing-credits.spec.ts "has no Add User button").
+    await expect(page.getByRole('button', { name: /add user/i })).toHaveCount(0)
 
     await takeScreenshot(page, 'users_list_admin')
   })
 
-  test('6. Admin cannot create super_admin users — role option restricted', async ({ page }) => {
+  test('6. Admin cannot create users or edit super_admin rows', async ({ page }) => {
     await loginAsAdmin(page)
 
     await page.goto('/dashboard/users', { waitUntil: 'networkidle' })
@@ -295,35 +269,9 @@ test.describe.serial('User Management — Admin', () => {
     await expect(table).toBeVisible({ timeout: 15000 })
     await page.waitForTimeout(2000)
 
-    // Open the Add User modal
-    const addUserBtn = page.getByRole('button', { name: /add user/i })
-    await addUserBtn.click()
-
-    // Verify modal opens
-    const modal = page.locator('.fixed.inset-0').filter({ has: page.getByText('Create User') })
-    await expect(modal).toBeVisible({ timeout: 10000 })
-
-    // Check the role select dropdown — super_admin should NOT be an option for admin users
-    const roleSelect = modal.locator('select')
-    const options = roleSelect.locator('option')
-    const optionCount = await options.count()
-
-    const optionValues: string[] = []
-    for (let i = 0; i < optionCount; i++) {
-      const val = await options.nth(i).getAttribute('value')
-      if (val) optionValues.push(val)
-    }
-
-    // Admin should only see: admin, operator, viewer (NOT super_admin)
-    expect(optionValues).not.toContain('super_admin')
-    expect(optionValues).toContain('admin')
-    expect(optionValues).toContain('operator')
-    expect(optionValues).toContain('viewer')
-
-    // Also verify that editing a super_admin user's Edit button is disabled
-    const closeBtn = modal.locator('button').filter({ has: page.locator('svg path') }).first()
-    await closeBtn.click()
-    await expect(modal).not.toBeVisible({ timeout: 5000 })
+    // No user-creation entry point for a customer admin (single-user workspace),
+    // so there is no way to grant super_admin from this screen.
+    await expect(page.getByRole('button', { name: /add user/i })).toHaveCount(0)
 
     // Check if super_admin rows have disabled Edit buttons
     const saRow = table.locator('tbody tr').filter({ hasText: 'super admin' })

@@ -36,7 +36,7 @@ test.describe('Clients Page - Super Admin', () => {
     expect(subtitleText).toMatch(/\d+.*companies/)
 
     // Verify the pagination results summary is visible
-    const resultsText = page.locator('text=/of \\d+ results/')
+    const resultsText = page.locator('text=/of \\d+ results/').first()
     await expect(resultsText).toBeVisible()
 
     await takeScreenshot(page, 'clients-list-loaded')
@@ -119,7 +119,7 @@ test.describe('Clients Page - Super Admin', () => {
 
   test('4 - Pagination works (click Next)', async ({ page }) => {
     // Verify pagination controls are visible
-    const paginationText = page.locator('text=/Page \\d+ of \\d+/')
+    const paginationText = page.locator('text=/Page \\d+ of \\d+/').first()
     await expect(paginationText).toBeVisible()
 
     // Verify we are on page 1
@@ -132,7 +132,8 @@ test.describe('Clients Page - Super Admin', () => {
     expect(totalPages).toBeGreaterThan(1)
 
     // Click the "Next" button
-    const nextButton = page.locator('button', { hasText: 'Next' })
+    // Pagination renders above and below the table; either bar works.
+    const nextButton = page.locator('button', { hasText: 'Next' }).first()
     await expect(nextButton).toBeVisible()
     await expect(nextButton).toBeEnabled()
     await nextButton.click()

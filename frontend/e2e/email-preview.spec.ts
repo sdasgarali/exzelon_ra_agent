@@ -13,12 +13,12 @@ test.describe('Email Preview — Super Admin', () => {
   })
 
   test('1. Draft list loads — shows drafts or empty state', async ({ page }) => {
-    // The left panel (w-[320px]) should be visible
-    const leftPanel = page.locator('.w-\\[320px\\]').first()
+    // The left panel (md:w-[320px]) should be visible
+    const leftPanel = page.locator('.md\\:w-\\[320px\\]').first()
     await expect(leftPanel).toBeVisible()
 
     // Either draft cards are present or the "No drafts found" empty state is shown
-    const draftCards = page.locator('.w-\\[320px\\] .cursor-pointer')
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
     const emptyState = page.getByText('No drafts found')
 
     const hasDrafts = await draftCards.count() > 0
@@ -79,7 +79,7 @@ test.describe('Email Preview — Super Admin', () => {
 
   test('4. Select draft — preview panel shows content', async ({ page }) => {
     // Check if drafts exist
-    const draftCards = page.locator('.w-\\[320px\\] .cursor-pointer')
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
     const draftCount = await draftCards.count()
 
     if (draftCount > 0) {
@@ -108,13 +108,13 @@ test.describe('Email Preview — Super Admin', () => {
   })
 
   test('5. Checkboxes visible on draft cards (SA only)', async ({ page }) => {
-    const draftCards = page.locator('.w-\\[320px\\] .cursor-pointer')
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
     const draftCount = await draftCards.count()
 
     if (draftCount > 0) {
       // Super Admin should see checkboxes on draft cards
       // Checkboxes are input[type="checkbox"] inside the draft card area
-      const checkboxes = page.locator('.w-\\[320px\\] input[type="checkbox"]')
+      const checkboxes = page.locator('.md\\:w-\\[320px\\] input[type="checkbox"]')
       const checkboxCount = await checkboxes.count()
 
       // There should be at least one checkbox (per-draft) and possibly one "Select all"
@@ -124,7 +124,7 @@ test.describe('Email Preview — Super Admin', () => {
     } else {
       // No drafts — the "Select all" checkbox only shows when filteredDrafts.length > 0
       // so no checkboxes should be visible in empty state
-      const checkboxes = page.locator('.w-\\[320px\\] input[type="checkbox"]')
+      const checkboxes = page.locator('.md\\:w-\\[320px\\] input[type="checkbox"]')
       const checkboxCount = await checkboxes.count()
       expect(checkboxCount).toBe(0)
 
@@ -133,7 +133,7 @@ test.describe('Email Preview — Super Admin', () => {
   })
 
   test('6. Select all checkbox works', async ({ page }) => {
-    const draftCards = page.locator('.w-\\[320px\\] .cursor-pointer')
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
     const draftCount = await draftCards.count()
 
     if (draftCount > 0) {
@@ -146,7 +146,7 @@ test.describe('Email Preview — Super Admin', () => {
       await page.waitForTimeout(500)
 
       // After selecting all, the per-draft checkboxes should all be checked
-      const draftCheckboxes = page.locator('.w-\\[320px\\] .cursor-pointer input[type="checkbox"]')
+      const draftCheckboxes = page.locator('.md\\:w-\\[320px\\] .cursor-pointer input[type="checkbox"]')
       const checkedCount = await draftCheckboxes.count()
 
       if (checkedCount > 0) {
@@ -169,7 +169,7 @@ test.describe('Email Preview — Super Admin', () => {
   })
 
   test('7. Delete Selected button appears when items selected', async ({ page }) => {
-    const draftCards = page.locator('.w-\\[320px\\] .cursor-pointer')
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
     const draftCount = await draftCards.count()
 
     if (draftCount > 0) {
@@ -178,7 +178,7 @@ test.describe('Email Preview — Super Admin', () => {
       await expect(deleteBtn).not.toBeVisible()
 
       // Select a draft via its checkbox (click the checkbox inside the first draft card)
-      const firstCheckbox = page.locator('.w-\\[320px\\] .cursor-pointer input[type="checkbox"]').first()
+      const firstCheckbox = page.locator('.md\\:w-\\[320px\\] .cursor-pointer input[type="checkbox"]').first()
       await firstCheckbox.click()
       await page.waitForTimeout(500)
 
@@ -215,24 +215,16 @@ test.describe('Email Preview — Admin', () => {
     await page.waitForTimeout(2000)
   })
 
-  test('8. No checkboxes visible — Admin cannot bulk delete', async ({ page }) => {
-    // Admin should NOT see any checkboxes on draft cards or "Select all"
-    const draftCheckboxes = page.locator('.w-\\[320px\\] input[type="checkbox"]')
-    const checkboxCount = await draftCheckboxes.count()
+  test('8. Admin can bulk-select drafts (allowed since #25)', async ({ page }) => {
+    // PR #25 (2026-07-20) let Admin delete email previews, so the bulk-select
+    // checkboxes are expected for Admin too. Nothing is deleted here.
+    const draftCards = page.locator('.md\\:w-\\[320px\\] .cursor-pointer')
+    const hasDrafts = (await draftCards.count()) > 0
+    test.skip(!hasDrafts, 'No drafts to select')
 
-    // Admin should have zero checkboxes regardless of draft count
-    expect(checkboxCount).toBe(0)
+    const draftCheckboxes = page.locator('.md\\:w-\\[320px\\] input[type="checkbox"]')
+    expect(await draftCheckboxes.count()).toBeGreaterThan(0)
 
-    // The "Select all" label should also not appear for Admin
-    const selectAllLabel = page.locator('label').filter({ hasText: 'Select all' })
-    const selectAllVisible = await selectAllLabel.isVisible().catch(() => false)
-    expect(selectAllVisible).toBe(false)
-
-    // The "Delete Selected" button should not be visible
-    const deleteBtn = page.getByRole('button', { name: /Delete Selected/i })
-    const deleteBtnVisible = await deleteBtn.isVisible().catch(() => false)
-    expect(deleteBtnVisible).toBe(false)
-
-    await takeScreenshot(page, 'email-preview-admin-no-checkboxes')
+    await takeScreenshot(page, 'email-preview-admin-bulk-select')
   })
 })

@@ -35,7 +35,7 @@ test.describe.serial('Dashboard — Super Admin View', () => {
   test('2. SA: Navigation sidebar has all expected links', async ({ page }) => {
     await loginAsSuperAdmin(page)
 
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     // Core navigation items that SA should see
@@ -104,7 +104,7 @@ test.describe.serial('Dashboard — Admin View', () => {
   test('4. Admin: SA-only nav items are hidden', async ({ page }) => {
     await loginAsAdmin(page)
 
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
 
     // These SA-only items must NOT be visible for admin

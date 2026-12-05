@@ -15,8 +15,8 @@ test.describe('Inbox — Super Admin', () => {
     const heading = page.getByRole('heading', { name: 'Inbox' })
     await expect(heading).toBeVisible()
 
-    // The thread list panel (left side, w-[340px]) should be visible
-    const threadListPanel = page.locator('.w-\\[340px\\]').first()
+    // The thread list panel (left side, md:w-[340px]) should be visible
+    const threadListPanel = page.locator('.md\\:w-\\[340px\\]').first()
     await expect(threadListPanel).toBeVisible()
 
     // Either threads are loaded or the "No conversations" empty state is shown
@@ -56,7 +56,7 @@ test.describe('Inbox — Super Admin', () => {
   test('3. Thread detail panel — click a thread to see messages', async ({ page }) => {
     // Check for threads in the left panel
     // Thread items are <button> elements inside the w-[340px] panel's scrollable area
-    const threadListPanel = page.locator('.w-\\[340px\\]').first()
+    const threadListPanel = page.locator('.md\\:w-\\[340px\\]').first()
     const threadItems = threadListPanel.locator('button.w-full.text-left')
     const threadCount = await threadItems.count()
 
@@ -94,7 +94,7 @@ test.describe('Inbox — Super Admin', () => {
     // Category badges have text like "Interested", "Not Interested", "Out of Office", "Question", "Referral"
     // They appear as small colored spans within thread items
 
-    const threadListPanel = page.locator('.w-\\[340px\\]').first()
+    const threadListPanel = page.locator('.md\\:w-\\[340px\\]').first()
     const threadItems = threadListPanel.locator('button.w-full.text-left')
     const threadCount = await threadItems.count()
 

@@ -84,7 +84,8 @@ test.describe.serial('Tenant Management — Super Admin', () => {
     // Verify stat cards are present (the detail view has a grid with stats)
     const statLabels = ['Leads', 'Contacts', 'Mailboxes', 'Campaigns', 'Plan']
     for (const label of statLabels) {
-      await expect(page.getByText(label, { exact: true }).first()).toBeVisible()
+      // Scope to the page body: the same words are nav links (and the nav renders twice)
+      await expect(page.locator('main').getByText(label, { exact: true }).first()).toBeVisible()
     }
 
     await takeScreenshot(page, 'tenants_detail_view')
@@ -177,7 +178,7 @@ test.describe.serial('Tenant Management — Admin Access Denied', () => {
     }
 
     // Verify the sidebar does NOT have "Tenant Management" for admin
-    const sidebar = page.locator('nav[aria-label="Main navigation"]')
+    const sidebar = page.locator('nav[aria-label="Main navigation"]:visible').first()
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByText('Tenant Management')).not.toBeVisible()
 

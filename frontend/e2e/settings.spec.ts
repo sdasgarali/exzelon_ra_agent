@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { loginAsSuperAdmin, loginAsAdmin } from './helpers/auth'
+import { apiGet, apiRequest } from './helpers/api'
 import { takeScreenshot } from './helpers/screenshots'
 
 test.describe.serial('Settings — Super Admin', () => {
@@ -96,27 +97,40 @@ test.describe.serial('Settings — Super Admin', () => {
     const dailySendLimitInput = dailySendLimitLabel.locator('..').locator('input[type="number"]')
     await expect(dailySendLimitInput).toBeVisible()
 
-    // Read the current value
-    const currentValue = await dailySendLimitInput.inputValue()
-    const currentNum = parseInt(currentValue) || 30
+    // Read the current value — it is restored in `finally`. The old test toggled the
+    // live limit 30 <-> 35 and never put it back (2026-12-05: prod left at 35, fixed by hand).
+    const original = await apiGet(page, '/settings/daily_send_limit')
+    expect(original.status).toBe(200)
+    // SettingResponse carries the value as a JSON string in `value_json`
+    const originalValue = JSON.parse(original.body?.value_json ?? 'null')
+    expect(originalValue).not.toBeNull()
+    const currentNum = parseInt(await dailySendLimitInput.inputValue()) || 30
 
     // Change to a new value (toggle between 30 and 35)
     const newValue = currentNum === 35 ? 30 : 35
-    await dailySendLimitInput.fill('')
-    await dailySendLimitInput.fill(String(newValue))
+    try {
+      await dailySendLimitInput.fill('')
+      await dailySendLimitInput.fill(String(newValue))
 
-    await takeScreenshot(page, 'settings_business_modified')
+      await takeScreenshot(page, 'settings_business_modified')
 
-    // Click "Save Business Rules"
-    const saveBtn = page.locator('button', { hasText: 'Save Business Rules' })
-    await expect(saveBtn).toBeVisible()
-    await saveBtn.click()
+      // Click "Save Business Rules"
+      const saveBtn = page.locator('button', { hasText: 'Save Business Rules' })
+      await expect(saveBtn).toBeVisible()
+      await saveBtn.click()
 
-    // Wait for success feedback (green success banner)
-    const successBanner = page.locator('.bg-green-50.text-green-600')
-    await expect(successBanner).toBeVisible({ timeout: 15000 })
+      // Wait for success feedback (green success banner)
+      const successBanner = page.locator('.bg-green-50.text-green-600')
+      await expect(successBanner).toBeVisible({ timeout: 15000 })
 
-    await takeScreenshot(page, 'settings_business_saved')
+      const saved = await apiGet(page, '/settings/daily_send_limit')
+      expect(Number(JSON.parse(saved.body?.value_json ?? 'null'))).toBe(newValue)
+
+      await takeScreenshot(page, 'settings_business_saved')
+    } finally {
+      const restored = await apiRequest(page, 'PUT', '/settings/daily_send_limit', { value: originalValue })
+      expect(restored.status).toBe(200)
+    }
   })
 
   test('4. Settings persist after page refresh', async ({ page }) => {
