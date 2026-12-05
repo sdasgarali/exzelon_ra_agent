@@ -9,7 +9,7 @@ Audience (owner, 2026-12-05): **staffing & recruiting firms doing BD**. Code: `f
 | Metric | Mobile | Desktop | Source |
 |---|---|---|---|
 | Lighthouse Performance | 100 | 100 | Lighthouse 13.7 |
-| Lighthouse Accessibility | 96 | 96 | only failure: send-gate reason codes `#da3510` @11px = 4.22:1 (< 4.5:1), ×10 |
+| Lighthouse Accessibility | 96 | 96 | 31 colour-contrast failures: 10 send-gate reason codes `#da3510` @11px (4.22:1) **and 21 footer links/captions** slate-500/600 on #0a0e27 (3.99:1 / 2.51:1). *Corrected 2026-12-05 — the first read listed only the first 10 items.* |
 | Lighthouse Best Practices / SEO | 100 / 100 | 100 / 100 | |
 | LCP / CLS / TBT | 1.5 s / 0 / 0 ms | 0.4 s / 0 / 0 ms | |
 | Page height | 8,443 px | 5,385 px | Playwright |
@@ -40,19 +40,19 @@ Audience (owner, 2026-12-05): **staffing & recruiting firms doing BD**. Code: `f
 ## 3. Proposed changes
 
 ### Quick wins
-- [ ] 1. CTA copy truthful + stronger: "Start free trial" → **"Start free — no card"** (hero, close; nav "Get Started" → "Start free"). Microcopy under hero CTA: "Free plan · Pro $99/mo · no per-seat pricing".
-- [ ] 2. Fix contrast: reason-code colour darkened to ≥ 4.5:1 on `#f3f3f8` (A11y 96 → 100).
-- [ ] 3. Fix JSON-LD offers to the real plan matrix (read from one constant, not hard-coded twice).
-- [ ] 4. Hero subhead: add **who it's for + outcome** in plain words (current copy explains mechanism, not the buyer's win). Copy options in §5.
+- [x] 1. CTA copy truthful + stronger: "Start free trial" → **"Start free — no card"** (hero, close; nav "Get Started" → "Start free"). Microcopy under hero CTA: "Free plan · Pro $99/mo · no per-seat pricing".
+- [x] 2. Fix contrast: reason-code colour darkened to ≥ 4.5:1 on `#f3f3f8` (A11y 96 → 100).
+- [x] 3. Fix JSON-LD offers to the real plan matrix (read from one constant, not hard-coded twice).
+- [x] 4. Hero subhead: add **who it's for + outcome** in plain words (current copy explains mechanism, not the buyer's win). Copy options in §5.
 
 ### High-impact
-- [ ] 5. **Animated hero funnel** (tier-1 procedural, zero copyright): records flow as dots into the existing to-scale bars and visibly drop out at each gate (dedup, company gate, validation, send gate), ending at "30 / mailbox / day". SVG + CSS transforms, ~8 KB, starts after LCP, static under reduced-motion. Reinforces the core message ("what not to send") instead of decorating.
-- [ ] 6. **"See it run" product section**: 3 real screenshots of the live app (pipeline run report, send-gate decisions on a lead, unified inbox), captured from a demo tenant with **synthetic data only** (no real contacts/PII), in a light device frame, lazy-loaded WebP/AVIF, scroll-reveal.
-- [ ] 7. **CTA cadence**: inline CTA after the spec sheet and after the send gate; **mobile sticky bottom CTA bar** that appears after the hero leaves the viewport and hides over the closing section.
-- [ ] 8. **Objection handling**: FAQ before the close — "Will this hurt my domain?", "Do I need my own provider keys?", "Self-hosted vs managed?", "What does the free plan include?", "How long until the first run?", "Can I approve every email before it sends?" — reuse `FAQAccordion`, with FAQPage JSON-LD. Answers only from verified product facts.
-- [ ] 8b. **Message continuity**: `/signup` states "Free plan · no credit card" so the CTA promise is restated on arrival (scorecard #9).
-- [ ] 9. **Proof, honestly sourced**: only real, permissioned proof (see decision D1). No invented logos, testimonials, counts or ROI numbers. (`ROICalculator.tsx` — untracked — uses an assumed $79/seat competitor cost; **not** used unless figures are sourced.)
-- [ ] 10. **Instrumentation** for T7 (decision D2) with events: `cta_click{position,label}`, `signup_start`, `signup_complete`, scroll depth 25/50/75/100.
+- [x] 5. **Animated hero funnel** (tier-1 procedural, zero copyright): records flow as dots into the existing to-scale bars and visibly drop out at each gate (dedup, company gate, validation, send gate), ending at "30 / mailbox / day". SVG + CSS transforms, ~8 KB, starts after LCP, static under reduced-motion. Reinforces the core message ("what not to send") instead of decorating.
+- [x] 6. **"See it run" product section**: 3 real screenshots of the live app (pipeline run report, send-gate decisions on a lead, unified inbox), captured from a demo tenant with **synthetic data only** (no real contacts/PII), in a light device frame, lazy-loaded WebP/AVIF, scroll-reveal.
+- [x] 7. **CTA cadence**: inline CTA after the spec sheet and after the send gate; **mobile sticky bottom CTA bar** that appears after the hero leaves the viewport and hides over the closing section.
+- [x] 8. **Objection handling**: FAQ before the close — "Will this hurt my domain?", "Do I need my own provider keys?", "Self-hosted vs managed?", "What does the free plan include?", "How long until the first run?", "Can I approve every email before it sends?" — reuse `FAQAccordion`, with FAQPage JSON-LD. Answers only from verified product facts.
+- [x] 8b. **Message continuity**: `/signup` states "Free plan · no credit card" so the CTA promise is restated on arrival (scorecard #9).
+- [x] 9. **Proof, honestly sourced**: only real, permissioned proof (see decision D1). No invented logos, testimonials, counts or ROI numbers. (`ROICalculator.tsx` — untracked — uses an assumed $79/seat competitor cost; **not** used unless figures are sourced.)
+- [x] 10. **Instrumentation** for T7 (decision D2) with events: `cta_click{position,label}`, `signup_start`, `signup_complete`, scroll depth 25/50/75/100.
 
 ### Test ideas (after 2 weeks of baseline data)
 - A/B hero headline: current vs outcome-led (§5).
@@ -76,3 +76,24 @@ Procedural/owned only (SVG/CSS + framer-motion, already a dependency) and our ow
 
 ## 7. Delivery slices (each: branch commit + Playwright screenshots + Lighthouse)
 1. Quick wins 1–4 → 2. Hero funnel animation → 3. Product screenshots section → 4. CTA cadence + sticky mobile CTA + FAQ → 5. Instrumentation → PR → deploy (with approval) → re-measure prod vs §1.
+
+## 8. Results (2026-12-05, branch `feature/landing-cro`, production build served locally)
+
+| # | Target | Before (prod) | After | Met? |
+|---|---|---|---|---|
+| T0 | CTA score ≥ 85 | 51/100 | **83/100** (±3: #4, #10, #11 are judgement) — #3 6→10, #4 6→9, #7 3→10, #9 1→4, #10 4→8, #11 0→2, #12 1→5, #13 0→5 | Close, not met |
+| T1 | Lighthouse Perf/A11y/BP/SEO | 100/96/100/100 | **100/100/92*/100** mobile + desktop | A11y ✓ · BP see * |
+| T2 | LCP / CLS / TBT (mobile) | 1.5 s / 0 / 0 | 1.6 s / 0 / 0 | ✓ |
+| T3 | CTA reachable | 2 in-page CTAs, gap 4,100 px desktop / 7,000 px mobile | 6 in-page CTAs; fixed-nav CTA (≥768px) + sticky bar (<768px) = a CTA always on screen; largest in-page gap 2,242 px (demo section) | ✓ always-on-screen; in-page ≤1,500 px ✗ |
+| T4 | One truthful CTA label | 3 labels incl. false "free trial" | "Start free" everywhere | ✓ |
+| T5 | ≥ 3 real product screens | 0 | 3 (synthetic demo data) | ✓ |
+| T6 | Purposeful motion, reduced-motion safe | fade-in only | record-flow funnel; 0 dots under reduced motion | ✓ |
+| T7 | Conversion instrumentation | none | `marketing_events` + `/dashboard/site-analytics`; verified end to end | ✓ (baseline CTR after 2 weeks of prod data) |
+| T8 | Responsive 360/768/1024/1440 | — | 0 px horizontal overflow at all widths | ✓ |
+
+\* BP 92 locally is a test-setup artefact: the prod CSP is `connect-src 'self' https:` and locally the analytics POST goes to `http://localhost:8020` (another origin). On neuraleads.ai the API is same-origin. **Re-measure on prod after deploy.**
+
+### Still open
+- Deploy (needs owner go-ahead) → re-run Lighthouse on prod, confirm BP 100 and the first `/marketing/metrics` rows.
+- Scorecard #8 friction (5 required signup fields, no SSO) and #11 social proof — separate decisions (Google sign-in = new dependency; customer quotes need permission).
+- Set a 2-week baseline from `/dashboard/site-analytics`, then run the A/B tests in §3.
