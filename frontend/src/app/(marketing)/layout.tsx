@@ -1,6 +1,7 @@
 import { Archivo } from 'next/font/google'
 import Navbar from '@/components/marketing/Navbar'
 import Footer from '@/components/marketing/Footer'
+import MarketingAnalytics from '@/components/marketing/MarketingAnalytics'
 import { fetchSiteInfo, SITE_INFO_FALLBACK } from '@/lib/site-info'
 import { aggregateOffer } from '@/lib/plan-catalog'
 
@@ -35,6 +36,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
+      <MarketingAnalytics />
       <Navbar />
       <main>{children}</main>
       <Footer supportEmail={supportEmail} />

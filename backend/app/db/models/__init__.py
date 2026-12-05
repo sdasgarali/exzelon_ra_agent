@@ -25,6 +25,7 @@ from app.db.models.api_key import ApiKey
 from app.db.models.seed_test import SeedTestAccount, SeedTestResult
 from app.db.models.tenant import Tenant
 from app.db.models.visitor import VisitorEvent
+from app.db.models.marketing_event import MarketingEvent
 from app.db.models.automation_event import AutomationEvent
 from app.db.models.tracking_domain import TrackingDomain
 from app.db.models.saved_search import SavedSearch
@@ -102,6 +103,7 @@ __all__ = [
     "SeedTestResult",
     "Tenant",
     "VisitorEvent",
+    "MarketingEvent",
     "AutomationEvent",
     "TrackingDomain",
     "SavedSearch",

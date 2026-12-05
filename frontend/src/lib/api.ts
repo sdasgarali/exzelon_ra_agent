@@ -2107,3 +2107,28 @@ export const attributionApi = {
     return response.data
   },
 }
+
+// First-party marketing-site analytics (landing page CRO, CR-002). Super admin only.
+export interface MarketingMetrics {
+  path: string
+  days: number
+  since: string
+  page_views: number
+  sessions: number
+  cta_clicks: number
+  cta_clicks_by_position: Record<string, number>
+  sessions_with_cta_click: number
+  cta_click_through_rate: number | null
+  signup_starts: number
+  signup_completes: number
+  visit_to_signup_rate: number | null
+  scroll_depth_sessions: Record<'25' | '50' | '75' | '100', number>
+  sessions_by_device: Record<string, number>
+}
+
+export const marketingApi = {
+  getMetrics: async (days = 14, path = '/'): Promise<MarketingMetrics> => {
+    const response = await api.get('/marketing/metrics', { params: { days, path } })
+    return response.data
+  },
+}

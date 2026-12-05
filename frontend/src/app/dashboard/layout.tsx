@@ -66,6 +66,7 @@ import {
   BookOpen,
   LifeBuoy,
   PlayCircle,
+  MousePointerClick,
 } from 'lucide-react'
 import { useSiteInfo } from '@/lib/use-site-info'
 
@@ -106,6 +107,7 @@ const navigation = [
 
   // Administration
   { name: 'Activity Log', href: '/dashboard/activity-log', icon: ScrollText, iconColor: 'text-cyan-400', roles: ['super_admin'] as string[] },
+  { name: 'Site Analytics', href: '/dashboard/site-analytics', icon: MousePointerClick, iconColor: 'text-indigo-400', roles: ['super_admin'] as string[] },
   { name: 'User Management', href: '/dashboard/users', icon: UserCog, iconColor: 'text-pink-400', roles: ['super_admin', 'admin'] as string[] },
   { name: 'Roles & Permissions', href: '/dashboard/roles', icon: Shield, iconColor: 'text-yellow-400', roles: ['super_admin'] as string[] , feature: 'custom_roles' },
   { name: 'Tenant Management', href: '/dashboard/tenants', icon: Building2, iconColor: 'text-red-400', roles: ['super_admin'] as string[] },

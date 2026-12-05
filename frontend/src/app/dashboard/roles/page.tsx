@@ -69,6 +69,7 @@ const MODULES: ModuleDef[] = [
   { key: 'roles', label: 'Roles & Permissions', superAdminOnly: true },
   { key: 'activity_log', label: 'Activity Log', superAdminOnly: true },
   { key: 'tenants', label: 'Tenant Management', superAdminOnly: true },
+  { key: 'site_analytics', label: 'Site Analytics', superAdminOnly: true },
 ]
 
 const ACCESS_LEVELS: { value: AccessLevel; label: string; color: string }[] = [
@@ -111,6 +112,7 @@ const DEFAULT_PERMISSIONS: RolePermissions = {
     roles: 'no_access',
     activity_log: 'no_access',
     tenants: 'no_access',
+    site_analytics: 'no_access',
   },
   bdm: {
     dashboard: 'read',
@@ -142,6 +144,7 @@ const DEFAULT_PERMISSIONS: RolePermissions = {
     roles: 'no_access',
     activity_log: 'no_access',
     tenants: 'no_access',
+    site_analytics: 'no_access',
   },
   recruiter: {
     // Recruiter = candidate-facing (claim deal → source candidates → submit → hand to BDM).
@@ -173,6 +176,7 @@ const DEFAULT_PERMISSIONS: RolePermissions = {
     roles: 'no_access',
     activity_log: 'no_access',
     tenants: 'no_access',
+    site_analytics: 'no_access',
   },
 }
 
