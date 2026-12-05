@@ -200,6 +200,11 @@ class Settings(BaseSettings):
     MIN_SALARY_THRESHOLD: int = 40000
     DATA_RETENTION_DAYS: int = 180
 
+    # Background scheduler (warmup, campaigns, sourcing, inbox sync, ...).
+    # Keep true in production. Set false for local dev against a DB that holds real
+    # mailboxes, so no jobs send, warm up or sync from your machine.
+    SCHEDULER_ENABLED: bool = True
+
     # Billing & Invoicing
     BILLING_ENABLED: bool = False
     STRIPE_SECRET_KEY: str = ""

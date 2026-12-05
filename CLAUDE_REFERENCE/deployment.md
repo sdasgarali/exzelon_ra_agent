@@ -86,6 +86,10 @@ npm build -> **`alembic upgrade head`** (aborts before restart on failure) -> re
   newest local backup <= 26h. 200 / 503 + per-check JSON. `/health` unchanged.
 - Scheduler heartbeat: `job_scheduler_heartbeat` (every minute, scheduler-owning worker) writes
   Redis key `neuraleads:ops:scheduler_heartbeat` + file `backend/data/backups/.ops/scheduler_heartbeat`.
+- `SCHEDULER_ENABLED` (default `true`): **never set it to false in prod.** With it off, no jobs run and
+  `/ready` goes 503 when the heartbeat goes stale. It exists for local dev against a DB with real
+  mailboxes; it replaces the old trick of holding `/tmp/neuraforz-scheduler.lock` from a separate process.
+  With it on, `_start_scheduler()` in `main.py` uses that file lock so only one uvicorn worker runs the scheduler.
 - Alerts: `app/services/alerting.py` `send_alert(kind, ...)` -> `ALERT_EMAIL` (info@neuraleads.ai)
   via the global Resend/SMTP system mailer, max 1 per kind per `ALERT_MIN_INTERVAL_MINUTES`.
   Kinds: `unhandled_exception`, `backup_failed`, `backup_offsite_failed`. CLI:
