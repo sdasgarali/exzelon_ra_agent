@@ -97,3 +97,65 @@ Procedural/owned only (SVG/CSS + framer-motion, already a dependency) and our ow
 - Deploy (needs owner go-ahead) → re-run Lighthouse on prod, confirm BP 100 and the first `/marketing/metrics` rows.
 - Scorecard #8 friction (5 required signup fields, no SSO) and #11 social proof — separate decisions (Google sign-in = new dependency; customer quotes need permission).
 - Set a 2-week baseline from `/dashboard/site-analytics`, then run the A/B tests in §3.
+
+## 9. Polish pass (2026-12-05) — performance + look & feel
+
+Brief: `PROMPT_Landing_Polish_Pass.md`. Baseline evidence: `docs/landing/polish-baseline-2026-12-05/`; after evidence: `docs/landing/polish-after-2026-12-05/` (Lighthouse JSON, `shoot.js` + `shoot-output.txt`, screenshots at 360/390/768/1024/1280/1440 and reduced motion). All numbers below were measured, Lighthouse 12.8.2, production build served locally, same-origin like prod.
+
+### Before / after
+
+| Metric | Before mobile | After mobile | Before desktop | After desktop |
+|---|---|---|---|---|
+| Perf / A11y / BP / SEO | 94 / 100 / 93 / 100 | **98–99** / 100 / **100** / 100 | 100 / 100 / 93 / 100 | 100 / 100 / **100** / 100 |
+| LCP (simulated) | 3.1 s | **2.3 s** (median of 3: 2.4 / 2.3 / 2.3) | 0.7 s | **0.5 s** |
+| LCP element | nav logo PNG | hero subhead text | nav logo PNG | H1 |
+| CLS / TBT | 0 / 0 ms | 0 / 0 ms | 0 / 0 ms | 0 / 0 ms |
+| Total bytes | 433 KiB | **339 KiB** | 561 KiB | **450 KiB** |
+| Script transfer on load | 215.5 KiB (18 files) | **173.3 KiB** (17) | | |
+| Unused JS | 36.1 KiB (framer-motion) | **0** | 36.1 KiB | **0** |
+| Unused CSS / render-blocking | 21.0 KiB / 301 ms | 16.9 KiB / 303 ms | 20.7 KiB / 76 ms | 16.5 KiB / 75 ms |
+| Responsive-image waste | 17.3 KiB | **0** | 68.1 KiB | **0** |
+| Legacy JS | 11.1 KiB | 11.1 KiB | 11.1 KiB | 11.1 KiB |
+| Fonts on `/` | Archivo + Inter preloaded | **Archivo only** (Inter never requested) | same | same |
+| Page height | 11,977 px (390) | **8,899 px (390)** · 9,232 px (360) | 8,696 px | 8,032 px |
+| Horizontal overflow 360/768/1024/1440 | — | 0 / 0 / 0 / 0 px | | |
+| H1 lines per sentence | 5 lines total at 1440 | 1 + 2 at 390–1440 | | |
+
+### Items
+
+| Item | Status | Notes |
+|---|---|---|
+| P1 hero text static | ✓ | `.hero-rise` only on the funnel panel. |
+| P2 Inter + providers off root | ✓ | `components/app-shell.tsx` in dashboard/login/signup/forgot/reset/verify layouts (no route-group move; URLs unchanged). Client dashboard layout → `dashboard/dashboard-shell.tsx`. |
+| P3 framer-motion off marketing | ✓ | ScrollReveal = IO + CSS; FAQ = `<details>`; Navbar/pricing/compare = CSS. No framer chunk on any marketing route (`/pricing` 140 → 96 kB first load). Package still in `package.json` (unused) — remove separately. |
+| P4 inline SVG logo | ✓ | Traced from the PNG; same ratio/dimensions. |
+| P5 images | ✓ (changed approach) | `images.formats` set, **but** `output: 'standalone'` without `sharp` makes next/image serve originals (verified). Screens ship pre-sized AVIF/WebP via `<picture srcset>` (`make_product_variants.py`). Adding `sharp` = new dependency → owner decision. |
+| P6 bundle/CSS | partial | App-only CSS (27 KB) split out; browserslist added. Legacy-JS 11 KiB unchanged (Next's own polyfills, not affected by browserslist). Tailwind utilities remain one global sheet (splitting needs two Tailwind builds — not practical now). |
+| P7 local parity | ✓ with limit | Opt-in `API_PROXY_ORIGIN` rewrite: BP 100 locally. Limit: Next's proxy sends the API Host, so FastAPI slash-redirects (e.g. `/api/v1/lob`) escape to the API origin; app/e2e runs need an nginx-like proxy (used for e2e). |
+| L8 headline wrap | ✓ | 1 + 2 lines at 1024–1440. |
+| L9 funnel panel | ✓ | 7 px dots clear of labels; label rule inside ≥25% else outside-right; amber 30/mailbox/day payoff; static under reduced motion. |
+| L10 navy gate band | ✓ | Reason codes 11:1, body 10.8:1; A11y 100. |
+| L11 CTA strips | ✓ | Two strips kept; gate + why CTAs in-section. Nav (≥768) + sticky (<768) unchanged. |
+| L12 See a run | ✓ | Key-region crops ~760 px, alternating, 3 callouts each, `<dialog>` zoom (Esc, backdrop, Tab trap, focus return — tested). |
+| L13 mobile length | ✓ at 390 / ✗ at 360 | 8,899 px at 390; 9,232 px at 360 (232 over). Next step if 360 matters: collapse the gate check list to 5 + "show all" on phones. |
+| L14 providers layout | ✓ | Side by side ≥1024; text chips only. |
+| L15 mobile claim | ✓ | Above the fold at 390×844, marked illustrative. |
+| L16 copy hygiene | ✓ | "70% less cost" removed (only in root metadata); "4 AI engines" → "4 language-model providers" where unnamed; footer tagline on voice. |
+
+### Targets
+
+| # | Target | Result | Met? |
+|---|---|---|---|
+| G1 | Mobile Perf ≥ 98, LCP ≤ 2.0 s, CLS ≤ 0.02, TBT ≤ 100 ms; desktop 100 | Perf 98–99, **LCP 2.3 s**, CLS 0, TBT 0; desktop 100 | Partly — LCP ✗ |
+| G2 | A11y 100, SEO 100, BP 100 locally | 100 / 100 / 100 both | ✓ |
+| G3 | No framer chunk, no Inter on `/` | none requested | ✓ |
+| G4 | Mobile ≤ 9,000 px; 0 overflow | 8,899 (390) / 9,232 (360); 0 px | ✓ at 390, ✗ at 360 |
+| G5 | Always-visible CTA; all "Start free" | 6–7 CTAs, one label; nav + sticky kept | ✓ |
+| G6 | Reduced motion static, nothing hidden | 0 running animations, 0 hidden text | ✓ |
+
+**Why LCP is 2.3 s:** observed LCP in the trace is 75 ms; the simulated 2.3 s is TTFB 454 ms + ~1.9 s "render delay" that Lighthouse's model attributes to the JS in the HTML (Next/React framework ≈ 85 kB of the 95.8 kB first load). Further cuts are small (marketing layout chunk 9 kB). Next steps, in order: (1) re-measure on neuraleads.ai after deploy (the earlier prod baseline measured 1.5 s on prod vs 3.1 s locally for the same page); (2) make Navbar's auth-store read lazy; (3) Next 15 upgrade (smaller runtime) — separate decision.
+
+### Verification run (2026-12-05)
+- `npm run lint`: exits 0 but **lints nothing** (no ESLint config in the repo; `next lint` stops at its setup prompt). Substitute: ESLint with `eslint-config-next/core-web-vitals` (throwaway config) on all changed files → 0 problems.
+- `tsc --noEmit` 0 errors · `npm test` 24 suites / 182 tests passed · `npm run build` ✓.
+- Playwright e2e (PR #159 specs) against this build behind an nginx-like proxy, throwaway API on a copied test DB: **68 passed, 15 failed, 5 skipped, 17 did not run**. 3 failures were my test config (API calls cross-origin) and **passed on rerun** with a same-origin API. The other 12 are data/known: the test DB has 1 tenant (Pro), 0 campaigns, 0 deals, 13 mailboxes (specs expect ≥3 tenants, a Max tenant, campaigns, deals, 5 mailboxes); templates and mailbox-warmup are the same two failures as the 2026-12-05 prod run. 17 "did not run" are the rest of serial suites after those failures. Auth, dashboard, users, inbox, contacts, clients, leads all pass — no regression from P2.
