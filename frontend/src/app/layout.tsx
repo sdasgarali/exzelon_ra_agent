@@ -11,22 +11,27 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://neuraleads.ai'),
+  // Every claim here is checkable in the product: 10 job-source adapters,
+  // 7 contact providers, 7 validators, the 10-check send gate (services/send_gate.py)
+  // and the plan catalog (free plan, flat price). No unsourced savings figures.
   title: {
-    default: 'NeuraLeads — AI-Powered Sales Outreach Platform',
+    default: 'NeuraLeads — Outbound for staffing and recruiting firms',
     template: '%s | NeuraLeads',
   },
-  description: 'AI-powered outreach automation with 10 lead sources, 7 contact providers, and 4 AI engines. Full pipeline from lead sourcing to closed deals at 70% less cost.',
-  keywords: ['cold email software', 'email outreach platform', 'sales automation', 'B2B lead generation', 'self-hosted outreach', 'neuraleads', 'AI cold email', 'outreach automation'],
+  description:
+    'Find employers while the role is still open, reach the people who make the hiring call, and send only what passes a ten-check send gate. 10 job sources, 7 contact providers, 7 email validators.',
+  keywords: ['staffing business development', 'recruiting agency lead generation', 'cold email software', 'email outreach platform', 'B2B lead generation', 'self-hosted outreach', 'neuraleads', 'outreach automation'],
   openGraph: {
-    title: 'NeuraLeads — AI-Powered Sales Outreach Platform',
-    description: 'Full-pipeline outreach automation. 10 lead sources. 7 contact providers. 4 AI engines. 70% less cost than competitors.',
+    title: 'NeuraLeads — Outbound that knows what not to send',
+    description:
+      'Full-pipeline outbound for staffing and recruiting firms: 10 job sources, 7 contact providers, 7 email validators and a ten-check send gate. Free plan, no per-seat pricing.',
     type: 'website',
     siteName: 'NeuraLeads',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NeuraLeads — AI-Powered Sales Outreach Platform',
-    description: 'Full-pipeline outreach automation at 70% less cost than competitors.',
+    title: 'NeuraLeads — Outbound that knows what not to send',
+    description: 'Fresh job postings in, verified decision-makers out, and a ten-check send gate before anything leaves your mailbox.',
   },
   robots: {
     index: true,
