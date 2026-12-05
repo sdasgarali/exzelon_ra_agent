@@ -160,7 +160,7 @@ function Close() {
             href="/signup"
             className="rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            Start free trial
+            Start free
           </Link>
           <Link
             href="/pricing"

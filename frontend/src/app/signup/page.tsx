@@ -127,7 +127,7 @@ export default function SignupPage() {
               <BrandLogo on="auto" height={40} />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Get Started Free</h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Create your NeuraLeads account</p>
+            <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Create your NeuraLeads account — free plan, no credit card.</p>
           </div>
 
           {chosen && (

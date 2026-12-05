@@ -2,6 +2,7 @@ import { Archivo } from 'next/font/google'
 import Navbar from '@/components/marketing/Navbar'
 import Footer from '@/components/marketing/Footer'
 import { fetchSiteInfo, SITE_INFO_FALLBACK } from '@/lib/site-info'
+import { aggregateOffer } from '@/lib/plan-catalog'
 
 // Archivo — a grotesque with real weight range, closer to the geometry of the
 // NeuraLeads wordmark than Inter is. Scoped to the marketing surface via the
@@ -19,13 +20,8 @@ const jsonLd = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   description: 'AI-powered sales outreach automation platform with lead sourcing, email campaigns, CRM deals, and analytics.',
-  offers: {
-    '@type': 'AggregateOffer',
-    lowPrice: '49',
-    highPrice: '199',
-    priceCurrency: 'USD',
-    offerCount: 3,
-  },
+  // Built from the plan catalog so it can't drift from the pricing page again.
+  offers: aggregateOffer(),
 }
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {

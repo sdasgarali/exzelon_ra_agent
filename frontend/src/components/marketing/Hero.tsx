@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import PipelineDiagram from './PipelineDiagram'
+import { PLAN_PRICES } from '@/lib/plan-catalog'
 
 /**
  * Hero — drenched in the brand indigo (#4B4CE3), flat, no gradient.
@@ -40,9 +41,9 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-[50ch] text-[16.5px] leading-relaxed text-white/80">
-            NeuraLeads pulls from ten job boards, then spends the rest of its run deciding
-            what never leaves your mailbox — three-layer dedup, a company-size gate, seven
-            validation providers, and ten ordered checks at the door.
+            For staffing and recruiting firms. NeuraLeads finds employers while the role is
+            still open, reaches the people who make the hiring call, then spends the rest of
+            its run deciding what never leaves your mailbox — ten ordered checks at the door.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -50,7 +51,7 @@ export default function Hero() {
               href="/signup"
               className="rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 shadow-[0_1px_0_rgba(0,0,0,0.06)] transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              Start free trial
+              Start free
             </Link>
             <Link
               href="#pipeline"
@@ -61,7 +62,8 @@ export default function Hero() {
           </div>
 
           <p className="mt-6 text-[13px] text-white/75">
-            Self-hosted or managed. No per-seat pricing.
+            Free plan, no credit card. Pro is ${PLAN_PRICES.pro.monthly}/mo for the whole team —
+            no per-seat fees.
           </p>
         </div>
 

@@ -13,10 +13,10 @@ describe('Marketing Navbar', () => {
     mockToken = null
   })
 
-  it('shows Log in and Get Started when logged out', () => {
+  it('shows Log in and Start free when logged out', () => {
     render(<Navbar />)
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/signup')
+    expect(screen.getByRole('link', { name: 'Start free' })).toHaveAttribute('href', '/signup')
     expect(screen.queryByRole('link', { name: 'Go to Dashboard' })).not.toBeInTheDocument()
   })
 
@@ -25,6 +25,6 @@ describe('Marketing Navbar', () => {
     render(<Navbar />)
     expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toHaveAttribute('href', '/dashboard')
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Get Started' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Start free' })).not.toBeInTheDocument()
   })
 })

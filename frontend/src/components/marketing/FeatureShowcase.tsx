@@ -78,7 +78,8 @@ export default function FeatureShowcase() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <h4 className="text-[15px] font-bold tracking-tight text-ink">{c.name}</h4>
-                    <code className="break-all font-mono text-[11px] font-medium text-signal">
+                    {/* signal-600: 5.7:1 on paper-100 (the 500 shade was 4.2:1, below AA at 11px) */}
+                    <code className="break-all font-mono text-[11px] font-medium text-signal-600">
                       {c.code}
                     </code>
                   </div>
