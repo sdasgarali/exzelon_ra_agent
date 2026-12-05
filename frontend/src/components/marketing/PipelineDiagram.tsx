@@ -73,6 +73,91 @@ function pct(n: number) {
   return Math.max(MIN_BAR, (n / MAX) * 100)
 }
 
+/* ── Record flow ────────────────────────────────────────────────────────────
+   Dots are records moving through the run. On every bar some pass the gate at the
+   end of the fill; the rest stop there and fall out. The share that falls is the
+   stage's real drop share (dropped / (kept + dropped)), on a scale of 4 dots, so
+   the company gate and the send gate visibly shed the most. Illustrative, like the
+   volumes, and labelled as such under the diagram. */
+const CYCLE_MS = 3400
+const GROW_MS = 900 // matches pipe-grow; dots start once a bar has finished growing
+const PASS_DOTS = 2
+
+function dropDots(s: Stage) {
+  if (!s.dropped) return 0
+  return Math.min(4, Math.max(1, Math.round((4 * s.dropped) / (s.kept + s.dropped))))
+}
+
+function RecordFlow({
+  stage,
+  index,
+  width,
+  dotClass,
+  rejectClass,
+  playing,
+}: {
+  stage: Stage
+  index: number
+  width: number
+  dotClass: string
+  rejectClass: string
+  playing: boolean
+}) {
+  const drops = dropDots(stage)
+  const total = PASS_DOTS + drops
+  const start = GROW_MS + index * 110
+  // Interleave passing and dropped records so the bar reads as one stream.
+  const kinds: boolean[] = []
+  for (let pass = PASS_DOTS, drop = drops; pass + drop > 0; ) {
+    if (pass > 0) { kinds.push(false); pass-- }
+    if (drop > 0) { kinds.push(true); drop-- }
+  }
+  const dots = kinds.map((isDrop, k) => ({
+    drop: isDrop,
+    delay: start + Math.round((k / total) * CYCLE_MS),
+  }))
+  const state = playing ? 'running' : 'paused'
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {dots.map((d, k) => (
+        <div
+          key={k}
+          className="absolute inset-y-0 left-0"
+          style={{
+            width: `${width}%`,
+            transform: 'translate3d(-100%,0,0)',
+            animation: `${d.drop ? 'rec-lane-drop' : 'rec-lane-pass'} ${CYCLE_MS}ms ${
+              d.drop ? 'cubic-bezier(0.3,0.6,0.4,1)' : 'linear'
+            } ${d.delay}ms infinite both`,
+            animationPlayState: state,
+          }}
+        >
+          <span
+            className={`absolute right-0 h-[5px] w-[5px] rounded-full ${dotClass}`}
+            style={{
+              top: 'calc(100% - 8px)',
+              opacity: 0,
+              animation: `${d.drop ? 'rec-dot-drop-in' : 'rec-dot-pass'} ${CYCLE_MS}ms linear ${d.delay}ms infinite both`,
+              animationPlayState: state,
+            }}
+          />
+          {d.drop && (
+            <span
+              className={`absolute right-0 h-[5px] w-[5px] rounded-full ${rejectClass}`}
+              style={{
+                top: 'calc(100% - 8px)',
+                opacity: 0,
+                animation: `rec-dot-drop-out ${CYCLE_MS}ms linear ${d.delay}ms infinite both`,
+                animationPlayState: state,
+              }}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 interface PipelineDiagramProps {
   /** 'brand' = sits on the indigo drench. 'paper' = sits on the light ground. */
   tone?: 'brand' | 'paper'
@@ -85,6 +170,8 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
   // Bars render at full width by default and only animate when we know motion is
   // wanted — a reveal must never be the thing that makes content visible.
   const [run, setRun] = useState(false)
+  // The record flow loops, so it pauses whenever the diagram is off screen.
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -94,10 +181,8 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
     if (!el) return
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setRun(true)
-          io.disconnect()
-        }
+        setVisible(entry.isIntersecting)
+        if (entry.isIntersecting) setRun(true)
       },
       { threshold: 0.25 },
     )
@@ -144,6 +229,17 @@ export default function PipelineDiagram({ tone = 'brand', className = '' }: Pipe
                       : undefined,
                   }}
                 />
+                {/* Records flowing through this stage (motion users only) */}
+                {run && (
+                  <RecordFlow
+                    stage={s}
+                    index={i}
+                    width={width}
+                    dotClass={onBrand ? 'bg-brand-600' : 'bg-white'}
+                    rejectClass={onBrand ? 'bg-[#FFB3A0]' : 'bg-signal'}
+                    playing={visible}
+                  />
+                )}
                 {/* Count sits inside the bar while it still fits, otherwise beside it */}
                 {width > 16 ? (
                   <span

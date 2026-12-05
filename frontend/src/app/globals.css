@@ -70,6 +70,42 @@ body {
   to   { transform: scaleX(1); }
 }
 
+/* Pipeline records — dots that travel along a bar (lane = X, dot = fade/fall).
+   Transform/opacity only. A lane is as wide as its bar's fill and starts one width
+   to the left, so translateX(-100% -> 0) carries its dot from the bar's start to the
+   gate at the fill's end. Dropped records stop at the gate and fall out. */
+@keyframes rec-lane-pass {
+  from { transform: translate3d(-100%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+@keyframes rec-lane-drop {
+  0%   { transform: translate3d(-100%, 0, 0); }
+  62%  { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes rec-dot-pass {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  86%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* A dropped record travels as a normal record (…-drop-in), then at the gate a
+   rejected-colour twin takes over and falls out (…-drop-out). Opacity cross-fade
+   instead of a colour animation, so it stays on the compositor. */
+@keyframes rec-dot-drop-in {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  60%  { opacity: 1; }
+  64%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes rec-dot-drop-out {
+  0%   { opacity: 0; transform: none; }
+  60%  { opacity: 0; transform: none; }
+  64%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate3d(3px, 20px, 0); }
+}
+
 /* Hero entrance — one orchestrated load, not a fade on every section. */
 @keyframes rise-in {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
