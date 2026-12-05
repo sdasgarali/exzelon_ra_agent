@@ -22,9 +22,11 @@ export default function InlineCTA({
   tone?: 'paper' | 'paper-100'
 }) {
   return (
-    <div className={`px-6 pb-16 lg:pb-20 ${tone === 'paper-100' ? 'bg-paper-100' : 'bg-paper'}`}>
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-paper-200 pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-[56ch] text-[15px] leading-relaxed text-ink-700">{lead}</p>
+    <div className={`px-6 pb-12 md:pb-16 lg:pb-20 ${tone === 'paper-100' ? 'bg-paper-100' : 'bg-paper'}`}>
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-paper-200 pt-6 sm:flex-row md:pt-8 sm:items-center sm:justify-between">
+        {/* Phones keep the button and the promise; the sticky bar is always on screen there,
+            so the lead sentence shows from sm up to keep the page short. */}
+        <p className="hidden max-w-[56ch] text-[15px] leading-relaxed text-ink-700 sm:block">{lead}</p>
         <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
           <Link
             href="/signup"

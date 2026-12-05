@@ -53,9 +53,11 @@ const INTEGRATION_GROUPS: { role: string; names: string[] }[] = [
 
 function Integrations() {
   return (
-    <section className="border-t border-paper-200 bg-paper px-6 py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="max-w-[54ch]">
+    <section className="border-t border-paper-200 bg-paper px-6 py-14 md:py-20 lg:py-24">
+      {/* Desktop: argument left, chip groups right (the right half used to sit empty).
+          Text chips only — no third-party logos (trademarks). */}
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="max-w-[54ch] lg:sticky lg:top-28 lg:self-start">
           <h2 className="text-balance text-[clamp(1.9rem,3.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
             Bring your own providers.
           </h2>
@@ -66,14 +68,15 @@ function Integrations() {
           </p>
         </div>
 
-        <dl className="mt-12 space-y-0">
+        <dl className="min-w-0">
           {INTEGRATION_GROUPS.map((g) => (
             <div
               key={g.role}
-              className="grid grid-cols-1 gap-x-10 gap-y-3 border-t border-paper-200 py-6 md:grid-cols-[13rem_1fr]"
+              className="grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-paper-200 py-4 first:border-t-0 first:pt-0 md:grid-cols-[10.5rem_1fr] md:gap-y-3 md:py-5"
             >
               <dt className="text-[14px] font-bold tracking-tight text-ink">{g.role}</dt>
-              <dd className="flex flex-wrap gap-x-2.5 gap-y-2">
+              <dd className="text-[14px] leading-relaxed text-ink-700 md:hidden">{g.names.join(', ')}</dd>
+              <dd className="hidden flex-wrap gap-x-2.5 gap-y-2 md:flex">
                 {g.names.map((n) => (
                   <span
                     key={n}
@@ -112,13 +115,13 @@ const REASONS = [
 
 function WhySwitch() {
   return (
-    <section className="border-t border-paper-200 bg-paper-100 px-6 py-20 lg:py-24">
+    <section className="border-t border-paper-200 bg-paper-100 px-6 py-14 md:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <h2 className="max-w-[20ch] text-balance text-[clamp(1.9rem,3.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
           Why teams move over.
         </h2>
 
-        <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-3">
+        <div className="mt-8 grid gap-x-14 gap-y-7 md:mt-12 md:grid-cols-3 md:gap-y-10">
           {REASONS.map((r) => (
             <div key={r.head} className="border-t-2 border-ink pt-5">
               <h3 className="text-[17px] font-bold leading-snug tracking-tight text-ink">
@@ -129,13 +132,22 @@ function WhySwitch() {
           ))}
         </div>
 
-        <Link
-          href="/compare"
-          className="mt-12 inline-flex items-center gap-2 border-b-2 border-brand pb-0.5 text-[15px] font-semibold text-brand transition-colors hover:border-brand-700 hover:text-brand-700"
-        >
-          Full comparison against the major platforms
-          <span aria-hidden>&rarr;</span>
-        </Link>
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <Link
+            href="/signup"
+            data-cta="why"
+            className="rounded-lg bg-brand-600 px-5 py-3 text-[15px] font-semibold text-white transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+          >
+            Start free
+          </Link>
+          <Link
+            href="/compare"
+            className="inline-flex items-center gap-2 border-b-2 border-brand pb-0.5 text-[15px] font-semibold text-brand transition-colors hover:border-brand-700 hover:text-brand-700"
+          >
+            Full comparison against the major platforms
+            <span aria-hidden>&rarr;</span>
+          </Link>
+        </div>
       </div>
     </section>
   )
@@ -147,7 +159,7 @@ function WhySwitch() {
 
 function Close() {
   return (
-    <section id="close-cta" className="bg-brand-600 px-6 py-20 lg:py-28">
+    <section id="close-cta" className="bg-brand-600 px-6 py-14 md:py-20 lg:py-28">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="max-w-[18ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-white">
@@ -191,12 +203,8 @@ export default function LandingPage() {
         position="after-specs"
         lead="Every figure above is real configuration, not a slide. Run it on your own ICP and read the report before anything sends."
       />
+      {/* The gate section carries its own CTA (L11). */}
       <FeatureShowcase />
-      <InlineCTA
-        tone="paper-100"
-        position="after-gate"
-        lead="Domain reputation is the one asset you can't buy back. Start on the free plan and watch the gate work on your own data."
-      />
       <SeeItRun />
       <InlineCTA
         position="after-demo"
@@ -204,11 +212,6 @@ export default function LandingPage() {
       />
       <Integrations />
       <WhySwitch />
-      <InlineCTA
-        tone="paper-100"
-        position="after-why"
-        lead="One flat price for the whole team, and the free plan never expires. Try it on your own ICP before you consolidate anything."
-      />
       <LandingFAQ />
       <Close />
       <StickyMobileCTA />
