@@ -73,6 +73,7 @@ export default function SeeItRun() {
                   alt={s.alt}
                   sizes="(min-width: 1024px) 660px, 100vw"
                   loading="lazy"
+                  quality={70}
                   className="h-auto w-full"
                 />
               </figure>

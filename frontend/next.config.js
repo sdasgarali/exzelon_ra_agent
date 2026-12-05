@@ -60,6 +60,12 @@ const apiProxyOrigin = process.env.API_PROXY_ORIGIN
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  // AVIF first (smaller), WebP fallback. `sharp` is not in package.json, so Next
+  // encodes with its WASM fallback — slower on the first request per size, then
+  // served from .next/cache/images.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   async rewrites() {
     if (!apiProxyOrigin) return []
     return [{ source: '/api/v1/:path*', destination: `${apiProxyOrigin}/api/v1/:path*` }]
