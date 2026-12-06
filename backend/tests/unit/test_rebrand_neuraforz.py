@@ -89,9 +89,13 @@ def test_tenant_admin_seed_has_no_hardcoded_password():
 def test_tour_popover_class_renamed():
     if not FRONTEND_SRC.exists():
         pytest.skip("frontend not checked out")
-    css = (FRONTEND_SRC / "app" / "globals.css").read_text(encoding="utf-8")
+    # The tour CSS lives in app/app.css (app-only styles, loaded by AppShell) since
+    # the landing polish pass moved it out of the root globals.css.
+    css = (FRONTEND_SRC / "app" / "app.css").read_text(encoding="utf-8")
+    root_css = (FRONTEND_SRC / "app" / "globals.css").read_text(encoding="utf-8")
     hook = (FRONTEND_SRC / "hooks" / "use-tour.ts").read_text(encoding="utf-8")
     assert ".neuraforz-tour-popover" in css and "exzelon-tour-popover" not in css
+    assert "exzelon-tour-popover" not in root_css
     assert "'neuraforz-tour-popover'" in hook
 
 
