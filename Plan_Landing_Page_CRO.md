@@ -186,3 +186,19 @@ So the gap is all render delay, not the server: prod's TTFB is slightly worse, a
 - `npm run lint`: exits 0 but **lints nothing** (no ESLint config in the repo; `next lint` stops at its setup prompt). Substitute: ESLint with `eslint-config-next/core-web-vitals` (throwaway config) on all changed files → 0 problems.
 - `tsc --noEmit` 0 errors · `npm test` 24 suites / 182 tests passed · `npm run build` ✓.
 - Playwright e2e (PR #159 specs) against this build behind an nginx-like proxy, throwaway API on a copied test DB: **68 passed, 15 failed, 5 skipped, 17 did not run**. 3 failures were my test config (API calls cross-origin) and **passed on rerun** with a same-origin API. The other 12 are data/known: the test DB has 1 tenant (Pro), 0 campaigns, 0 deals, 13 mailboxes (specs expect ≥3 tenants, a Max tenant, campaigns, deals, 5 mailboxes); templates and mailbox-warmup are the same two failures as the 2026-12-05 prod run. 17 "did not run" are the rest of serial suites after those failures. Auth, dashboard, users, inbox, contacts, clients, leads all pass — no regression from P2.
+
+## 10. Audience widened to any B2B business (2026-12-06, CR-003)
+
+**Owner decision 2026-12-06** supersedes the audience in §1–§9 ("staffing & recruiting firms doing BD"). The page now speaks to any business that sells to other businesses; staffing is one of six first-class business types. Full plan, deviations and verification: `Plan_Landing_Any_Business.md`.
+
+| Owner choice | Built |
+|---|---|
+| "Any business" + a self-serve type picker | Signup asks "What do you sell?" (6 types); the API creates that line of business with its sources; admins can switch in the first week (dashboard card) |
+| Copy angle: both gain and cost of waiting | Hero option A: "Your next customers are already showing signs they need you." Close: "Every week without it, someone else gets there first." |
+| Interactive growth calculator | `#growth`: visitor's own rates, real limits (warm-up, 30/day, plan caps), crosshair chart + table view, lazy-loaded |
+| Claim scope | "Any business that sells to other businesses" (B2B), with sources named only where prod has produced leads |
+| Paid sources | Not now: free sources only (Google Places / Crunchbase / BuiltWith unkeyed) |
+
+Ground rules from §9 kept: "Start free" is the only primary CTA label (type cards read "Start free as a …"); transform/opacity motion only (the calculator has none); reduced motion is static; no invented proof (calculator output is labelled "Your numbers, not our claim").
+
+**Metrics after (local parity, Lighthouse 12.8):** mobile Perf 99, A11y/BP/SEO 100, LCP 2.3 s (= polish pass locally; 1.8 s on prod then), CLS 0; desktop 100 across. **Mobile height grew to 11,579 px at 390** (was 8,899): the 9,000 px target from §9 is superseded pending an owner call. Re-measure on prod after deploy.
