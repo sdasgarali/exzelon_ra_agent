@@ -27,7 +27,13 @@ Every claim on the page must stay true to these facts:
 | Software development | Crunchbase, BuiltWith, GitHub orgs, hiring + news signal | GitHub ✓ free (60 req/h) · News ✓ · **Crunchbase ✗, BuiltWith ✗** | 33 GitHub + 54 news |
 | AI & agent services | Crunchbase, GitHub orgs, hiring + news signal | GitHub ✓ · News ✓ · **Crunchbase ✗** | 1 GitHub + 45 news |
 | Digital marketing | Google Business, PageSpeed, BuiltWith, hiring + news signal | PageSpeed ✓ free · News ✓ · **Google Places ✗, BuiltWith ✗** | 56 news |
-| Custom ("something else") | **none** (`"custom": []`) | ✗ nothing sources leads | — |
+| Custom ("something else") | Job boards (same as staffing, `use_job_boards` covers `custom`); no signal sources (`_default_signals_for_lob_type("custom") = {}`) | Job boards ✓ · signals ✗ | — |
+
+How leads actually reach an account (corrected 2026-12-06 after reading the code):
+- **Daily lead run** (`job_lead_sourcing_run`, `warmup/scheduler.py:464`) calls the pipeline **without a line of business**, so every account gets job-board leads, whatever its type.
+- **Type-specific sources run only in the daily intent scan** (`job_intent_signals_daily`, 07:00 UTC, `intent_signal_monitor.check_intent_signals`) for every active line of business. It isn't limited by plan, only by credits: 1 credit per signal checked + 1 per lead. Free = 300 credits a month, so a Free RCM account's 3 signals a day plus its leads last a few days. That's a real taste with an upgrade reason.
+- **A manual "run now" in the app** doesn't pass the business type, so it brings job-board leads only.
+- So on signup day a non-staffing account sees no type-specific leads until the next 07:00 UTC scan unless we trigger one (A6).
 
 Other facts:
 - **Signup creates no line of business.** `create_tenant_for_signup` makes the tenant only. A Staffing line is seeded at the next API start (`_seed_default_lobs`), so a new tenant can briefly have none.
@@ -39,7 +45,7 @@ Other facts:
 
 | # | Issue | Why it matters | Proposed handling |
 |---|---|---|---|
-| R1 | **"Something else" sources nothing.** A custom business type has no default lead sources. | "Any business" would be false for exactly the visitors it targets. | **Slice C:** custom gets news signal + job boards (the hiring signal works for any B2B seller) plus keywords from a "who do you sell to?" field at signup. Copy says "any business that sells to other businesses" (B2B), not consumer businesses. **Decision needed: OK to limit the claim to B2B?** |
+| R1 | "Something else" gets job-board leads only, with no signals tuned to what it sells. | "Any business" would be thin for exactly the visitors it targets. | **Slice C:** custom adds a news-signal scan whose queries come from the "Who do you sell to?" answer at signup (news adapter accepts custom queries). No hiring signal for custom: we can't know which job titles signal a need for an unknown offer. Copy says "any business that sells to other businesses". |
 | R2 | Non-staffing volume is low: dozens a run, not thousands. Three of the best sources (Google Places, Crunchbase, BuiltWith) need paid keys we don't have. | The hero's "4,000 postings → 30 sends" figure is staffing-only. | Per-type cards list only the sources live today. No volume promise for non-staffing types. Adding paid keys is a separate owner decision (paid services). |
 | R3 | Changing business type later is super-admin only. | A visitor who picks wrong at signup is stuck. | Let the tenant admin change the type themselves during the first 7 days or before the first pipeline run (whichever comes first); after that, support handles it. **Decision needed.** Alternative: keep super-admin only and say so on signup. |
 | R4 | Loss-aversion copy can drift into invented stats ("you lose $X a week"). | Ground rule: no invented proof. | "What waiting costs" uses mechanics only: buying signals expire, someone else answers first, manual research hours. No percentages or dollar figures we can't source. |
@@ -53,6 +59,7 @@ Other facts:
 - [ ] A2 `create_tenant_for_signup` creates the default line of business with `LOB_DEFAULT_CONFIGS[type]` and a `TenantLOBAssignment` in the same transaction (fixes the startup-only seeding gap).
 - [ ] A3 For custom: build `lead_source_config` from `target_customers` (news-signal queries + job-board keywords). Requires R1 approval.
 - [ ] A4 (if R3 is approved) `PUT /lob/{id}/type` for the tenant admin, allowed only while there has been no pipeline run and within 7 days; audit-logged.
+- [ ] A6 **First scan on verification.** When the user verifies their email, run `check_intent_signals(tenant_id, lob_id)` once in the background for a non-staffing type, so their own leads arrive the same day. Metered like the daily scan; failures are logged and never block verification.
 - [ ] A5 Tests: signup per type, omitted type → staffing, invalid type → 422, custom without `target_customers` → 422, the line of business is created atomically with the tenant, tenant isolation, A4 window rules. No migration needed (tables exist).
 
 ### Slice B — signup UI picker
@@ -61,7 +68,7 @@ Other facts:
 - [ ] B3 Jest tests; update the Playwright signup spec.
 
 ### Slice C — custom business type sources leads (depends on R1)
-- [ ] C1 `_default_sources_for_lob_type("custom")` → `["news_signal", "hiring_signal"]` + job boards using the keywords from A3.
+- [ ] C1 Custom's default signals → `news_event` with `queries` built from `target_customers`. `NewsSignalAdapter.fetch_leads` accepts a `queries` list for `custom`; `intent_signal_monitor._fetch_signal` passes it through. Job boards already run for custom.
 - [ ] C2 Verify end to end on a DB copy: a custom tenant runs the pipeline and gets leads.
 
 ### Slice D — landing copy and structure
