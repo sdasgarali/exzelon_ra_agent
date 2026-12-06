@@ -108,17 +108,27 @@ class NewsSignalAdapter(LeadSourceAdapter):
             location: Not used for RSS
             limit: Max results
             lob_type: Required — determines which queries to run
+            queries: Optional list of {"query", "signal"} dicts. Required for
+                lob_type "custom" (built from the account's "Who do you sell
+                to?" answer); overrides the built-in queries for other types.
 
         Returns:
             List of normalized lead dicts with news signal metadata.
         """
         lob_type = kwargs.get("lob_type", "")
+        custom_queries = [
+            q for q in (kwargs.get("queries") or [])
+            if isinstance(q, dict) and str(q.get("query", "")).strip() and q.get("signal")
+        ]
 
-        if not lob_type or lob_type not in NEWS_QUERIES:
-            logger.warning("news_signal_no_lob_type", lob_type=lob_type)
+        if custom_queries:
+            queries = custom_queries
+        elif lob_type and lob_type in NEWS_QUERIES:
+            queries = NEWS_QUERIES[lob_type]
+        else:
+            logger.warning("news_signal_no_queries", lob_type=lob_type)
             return []
 
-        queries = NEWS_QUERIES[lob_type]
         all_leads: Dict[str, Dict[str, Any]] = {}  # company_key -> lead
 
         for query_def in queries:

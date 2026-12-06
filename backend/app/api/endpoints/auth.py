@@ -235,7 +235,11 @@ async def signup(
         )
 
     # Create tenant
-    tenant = create_tenant_for_signup(data.company_name, db)
+    tenant = create_tenant_for_signup(
+        data.company_name, db,
+        business_type=data.business_type.value,
+        target_customers=data.target_customers,
+    )
 
     # Create user as admin of the new tenant (unverified)
     user = User(
@@ -256,7 +260,7 @@ async def signup(
     ip = get_client_ip(request)
     write_audit_log(db, tenant_id=tenant.tenant_id, entity_type="auth",
                     entity_id=user.user_id, action="signup",
-                    changed_by=user.email, notes=f"company={data.company_name}, IP: {ip}")
+                    changed_by=user.email, notes=f"company={data.company_name}, business_type={data.business_type.value}, IP: {ip}")
     db.commit()
 
     # Send verification email

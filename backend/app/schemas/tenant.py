@@ -1,6 +1,10 @@
 """Tenant schemas."""
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from typing import Optional
+
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+
+from app.db.models.line_of_business import LOBType
 import re
 
 
@@ -42,6 +46,11 @@ class SignupRequest(BaseModel):
     # Must be true. Defaults to False (not required) so a missing value gets the
     # endpoint's clear 400 message instead of a generic 422 validation error.
     accept_terms: bool = Field(False, description="User accepted the Terms of Service and Privacy Policy")
+    # What the new workspace sells (CR-003). Picks the default line of business and
+    # its lead sources. Omitted -> staffing, so older clients keep working.
+    business_type: LOBType = Field(LOBType.STAFFING, description="Business type: staffing, rcm, software_dev, ai_services, digital_marketing or custom")
+    # Required for business_type=custom: drives that account's news-signal queries.
+    target_customers: Optional[str] = Field(None, max_length=200, description="Who the business sells to (custom type only)")
 
     @field_validator("email", mode="before")
     @classmethod
@@ -65,6 +74,18 @@ class SignupRequest(BaseModel):
         if not any(c in special_chars for c in v):
             raise ValueError("Password must contain at least one special character (!@#$%^&*...)")
         return v
+
+    @model_validator(mode="after")
+    def custom_needs_target_customers(self):
+        if self.business_type == LOBType.CUSTOM:
+            from app.core.lob_defaults import normalize_target_customers
+            who = normalize_target_customers(self.target_customers or "")
+            if len(who) < 3:
+                raise ValueError("Tell us who you sell to (at least 3 characters)")
+            self.target_customers = who
+        else:
+            self.target_customers = None  # only meaningful for custom
+        return self
 
     @staticmethod
     def slugify(name: str) -> str:

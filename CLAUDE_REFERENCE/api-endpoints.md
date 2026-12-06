@@ -29,7 +29,7 @@ All endpoints are mounted under `/api/v1`.
 
 | Prefix | File | Purpose |
 |--------|------|---------|
-| `/auth/signup` | `auth.py` | Self-service signup (creates tenant + admin user, sends verification email). Body requires `accept_terms: true` (else **400** "You must accept the Terms of Service and Privacy Policy"); records `users.terms_accepted_at` + `terms_version` (= `TERMS_VERSION`). |
+| `/auth/signup` | `auth.py` | Self-service signup (creates tenant + admin user, sends verification email). Body requires `accept_terms: true` (else **400** "You must accept the Terms of Service and Privacy Policy"); records `users.terms_accepted_at` + `terms_version` (= `TERMS_VERSION`). Optional `business_type` (`staffing` default · `rcm` · `software_dev` · `ai_services` · `digital_marketing` · `custom`) creates the tenant's default LOB + `TenantLOBAssignment` in the same commit (CR-003); `custom` requires `target_customers` (3–200 chars, normalised), which becomes that LOB's news-signal queries. Email verification then starts a one-off background intent scan for non-staffing types (`intent_signal_monitor.start_first_scan_for_tenant`, credit pre-flight). |
 | `/settings/company-profile` | `settings.py` | Admin, tenant-scoped `GET`/`PUT` of the workspace name/website/industry/**company_address** (trimmed; blank clears). The address is required by the send gate for outreach (CAN-SPAM, `NO_POSTAL_ADDRESS`). |
 | `/auth/me/notification-preferences` | `auth.py` | **Self-service** (any active user) `PATCH` of own notification master toggles `notify_inapp_enabled` / `notify_email_enabled` (partial — only provided fields change). Surfaced on `/dashboard/profile`. |
 | `/settings/notifications/sender` | `settings.py` | Per-tenant notification **sender** config (admin). `GET` returns email/name/host/port/user/security + `password_set` + `effective_source` (tenant\|global\|none) — never the password. `PUT` upserts (password Fernet-encrypted; blank keeps existing; requires tenant). `POST /settings/notifications/sender/test` sends a test email. Two-segment path avoids the `/settings/{key}` catch-all. Backed by `services/system_mailer.py`. Settings UI tab "11. Notifications". |
@@ -121,6 +121,8 @@ Reads are open; every write (create/update/delete/set-default/intent-signal run)
 | `GET /lob/` | List all LOBs for current tenant |
 | `POST /lob/` | Create new LOB |
 | `GET /lob/types` | List available LOB types with metadata |
+| `GET /lob/business-type` | Current tenant's default business type, `target_customers`, `can_change`, `change_deadline`, `reason` (CR-003) |
+| `PUT /lob/business-type` | Tenant admin switches business type: allowed within 7 days of signup and before the first `lead_sourcing` JobRun (COMPLETED/RUNNING); the first scan on verify doesn't count. Super admin unbound. Resets the default LOB to the new type's defaults, swaps only that `TenantLOBAssignment`, 409 if another LOB already has the type, audit `change_business_type`. Leads are kept. |
 | `GET /lob/column-config/{lob_type}` | Per-LOB column configuration for leads table UI |
 | `GET /lob/{lob_id}` | Get LOB details |
 | `PUT /lob/{lob_id}` | Update LOB |

@@ -193,8 +193,18 @@ class TestTenantService:
         from app.api.deps.plan_limits import check_plan_limit
 
         tenant = create_tenant_for_signup("Usable Co", db_session)
-        for resource in ("mailboxes", "contacts", "campaigns", "leads", "lobs", "users"):
+        for resource in ("mailboxes", "contacts", "campaigns", "leads", "users"):
             check_plan_limit(db_session, tenant.tenant_id, resource)  # no raise
+
+        # Since CR-003 signup creates the workspace's one line of business (the type
+        # the visitor picked), so the 1-LOB limit on every plan is already in use —
+        # the same state every live tenant was in after the startup seeder.
+        import pytest
+        from fastapi import HTTPException
+        from app.db.models.line_of_business import LineOfBusiness
+        assert db_session.query(LineOfBusiness).filter(LineOfBusiness.tenant_id == tenant.tenant_id).count() == 1
+        with pytest.raises(HTTPException):
+            check_plan_limit(db_session, tenant.tenant_id, "lobs")
 
     def test_create_tenant_slug_collision(self, db_session):
         from app.services.tenant_service import create_tenant_for_signup
