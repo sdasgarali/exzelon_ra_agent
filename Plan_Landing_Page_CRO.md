@@ -100,7 +100,7 @@ Procedural/owned only (SVG/CSS + framer-motion, already a dependency) and our ow
 
 ## 9. Polish pass (2026-12-05) — performance + look & feel
 
-Brief: `PROMPT_Landing_Polish_Pass.md`. Baseline evidence: `docs/landing/polish-baseline-2026-12-05/`; after evidence: `docs/landing/polish-after-2026-12-05/` (Lighthouse JSON, `shoot.js` + `shoot-output.txt`, screenshots at 360/390/768/1024/1280/1440 and reduced motion). All numbers below were measured, Lighthouse 12.8.2, production build served locally, same-origin like prod.
+Brief: `PROMPT_Landing_Polish_Pass.md`. Baseline evidence: `docs/landing/polish-baseline-2026-12-05/`; after evidence: `docs/landing/polish-after-2026-12-05/` (Lighthouse JSON, `shoot.js` + `shoot-output.txt`, screenshots at 360/390/768/1024/1280/1440 and reduced motion). All numbers below were measured with Lighthouse 12.8.2. The before/after table is a production build served locally, same-origin like prod; the **prod re-measure** further down is neuraleads.ai after the deploy (2026-12-06).
 
 ### Before / after
 
@@ -146,14 +146,41 @@ Brief: `PROMPT_Landing_Polish_Pass.md`. Baseline evidence: `docs/landing/polish-
 
 | # | Target | Result | Met? |
 |---|---|---|---|
-| G1 | Mobile Perf ≥ 98, LCP ≤ 2.0 s, CLS ≤ 0.02, TBT ≤ 100 ms; desktop 100 | Perf 98–99, **LCP 2.3 s**, CLS 0, TBT 0; desktop 100 | Partly — LCP ✗ |
+| G1 | Mobile Perf ≥ 98, LCP ≤ 2.0 s, CLS ≤ 0.02, TBT ≤ 100 ms; desktop 100 | **Prod:** Perf 99–100, **LCP 1.8 s**, CLS 0, TBT 0; desktop 100. (Local build: LCP 2.3 s.) | ✓ on prod |
 | G2 | A11y 100, SEO 100, BP 100 locally | 100 / 100 / 100 both | ✓ |
 | G3 | No framer chunk, no Inter on `/` | none requested | ✓ |
 | G4 | Mobile ≤ 9,000 px; 0 overflow | 8,899 (390) / 9,232 (360); 0 px | ✓ at 390, ✗ at 360 |
 | G5 | Always-visible CTA; all "Start free" | 6–7 CTAs, one label; nav + sticky kept | ✓ |
 | G6 | Reduced motion static, nothing hidden | 0 running animations, 0 hidden text | ✓ |
 
-**Why LCP is 2.3 s:** observed LCP in the trace is 75 ms; the simulated 2.3 s is TTFB 454 ms + ~1.9 s "render delay" that Lighthouse's model attributes to the JS in the HTML (Next/React framework ≈ 85 kB of the 95.8 kB first load). Further cuts are small (marketing layout chunk 9 kB). Next steps, in order: (1) re-measure on neuraleads.ai after deploy (the earlier prod baseline measured 1.5 s on prod vs 3.1 s locally for the same page); (2) make Navbar's auth-store read lazy; (3) Next 15 upgrade (smaller runtime) — separate decision.
+### Prod re-measure (2026-12-06, after deploy)
+
+Deployed `fd22c71` (PR #160) to neuraleads.ai at 00:28 UTC; measured at 00:29 UTC. Lighthouse 12.8.2, default mobile (simulated slow 4G, 4× CPU) and desktop presets. Evidence: `lh-prod-mobile.json`, `lh-prod-desktop.json`.
+
+| Metric | Polish baseline — local mobile | Prod after — mobile | Prod after — desktop |
+|---|---|---|---|
+| Perf / A11y / BP / SEO | 94 / 100 / 93 / 100 | **99–100 / 100 / 100 / 100** (3 runs) | **100 / 100 / 100 / 100** |
+| LCP (simulated) | 3.1 s | **1.8 s** (1.84 / 1.84 / 1.82) | **0.4 s** |
+| FCP · TBT · CLS | — | 1.1 s · 0 ms · 0 | 0.3 s · 0 ms · 0 |
+| LCP element | nav logo PNG | hero subhead text | — |
+| LCP phases | — | TTFB 615–638 ms + render delay 1,200 ms (load delay / load time 0) | — |
+| Total bytes · script | 433 KiB | 336 KiB · 172 KiB script | 444 KiB |
+
+**Comparability:** the polish baseline (column 1) was measured on a local build (`localhost:3100`), not on prod; no Lighthouse 12.8 run exists of prod before this deploy. The only earlier prod figure is §1's pre-overhaul page under Lighthouse 13.7 (mobile LCP 1.5 s). That is a different page and a different Lighthouse version, so it can't be read as "1.5 → 1.8 s". What this section establishes is that the deployed page meets G1 on prod.
+
+**Why prod (1.8 s) beats the local build (2.3 s):** the LCP element is hero text, so LCP = TTFB + render delay (no image load). Measured from the two JSON files:
+
+| Phase | Local after (`lh-mobile.json`) | Prod after (`lh-prod-mobile.json`) |
+|---|---|---|
+| Server response (real) | 7 ms | 51 ms |
+| TTFB phase (simulated) | 454 ms | 615–638 ms |
+| Render delay (simulated) | **1,958 ms** | **1,200 ms** |
+| Scripts | 17 · 174 KiB transfer | 17 · 172 KiB transfer |
+| Protocol | HTTP/1.1 (all 25 requests) | HTTP/2 (all 25 requests) |
+
+So the gap is all render delay, not the server: prod's TTFB is slightly worse, and the JavaScript is the same. The one structural difference is the protocol. Lighthouse's simulator models HTTP/1.1 with a limited pool of parallel connections per origin, so 17 scripts queue, and HTTP/2 multiplexes them. That is the **likely** cause; it was inferred from the data, not isolated by experiment. Observed (unthrottled) LCP in the local trace was 75 ms. Lesson for future local measurements: put an HTTP/2 + TLS proxy in front, or treat local mobile LCP as pessimistic.
+
+**Further LCP work (optional, target already met):** (1) make Navbar's auth-store read lazy; (2) Next 15 upgrade (smaller runtime) — separate decision.
 
 ### Verification run (2026-12-05)
 - `npm run lint`: exits 0 but **lints nothing** (no ESLint config in the repo; `next lint` stops at its setup prompt). Substitute: ESLint with `eslint-config-next/core-web-vitals` (throwaway config) on all changed files → 0 problems.
