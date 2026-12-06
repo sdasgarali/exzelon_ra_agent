@@ -134,4 +134,12 @@ def verify_user_email(token: str, db: Session) -> bool:
         except Exception as e:
             logger.warning("Failed to seed demo data on verify", error=str(e))
 
+        # First leads from the workspace's own business type today, not at the next
+        # 07:00 UTC scan (CR-003). Background; never blocks or fails verification.
+        try:
+            from app.services.intent_signal_monitor import start_first_scan_for_tenant
+            start_first_scan_for_tenant(db, user.tenant_id)
+        except Exception as e:
+            logger.warning("Failed to start first scan on verify", error=str(e))
+
     return True

@@ -7,6 +7,13 @@ import { Building, Mail, User, Lock, CheckCircle, Circle } from 'lucide-react'
 import BrandLogo from '@/components/brand-logo'
 import { savePendingUpgrade, upgradeFromSearch, type UpgradePlan } from '@/lib/pending-upgrade'
 import { trackMarketingEvent } from '@/lib/marketing-analytics'
+import {
+  BUSINESS_TYPES,
+  TARGET_CUSTOMERS_MAX,
+  TARGET_CUSTOMERS_MIN,
+  isBusinessTypeKey,
+  type BusinessTypeKey,
+} from '@/lib/business-types'
 
 // Mirrors backend/app/schemas/tenant.py SignupRequest.password_strength exactly, so a
 // password that passes here is never rejected by the API.
@@ -31,9 +38,16 @@ export default function SignupPage() {
   // The plan picked on /pricing (?plan=pro&billing=annual). Read after mount so the
   // page still prerenders statically.
   const [chosen, setChosen] = useState<{ plan: UpgradePlan; annual: boolean } | null>(null)
+  // What the workspace sells (CR-003). No default: the visitor picks, so an agency
+  // never lands in a staffing setup by accident.
+  const [businessType, setBusinessType] = useState<BusinessTypeKey | null>(null)
+  const [targetCustomers, setTargetCustomers] = useState('')
   useEffect(() => {
     // Funnel step 1 for the marketing conversion report (same tab session as the CTA click)
     trackMarketingEvent('signup_start')
+    // A landing-page card links here as /signup?type=rcm: start with that type picked.
+    const typeParam = new URLSearchParams(window.location.search).get('type')
+    if (isBusinessTypeKey(typeParam)) setBusinessType(typeParam)
     const picked = upgradeFromSearch(window.location.search)
     if (picked) {
       setChosen(picked)
@@ -50,10 +64,20 @@ export default function SignupPage() {
 
   const ruleResults = PASSWORD_RULES.map((r) => ({ ...r, met: r.test(formData.password) }))
   const passwordOk = ruleResults.every((r) => r.met)
-  const canSubmit = passwordOk && acceptTerms && !loading
+  const isCustom = businessType === 'custom'
+  const targetOk = !isCustom || targetCustomers.trim().length >= TARGET_CUSTOMERS_MIN
+  const canSubmit = businessType !== null && targetOk && passwordOk && acceptTerms && !loading
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!businessType) {
+      setError('Tell us what you sell so we can set up the right lead sources.')
+      return
+    }
+    if (!targetOk) {
+      setError('Tell us who you sell to (at least 3 characters).')
+      return
+    }
     if (!passwordOk) {
       setError('Your password does not meet all the requirements listed below the field.')
       return
@@ -66,7 +90,12 @@ export default function SignupPage() {
     setLoading(true)
 
     try {
-      await authApi.signup({ ...formData, accept_terms: true })
+      await authApi.signup({
+        ...formData,
+        accept_terms: true,
+        business_type: businessType,
+        ...(isCustom ? { target_customers: targetCustomers.trim() } : {}),
+      })
       trackMarketingEvent('signup_complete')
       setSuccess(true)
     } catch (err: any) {
@@ -142,6 +171,59 @@ export default function SignupPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <fieldset>
+              <legend className="label">What do you sell?</legend>
+              <p id="signup-type-help" className="-mt-0.5 mb-2 text-xs text-gray-500 dark:text-gray-400">
+                We set up lead sources for your business. You can change this in your first week.
+              </p>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-describedby="signup-type-help">
+                {BUSINESS_TYPES.map((bt) => {
+                  const checked = businessType === bt.key
+                  return (
+                    <label
+                      key={bt.key}
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm leading-tight transition-colors focus-within:ring-2 focus-within:ring-primary-500 ${
+                        checked
+                          ? 'border-primary-600 bg-primary-50 font-semibold text-primary-800 dark:border-primary-400 dark:bg-primary-900/30 dark:text-primary-100'
+                          : 'border-gray-300 text-gray-700 hover:border-gray-400 dark:border-gray-600 dark:text-gray-200'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="business_type"
+                        value={bt.key}
+                        checked={checked}
+                        onChange={() => setBusinessType(bt.key)}
+                        required
+                        className="h-4 w-4 shrink-0 border-gray-300 text-primary-600 focus:ring-0"
+                      />
+                      <span>{bt.label}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            {isCustom && (
+              <div>
+                <label htmlFor="signup-target-customers" className="label">Who do you sell to?</label>
+                <input
+                  id="signup-target-customers"
+                  type="text"
+                  className="input"
+                  value={targetCustomers}
+                  onChange={(e) => setTargetCustomers(e.target.value)}
+                  placeholder="e.g. dental clinics, logistics companies"
+                  maxLength={TARGET_CUSTOMERS_MAX}
+                  aria-describedby="signup-target-help"
+                  required
+                />
+                <p id="signup-target-help" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  We watch the news for these businesses expanding, opening, raising funding or changing leadership.
+                </p>
+              </div>
+            )}
+
             <div>
               <label htmlFor="signup-full-name" className="label">Full Name</label>
               <div className="relative">

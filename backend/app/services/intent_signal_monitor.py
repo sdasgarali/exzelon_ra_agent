@@ -63,7 +63,8 @@ SIGNAL_TYPES = {
     "news_event": {
         "adapter": "news_signal",
         "description": "News and event monitoring for business triggers",
-        "lob_types": ["rcm", "software_dev", "ai_services", "digital_marketing"],
+        # custom: queries come from the account's "Who do you sell to?" answer.
+        "lob_types": ["rcm", "software_dev", "ai_services", "digital_marketing", "custom"],
         "default_interval_hours": 24,
     },
 }
@@ -278,6 +279,7 @@ def _fetch_signal(
         adapter = NewsSignalAdapter()
         leads = adapter.fetch_leads(
             lob_type=lob.lob_type,
+            queries=signal_params.get("queries"),
             limit=signal_params.get("limit", 20),
         )
 
@@ -387,3 +389,54 @@ def get_available_signals(lob_type: str = "") -> List[Dict[str, Any]]:
             "default_interval_hours": info["default_interval_hours"],
         })
     return signals
+
+
+def start_first_scan_for_tenant(db: Session, tenant_id: int) -> bool:
+    """Run a new workspace's first intent scan now, in the background (CR-003 A6).
+
+    The daily scan runs at 07:00 UTC, so without this a new non-staffing workspace
+    would wait up to a day for leads from its own sources. Called once, when the
+    user verifies their email (not at signup, so throwaway signups never scan).
+    Staffing is skipped: its leads come from the job-board pipeline instead.
+    Same credit pre-flight as the scheduler; metered the same way.
+
+    Returns True if a scan was started. Never raises.
+    """
+    try:
+        lob = (
+            db.query(LineOfBusiness)
+            .filter(
+                LineOfBusiness.tenant_id == tenant_id,
+                LineOfBusiness.is_default == True,  # noqa: E712
+                LineOfBusiness.status == LOBStatus.ACTIVE,
+                LineOfBusiness.is_archived == False,  # noqa: E712
+            )
+            .first()
+        )
+        lob_type = getattr(lob.lob_type, "value", lob.lob_type) if lob else None
+        if not lob or lob_type == "staffing":
+            return False
+
+        from app.core.credit_costs import estimate_run_credits
+        from app.services.credit_metering import has_credit_budget
+        if not has_credit_budget(db, tenant_id, credits_needed=estimate_run_credits("intent_scan", db=db)):
+            logger.warning("first_scan_skipped_insufficient_credits", tenant_id=tenant_id)
+            return False
+
+        import threading
+        lob_id = lob.lob_id
+
+        def _run():
+            try:
+                summary = check_intent_signals(tenant_id=tenant_id, lob_id=lob_id)
+                logger.info("first_scan_done", tenant_id=tenant_id, lob_id=lob_id,
+                            leads_created=summary.get("leads_created"), errors=summary.get("errors"))
+            except Exception as exc:  # background thread: log, never propagate
+                logger.warning("first_scan_failed", tenant_id=tenant_id, lob_id=lob_id, error=str(exc))
+
+        threading.Thread(target=_run, name=f"first-scan-{tenant_id}", daemon=True).start()
+        logger.info("first_scan_started", tenant_id=tenant_id, lob_id=lob_id, lob_type=lob_type)
+        return True
+    except Exception as exc:
+        logger.warning("first_scan_not_started", tenant_id=tenant_id, error=str(exc))
+        return False

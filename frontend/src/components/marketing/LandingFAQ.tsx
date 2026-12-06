@@ -7,6 +7,8 @@
  *  - send gate, 30/mailbox/day, 10-day cooldown, Valid-only: services/send_gate.py,
  *    core/config.py, and the send-gate section of this page
  *  - free tier numbers: pricing page FAQ (300 credits, 500 emails, ~50 contacts)
+ *  - business types: lib/business-types.ts (sources live on prod), signup picker,
+ *    PUT /lob/business-type (7-day / first-run window), CR-003
  *  - preview mode: services/pipelines/outreach.py (`preview_mode` creates drafts
  *    instead of sending); AI replies below the confidence threshold wait for review
  *    (services/ai_reply_agent_service.py)
@@ -15,6 +17,10 @@
  */
 
 export const LANDING_FAQ: { q: string; a: string }[] = [
+  {
+    q: 'Does it work for my kind of business?',
+    a: 'If you sell to other businesses, yes. Staffing and recruiting, healthcare billing and RCM, software development, AI services and marketing agencies each get lead sources set up for them; for anything else, pick "Something else" and tell us who you sell to, and we watch the news for those companies expanding, opening, raising funding or changing leadership. Every workspace also gets companies that are hiring right now. You can switch business type yourself in your first week.',
+  },
   {
     q: 'Will this hurt my domain?',
     a: 'It is built not to. Every message passes ten ordered checks before it can leave, the first failure stops it, and there is no "send anyway". Each mailbox is paced at 30 emails a day, nobody hears from you twice within 10 days, and only addresses verified as Valid can ever be emailed. A built-in warmup engine checks SPF, DKIM and DMARC and builds mailbox reputation first.',
@@ -33,7 +39,7 @@ export const LANDING_FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How long until the first run?',
-    a: 'The same day. Connect a mailbox, set your target industries and headcount ceiling, and the first run reports back by the next morning — before anything is sent.',
+    a: 'The same day. Verify your email and start your first run straight away; for every business type except staffing, a first scan for buying signals also starts on its own. Connect a mailbox when you are ready to send — nothing goes out before you say so.',
   },
   {
     q: 'Can I approve every email before it sends?',
@@ -62,7 +68,7 @@ export default function LandingFAQ() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div>
           <h2 className="max-w-[16ch] text-balance text-[clamp(1.9rem,3.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
-            Questions staffing teams ask first.
+            Questions buyers ask first.
           </h2>
           <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-ink-700">
             Straight answers on deliverability, cost and control. Anything else?{' '}

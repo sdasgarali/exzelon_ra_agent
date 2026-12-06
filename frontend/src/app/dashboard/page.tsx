@@ -13,6 +13,7 @@ import { MyDealsWidget } from '@/components/my-deals-widget'
 import { GettingStarted } from '@/components/getting-started'
 import UsageMeters from '@/components/usage-meters'
 import { PostalAddressBanner } from '@/components/postal-address-banner'
+import { BusinessTypeCard } from '@/components/business-type-card'
 import {
   Building,
   Users,
@@ -899,6 +900,9 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* CAN-SPAM: outreach is blocked until the workspace has a postal address */}
       <PostalAddressBanner />
+
+      {/* First week only: switch the business type picked at signup (CR-003) */}
+      <BusinessTypeCard />
 
       {/* Getting Started onboarding widget */}
       {showOnboarding && (

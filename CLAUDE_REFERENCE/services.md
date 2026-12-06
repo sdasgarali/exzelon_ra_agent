@@ -134,7 +134,7 @@ Domain reputation management subsystem:
 | CRM Sync Engine | `services/crm_sync_engine.py` | Bidirectional HubSpot/Salesforce sync |
 | CRM Auto-Forward | `services/crm_auto_forward.py` | Auto-forward interested inbox replies to CRM |
 | IMAP Reader | `services/warmup/imap_reader.py` | Read emulation for warmup |
-| LOB Defaults | `core/lob_defaults.py` | Shared LOB_DEFAULT_CONFIGS, LOB_TYPE_META, TENANT_PROMPT_PROFILES (used by main.py seeding, admin_tenants.py provisioning, lob.py type listing) |
+| LOB Defaults | `core/lob_defaults.py` | Shared LOB_DEFAULT_CONFIGS, LOB_TYPE_META, TENANT_PROMPT_PROFILES (used by main.py seeding, admin_tenants.py provisioning, lob.py type listing, tenant_service signup). Custom self-serve type: `normalize_target_customers`, `build_custom_news_queries`, `custom_lead_source_config` (CR-003) |
 | Role Registry | `services/role_registry.py` | Built-in + per-tenant custom RBAC roles (`custom_roles`/`role_label_overrides` settings). `list_roles`/`get_role`/`resolve_base_role`/`create_role`/`update_role`/`delete_role`. Each custom role has a built-in `base_role`; `auth.py`'s `effective_base_role()`/`_role_matrix_config()` resolve custom→base for coarse `require_role` checks and matrix fallback. Guards: immutable built-in keys, no `super_admin` base, can't delete a built-in or an in-use role. Backs `api/endpoints/roles.py`. |
 
 ---
@@ -149,7 +149,7 @@ Domain reputation management subsystem:
 | Visitor Tracker | `services/visitor_tracker.py` | Website visitor tracking (JS pixel, page visits, stats) |
 | Intent Data | `services/intent_data.py` | Buying intent scoring — `calculate_intent_score()` (v1, flat weights) + `calculate_intent_score_v2()` (LOB-aware, 5 weight profiles, 4-tier: Cold/Warm/Hot/Burning) |
 | Intent Engine | `services/intent_engine.py` | Central orchestrator — `run_intent_engine()` runs signal checks + batch LOB-aware score recalculation, stores results in `metadata_json` |
-| Intent Signal Monitor | `services/intent_signal_monitor.py` | Trigger-based prospecting — 7 signal types (npi, funding, pagespeed, tech_stack, github, hiring, news), `check_intent_signals()` creates leads from signal matches |
+| Intent Signal Monitor | `services/intent_signal_monitor.py` | Trigger-based prospecting — 7 signal types (npi, funding, pagespeed, tech_stack, github, hiring, news), `check_intent_signals()` creates leads from signal matches. `news_event` also runs for `custom` with per-LOB `queries`; `start_first_scan_for_tenant()` = one-off background scan on email verification (CR-003). Note: the daily job-board pipeline (`job_lead_sourcing_run`) runs without a LOB, so type-specific sources run only via this monitor (07:00 UTC) |
 | Objection Handler | `services/objection_handler.py` | AI objection handling library (7 system templates) |
 | Lead Assigner | `services/lead_assigner.py` | Round-robin lead assignment |
 | DFY Service | `services/dfy_service.py` | Done-For-You setup |

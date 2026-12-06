@@ -41,7 +41,7 @@ export default function Footer({ supportEmail = SITE_INFO_FALLBACK.support_email
               <Logo size={30} />
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Outbound for staffing and recruiting firms that knows what not to send.
+              Lead sourcing and outreach for any B2B business — and it knows what not to send.
             </p>
             {supportEmail && (
               <p className="mt-4 text-sm">

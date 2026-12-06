@@ -1,7 +1,9 @@
 """Shared LOB default configurations, type metadata, and tenant prompt profiles.
 
-Referenced from: main.py (seeding), admin_tenants.py (auto-provisioning), lob.py (type listing).
+Referenced from: main.py (seeding), admin_tenants.py (auto-provisioning), lob.py (type listing),
+tenant_service.py (self-serve signup).
 """
+import re
 
 # LOB_TYPE_META — keyed by string lob_type for shared access
 LOB_TYPE_META = {
@@ -202,3 +204,57 @@ TENANT_PROMPT_PROFILES = {
         },
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# Self-serve "something else" (custom) business type — CR-003, 2026-12-06.
+#
+# A custom account already gets job-board leads (the pipeline treats `custom`
+# like `staffing`). What it lacks is a buying signal tuned to what it sells, so
+# signup asks "Who do you sell to?" and we turn the answer into Google News
+# queries for the daily intent scan. No hiring signal for custom: we cannot know
+# which job titles signal a need for an unknown offer.
+# ---------------------------------------------------------------------------
+
+TARGET_CUSTOMERS_MAX_LEN = 200
+
+# Event phrasings that mean "this business is changing and may buy now".
+_CUSTOM_NEWS_EVENTS = (
+    ("expansion", "expansion"),
+    ("opens new location", "new_location"),
+    ("raises funding", "funding"),
+    ("appoints new", "leadership_change"),
+)
+
+
+def normalize_target_customers(text: str) -> str:
+    """Collapse whitespace and drop characters that would break a news search.
+
+    Keeps letters, digits, spaces and & - ' , . / so "B2B SaaS / fintech" and
+    "dental clinics, Texas" survive. Returns "" for input with no usable words.
+    """
+    cleaned = re.sub(r"[^\w\s&\-',./]", " ", text or "", flags=re.UNICODE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,./-")
+    return cleaned[:TARGET_CUSTOMERS_MAX_LEN]
+
+
+def build_custom_news_queries(target_customers: str) -> list:
+    """News queries ({query, signal}) for a custom account's daily intent scan."""
+    who = normalize_target_customers(target_customers)
+    if not who:
+        return []
+    return [{"query": f"{who} {event}", "signal": signal} for event, signal in _CUSTOM_NEWS_EVENTS]
+
+
+def custom_lead_source_config(target_customers: str) -> dict:
+    """lead_source_config for a self-serve custom line of business."""
+    who = normalize_target_customers(target_customers)
+    return {
+        "enabled_sources": [],  # job boards run for custom via the pipeline
+        "query": who,
+        "location": "United States",
+        "target_customers": who,
+        "intent_signals": {
+            "news_event": {"lob_type": "custom", "queries": build_custom_news_queries(who), "limit": 20},
+        },
+    }

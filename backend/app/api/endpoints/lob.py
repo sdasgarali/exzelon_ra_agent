@@ -376,6 +376,150 @@ async def create_lob(
     return _to_response(lob)
 
 
+# --- Self-serve business type (CR-003) ------------------------------------
+# Declared before the "/{lob_id}" routes so "business-type" is not parsed as an id.
+
+BUSINESS_TYPE_CHANGE_DAYS = 7
+
+
+class BusinessTypeChange(BaseModel):
+    business_type: LOBType
+    target_customers: Optional[str] = Field(None, max_length=200)
+
+
+def _default_lob(db: Session, tenant_id: int) -> Optional[LineOfBusiness]:
+    return (
+        db.query(LineOfBusiness)
+        .filter(
+            LineOfBusiness.tenant_id == tenant_id,
+            LineOfBusiness.is_default == True,  # noqa: E712
+            LineOfBusiness.is_archived == False,  # noqa: E712
+        )
+        .first()
+    )
+
+
+def _business_type_window(db: Session, tenant_id: int):
+    """(can_change, deadline, reason) for a tenant admin changing the business type.
+
+    Allowed within BUSINESS_TYPE_CHANGE_DAYS of signup and before the first
+    lead-sourcing run, whichever comes first (owner decision 2026-12-06). The
+    automatic first intent scan on email verification is not a pipeline run.
+    """
+    from datetime import datetime, timedelta
+    from app.db.models.job_run import JobRun, JobStatus
+    from app.db.models.tenant import Tenant
+
+    tenant = db.query(Tenant).filter(Tenant.tenant_id == tenant_id).first()
+    if tenant is None:
+        return False, None, "Workspace not found"
+    deadline = tenant.created_at + timedelta(days=BUSINESS_TYPE_CHANGE_DAYS)
+    if datetime.utcnow() > deadline:
+        return False, deadline, "The 7-day window to change your business type has passed"
+    ran = (
+        db.query(JobRun.run_id)
+        .filter(
+            JobRun.tenant_id == tenant_id,
+            JobRun.pipeline_name == "lead_sourcing",
+            JobRun.status.in_([JobStatus.COMPLETED, JobStatus.RUNNING]),
+        )
+        .first()
+    )
+    if ran:
+        return False, deadline, "Your first lead run has already started with this business type"
+    return True, deadline, None
+
+
+@router.get("/business-type")
+async def get_business_type(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+    tenant_id: Optional[int] = Depends(get_current_tenant_id),
+):
+    """The workspace's business type and whether its admin can still change it."""
+    if not tenant_id:
+        raise HTTPException(status_code=400, detail="No workspace selected")
+    lob = _default_lob(db, tenant_id)
+    if not lob:
+        raise HTTPException(status_code=404, detail="No business type set for this workspace")
+    can_change, deadline, reason = _business_type_window(db, tenant_id)
+    config = _json_loads_safe(lob.lead_source_config) or {}
+    return {
+        "business_type": getattr(lob.lob_type, "value", lob.lob_type),
+        "label": lob.name,
+        "target_customers": config.get("target_customers"),
+        "can_change": can_change and current_user.role in (UserRole.ADMIN, UserRole.SUPER_ADMIN),
+        "change_deadline": deadline.isoformat() + "Z" if deadline else None,
+        "reason": reason,
+    }
+
+
+@router.put("/business-type")
+async def change_business_type(
+    payload: BusinessTypeChange,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role([UserRole.ADMIN, UserRole.SUPER_ADMIN])),
+    tenant_id: Optional[int] = Depends(get_current_tenant_id),
+):
+    """Switch the workspace's business type (tenant admin, early window only).
+
+    Replaces the default line of business's type and configs with the new type's
+    defaults, and its TenantLOBAssignment. Leads already sourced stay. Super admins
+    are not bound by the window (they could already change it).
+    """
+    from app.core.lob_defaults import normalize_target_customers
+    from app.services.audit_helper import write_audit_log
+    from app.services.tenant_service import build_default_lob
+    from app.db.models.tenant import Tenant
+
+    if not tenant_id:
+        raise HTTPException(status_code=400, detail="No workspace selected")
+    lob = _default_lob(db, tenant_id)
+    if not lob:
+        raise HTTPException(status_code=404, detail="No business type set for this workspace")
+
+    if current_user.role != UserRole.SUPER_ADMIN:
+        can_change, _, reason = _business_type_window(db, tenant_id)
+        if not can_change:
+            raise HTTPException(status_code=403, detail=f"{reason}. Contact support to change it.")
+
+    new_type = payload.business_type.value
+    who = normalize_target_customers(payload.target_customers or "")
+    if new_type == LOBType.CUSTOM.value and len(who) < 3:
+        raise HTTPException(status_code=422, detail="Tell us who you sell to (at least 3 characters)")
+
+    old_type = getattr(lob.lob_type, "value", lob.lob_type)
+    if new_type != old_type and db.query(LineOfBusiness.lob_id).filter(
+        LineOfBusiness.tenant_id == tenant_id,
+        LineOfBusiness.lob_type == payload.business_type,
+        LineOfBusiness.lob_id != lob.lob_id,
+    ).first():
+        raise HTTPException(status_code=409, detail="This workspace already has that business type")
+    tenant = db.query(Tenant).filter(Tenant.tenant_id == tenant_id).first()
+    fresh = build_default_lob(tenant_id, tenant.slug if tenant else "", new_type, who or None)
+    for attr in ("name", "slug", "lob_type", "description", "color", "icon",
+                 "lead_source_config", "icp_config", "business_rules", "prompt_profile"):
+        setattr(lob, attr, getattr(fresh, attr))
+
+    # Swap only this LOB's assignment; super-admin-provisioned extra types stay.
+    if new_type != old_type:
+        db.query(TenantLOBAssignment).filter(
+            TenantLOBAssignment.tenant_id == tenant_id,
+            TenantLOBAssignment.lob_type == old_type,
+        ).delete()
+        if not db.query(TenantLOBAssignment.id).filter(
+            TenantLOBAssignment.tenant_id == tenant_id,
+            TenantLOBAssignment.lob_type == new_type,
+        ).first():
+            db.add(TenantLOBAssignment(tenant_id=tenant_id, lob_type=new_type, assigned_by=current_user.email))
+    write_audit_log(db, tenant_id=tenant_id, entity_type="line_of_business", entity_id=lob.lob_id,
+                    action="change_business_type", changed_by=current_user.email,
+                    changed_fields={"business_type": [old_type, new_type]})
+    db.commit()
+    db.refresh(lob)
+    return {"business_type": new_type, "label": lob.name, "target_customers": who or None}
+
+
 @router.get("/{lob_id}", response_model=LOBResponse)
 async def get_lob(
     lob_id: int,

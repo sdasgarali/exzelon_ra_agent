@@ -7,18 +7,20 @@ import InlineCTA from '@/components/marketing/InlineCTA'
 import LandingFAQ from '@/components/marketing/LandingFAQ'
 import StickyMobileCTA from '@/components/marketing/StickyMobileCTA'
 import SeeItRun from '@/components/marketing/SeeItRun'
+import BuiltForYou from '@/components/marketing/BuiltForYou'
+import GrowthSection from '@/components/marketing/GrowthSection'
 import { OG_IMAGE } from '@/lib/og-image'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  title: 'NeuraLeads — Outbound that knows what not to send',
+  title: 'NeuraLeads — Find the businesses that need what you sell',
   description:
-    'Ten job boards in, thirty emails out. Three-layer dedup, a company-size gate, seven validation providers and a ten-check send gate before anything reaches a mailbox.',
+    'Lead sourcing and outreach for any B2B business: staffing, healthcare billing, software, AI services, marketing agencies and more. Buying signals in, only the emails worth sending out. Free plan, no credit card.',
   openGraph: {
     images: [OG_IMAGE],
-    title: 'NeuraLeads — Outbound that knows what not to send',
+    title: 'NeuraLeads — Find the businesses that need what you sell',
     description:
-      'Full-pipeline outreach automation with a ten-check send gate on every path. Self-hosted or managed, no per-seat pricing.',
+      'Pick your business; NeuraLeads finds companies showing a buying signal, reaches the decision-maker and sends only what passes a ten-check send gate.',
   },
 }
 
@@ -162,12 +164,14 @@ function Close() {
     <section id="close-cta" className="bg-brand-600 px-6 py-14 md:py-20 lg:py-28">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="max-w-[18ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-white">
-            Point it at your ICP tonight.
+          {/* Loss framing (CR-003, owner chose "both"): mechanics only, no invented figures. */}
+          <h2 className="max-w-[20ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-white">
+            Every week without it, someone else gets there first.
           </h2>
-          <p className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-white/80">
-            Connect a mailbox, set your industries and headcount ceiling, and read the run
-            report in the morning before anything sends.
+          <p className="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-white/80">
+            Buying signals don&apos;t wait. A job posting closes, a funding round gets spent, a new
+            clinic picks a billing partner. While your team researches by hand, the business you
+            would have won is already talking to whoever reached them first.
           </p>
         </div>
 
@@ -196,19 +200,17 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
+      <BuiltForYou />
+      <GrowthSection />
       <div id="pipeline">
         <FeatureGrid />
       </div>
-      <InlineCTA
-        position="after-specs"
-        lead="Every figure above is real configuration, not a slide. Run it on your own ICP and read the report before anything sends."
-      />
       {/* The gate section carries its own CTA (L11). */}
       <FeatureShowcase />
       <SeeItRun />
       <InlineCTA
         position="after-demo"
-        lead="That's a demo workspace. Point the same run at your own industries and read your first report tomorrow morning."
+        lead="That's a demo staffing workspace. Pick your business and the same run uses your sources and your buyers."
       />
       <Integrations />
       <WhySwitch />

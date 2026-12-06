@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import PipelineDiagram from './PipelineDiagram'
 import { PLAN_PRICES } from '@/lib/plan-catalog'
+import { BUSINESS_TYPES } from '@/lib/business-types'
 
 /**
  * Hero — drenched in the brand indigo (#4B4CE3), flat, no gradient.
@@ -36,30 +37,33 @@ export default function Hero() {
         <div>
           {/* max-width lives on the text elements, not the wrapper: a `ch` bound on
               the wrapper resolves against its own 16px font, not the headline's. */}
-          {/* Each sentence is its own balanced block: one line for the first and at
-              most two for the second at 1280-1440 (was 5 ragged lines at 13ch). */}
-          <h1 className="max-w-[21ch] text-[clamp(2.125rem,3.6vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
-            <span className="block text-balance">Finding leads is easy.</span>
-            <span className="block text-balance">
-              Knowing what <em className="pr-[0.08em]">not</em> to send is the product.
-            </span>
+          {/* Gain-first headline for any B2B seller (CR-003, owner-approved option A). */}
+          <h1 className="max-w-[20ch] text-balance text-[clamp(2.125rem,3.6vw,3.25rem)] max-[379px]:text-[1.875rem] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
+            Your next customers are already showing signs they need you.
           </h1>
 
-          <p className="mt-6 max-w-[50ch] text-[16.5px] leading-relaxed text-white/80">
-            For staffing and recruiting firms. NeuraLeads finds employers while the role is
-            still open, reaches the people who make the hiring call, then spends the rest of
-            its run deciding what never leaves your mailbox — ten ordered checks at the door.
+          <p className="mt-6 max-w-[52ch] text-[16.5px] leading-relaxed text-white/80">
+            NeuraLeads finds the businesses that need what you sell, reaches the person who
+            decides, and sends only the emails worth sending. Staffing firms, agencies, software
+            and AI shops, healthcare billing — pick your business and see your first leads today.
           </p>
 
-          {/* Phones: the funnel panel sits below the fold, so state its punchline here.
-              Same numbers and the same "illustrative" caveat as the panel's footnote. */}
-          <p className="mt-6 text-[15px] font-semibold tabular-nums text-white lg:hidden">
-            4,000 postings <span aria-hidden>→</span>
-            <span className="sr-only">in,</span> 30 sends per mailbox a night
-            <span className="block text-[12.5px] font-normal text-white/75">
-              Illustrative run — volumes vary by ICP.
-            </span>
-          </p>
+          {/* Each chip opens signup with that business type already picked. */}
+          <nav aria-label="Start free as" className="mt-6">
+            <ul className="flex flex-wrap gap-2">
+              {BUSINESS_TYPES.map((bt) => (
+                <li key={bt.key}>
+                  <Link
+                    href={`/signup?type=${bt.key}`}
+                    data-cta={`hero-type-${bt.key}`}
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-white/30 px-3.5 text-[13.5px] font-medium text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {bt.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-10">
             <Link
@@ -71,11 +75,11 @@ export default function Hero() {
               Start free
             </Link>
             <Link
-              href="#pipeline"
+              href="#growth"
               data-cta="hero-secondary"
               className="rounded-lg border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:border-white/50 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              How the gate works
+              Project your growth
             </Link>
           </div>
 
