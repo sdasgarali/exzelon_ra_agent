@@ -21,7 +21,8 @@ jest.mock('@/components/brand-logo', () => ({
 
 const STRONG = 'SecurePass123!'
 
-async function fillBasics(user: ReturnType<typeof userEvent.setup>, password = STRONG) {
+async function fillBasics(user: ReturnType<typeof userEvent.setup>, password = STRONG, type = 'Staffing & recruiting') {
+  await user.click(screen.getByRole('radio', { name: type }))
   await user.type(screen.getByLabelText('Full Name'), 'Jane Doe')
   await user.type(screen.getByLabelText('Company Name'), 'Acme Inc')
   await user.type(screen.getByLabelText('Work Email'), 'jane@acme.com')
@@ -98,6 +99,7 @@ describe('SignupPage', () => {
       email: 'jane@acme.com',
       password: STRONG,
       accept_terms: true,
+      business_type: 'staffing',
     })
     expect(await screen.findByText('Check your email')).toBeInTheDocument()
   })
@@ -148,5 +150,76 @@ describe('SignupPage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(window.localStorage.getItem('nl_pending_upgrade')).toBeNull()
     window.history.pushState({}, '', '/signup')
+  })
+
+  describe('business type picker (CR-003)', () => {
+    afterEach(() => window.history.pushState({}, '', '/signup'))
+
+    test('offers all six types with nothing pre-selected, and blocks submit until one is picked', async () => {
+      const user = userEvent.setup()
+      render(<SignupPage />)
+      const radios = screen.getAllByRole('radio')
+      expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual([
+        'staffing', 'rcm', 'software_dev', 'ai_services', 'digital_marketing', 'custom',
+      ])
+      expect(radios.every((r) => !(r as HTMLInputElement).checked)).toBe(true)
+
+      await user.type(screen.getByLabelText('Full Name'), 'Jane Doe')
+      await user.type(screen.getByLabelText('Company Name'), 'Acme Inc')
+      await user.type(screen.getByLabelText('Work Email'), 'jane@acme.com')
+      await user.type(screen.getByLabelText('Password'), STRONG)
+      await user.click(screen.getByRole('checkbox'))
+      expect(screen.getByRole('button', { name: 'Create Account' })).toBeDisabled()
+
+      await user.click(screen.getByRole('radio', { name: 'Marketing agency' }))
+      expect(screen.getByRole('button', { name: 'Create Account' })).toBeEnabled()
+    })
+
+    test('?type= from a landing card pre-selects that type', () => {
+      window.history.pushState({}, '', '/signup?type=rcm')
+      render(<SignupPage />)
+      expect(screen.getByRole('radio', { name: 'Healthcare billing & RCM' })).toBeChecked()
+    })
+
+    test('an unknown ?type= is ignored', () => {
+      window.history.pushState({}, '', '/signup?type=crypto')
+      render(<SignupPage />)
+      expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false)
+    })
+
+    test('"Something else" asks who they sell to and sends it', async () => {
+      mockSignup.mockResolvedValue({ message: 'ok', user_id: 2 })
+      const user = userEvent.setup()
+      render(<SignupPage />)
+      expect(screen.queryByLabelText('Who do you sell to?')).not.toBeInTheDocument()
+      await fillBasics(user, STRONG, 'Something else')
+      await user.click(screen.getByRole('checkbox'))
+
+      const submit = screen.getByRole('button', { name: 'Create Account' })
+      expect(submit).toBeDisabled() // who-they-sell-to still empty
+      await user.type(screen.getByLabelText('Who do you sell to?'), 'ab')
+      expect(submit).toBeDisabled() // under 3 characters
+      await user.type(screen.getByLabelText('Who do you sell to?'), 'c logistics firms')
+      expect(submit).toBeEnabled()
+
+      await user.click(submit)
+      await waitFor(() => expect(mockSignup).toHaveBeenCalledTimes(1))
+      expect(mockSignup.mock.calls[0][0]).toMatchObject({
+        business_type: 'custom',
+        target_customers: 'abc logistics firms',
+      })
+    })
+
+    test('target_customers is not sent for built-in types', async () => {
+      mockSignup.mockResolvedValue({ message: 'ok', user_id: 3 })
+      const user = userEvent.setup()
+      render(<SignupPage />)
+      await fillBasics(user, STRONG, 'Software development')
+      await user.click(screen.getByRole('checkbox'))
+      await user.click(screen.getByRole('button', { name: 'Create Account' }))
+      await waitFor(() => expect(mockSignup).toHaveBeenCalledTimes(1))
+      expect(mockSignup.mock.calls[0][0].business_type).toBe('software_dev')
+      expect(mockSignup.mock.calls[0][0]).not.toHaveProperty('target_customers')
+    })
   })
 })

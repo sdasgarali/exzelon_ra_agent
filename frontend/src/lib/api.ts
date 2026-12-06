@@ -193,7 +193,17 @@ export const authApi = {
     const response = await api.patch('/auth/me/notification-preferences', data)
     return response.data
   },
-  signup: async (data: { email: string; password: string; full_name: string; company_name: string; accept_terms: boolean }) => {
+  signup: async (data: {
+    email: string
+    password: string
+    full_name: string
+    company_name: string
+    accept_terms: boolean
+    /** CR-003: picks the workspace's business type; omitted -> staffing on the API. */
+    business_type?: string
+    /** Required when business_type is "custom". */
+    target_customers?: string
+  }) => {
     const response = await api.post('/auth/signup', data)
     return response.data
   },
