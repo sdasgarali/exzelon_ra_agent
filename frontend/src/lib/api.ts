@@ -226,6 +226,27 @@ export const authApi = {
 }
 
 // Leads API
+/** The workspace's business type (CR-003). Changeable by its admin in the first week. */
+export interface BusinessTypeStatus {
+  business_type: string
+  label: string
+  target_customers: string | null
+  can_change: boolean
+  change_deadline: string | null
+  reason: string | null
+}
+
+export const businessTypeApi = {
+  get: async (): Promise<BusinessTypeStatus> => {
+    const response = await api.get('/lob/business-type')
+    return response.data
+  },
+  change: async (data: { business_type: string; target_customers?: string }) => {
+    const response = await api.put('/lob/business-type', data)
+    return response.data as { business_type: string; label: string; target_customers: string | null }
+  },
+}
+
 export const leadsApi = {
   list: async (params?: Record<string, any>) => {
     const response = await api.get('/leads', { params })
