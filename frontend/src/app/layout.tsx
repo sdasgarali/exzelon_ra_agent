@@ -15,23 +15,23 @@ export const metadata: Metadata = {
   // 7 contact providers, 7 validators, the 10-check send gate (services/send_gate.py)
   // and the plan catalog (free plan, flat price). No unsourced savings figures.
   title: {
-    default: 'NeuraLeads — Outbound for staffing and recruiting firms',
+    default: 'NeuraLeads — Lead sourcing and outreach for any B2B business',
     template: '%s | NeuraLeads',
   },
   description:
-    'Find employers while the role is still open, reach the people who make the hiring call, and send only what passes a ten-check send gate. 10 job sources, 7 contact providers, 7 email validators.',
-  keywords: ['staffing business development', 'recruiting agency lead generation', 'cold email software', 'email outreach platform', 'B2B lead generation', 'self-hosted outreach', 'neuraleads', 'outreach automation'],
+    'Lead sourcing and outreach for any B2B business: staffing, healthcare billing, software, AI services, marketing agencies and more. Buying signals in, verified decision-makers out, and a ten-check send gate before anything sends.',
+  keywords: ['B2B lead generation', 'buying signals', 'staffing business development', 'healthcare billing lead generation', 'agency lead generation', 'cold email software', 'email outreach platform', 'self-hosted outreach', 'neuraleads', 'outreach automation'],
   openGraph: {
-    title: 'NeuraLeads — Outbound that knows what not to send',
+    title: 'NeuraLeads — Find the businesses that need what you sell',
     description:
-      'Full-pipeline outbound for staffing and recruiting firms: 10 job sources, 7 contact providers, 7 email validators and a ten-check send gate. Free plan, no per-seat pricing.',
+      'Pick your business; NeuraLeads finds companies showing a buying signal, reaches the decision-maker and sends only what passes a ten-check send gate. Free plan, no per-seat pricing.',
     type: 'website',
     siteName: 'NeuraLeads',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NeuraLeads — Outbound that knows what not to send',
-    description: 'Fresh job postings in, verified decision-makers out, and a ten-check send gate before anything leaves your mailbox.',
+    title: 'NeuraLeads — Find the businesses that need what you sell',
+    description: 'Buying signals in, verified decision-makers out, and a ten-check send gate before anything leaves your mailbox.',
   },
   robots: {
     index: true,
