@@ -18,10 +18,11 @@ from app.core.plans import PLAN_MATRIX
 
 pytestmark = pytest.mark.unit
 
-_PRICING_TSX = (
-    pathlib.Path(__file__).resolve().parents[2]  # backend/
-    .parent / "frontend" / "src" / "components" / "marketing" / "PricingCards.tsx"
-)
+_FRONTEND = pathlib.Path(__file__).resolve().parents[2].parent / "frontend"  # repo/frontend
+_PRICING_TSX = _FRONTEND / "src" / "components" / "marketing" / "PricingCards.tsx"
+# Since 2026-12-05 every advertised price (pricing cards, JSON-LD, hero microcopy)
+# comes from one catalog module instead of literals inside PricingCards.tsx.
+_PLAN_CATALOG = _FRONTEND / "src" / "lib" / "plan-catalog.ts"
 
 # label in the TSX  ->  attribute on PlanSpec
 METER_TO_SPEC = {
@@ -31,10 +32,10 @@ METER_TO_SPEC = {
     "Active campaigns": "max_campaigns",
 }
 
+# `free: { name: 'Free', monthly: 0, annual: 0 },` in lib/plan-catalog.ts
 PRICE_RE = re.compile(
-    r"key:\s*'(?P<key>free|pro|max)',.*?price:\s*(?P<price>\d+),"
-    r"\s*annualPrice:\s*(?P<annual>\d+),",
-    re.S,
+    r"(?P<key>free|pro|max):\s*\{\s*name:\s*'[^']*',\s*monthly:\s*(?P<price>\d+),"
+    r"\s*annual:\s*(?P<annual>\d+)\s*\}",
 )
 
 
@@ -43,6 +44,13 @@ def tsx() -> str:
     if not _PRICING_TSX.exists():
         pytest.skip(f"pricing page not found at {_PRICING_TSX}")
     return _PRICING_TSX.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def catalog() -> str:
+    if not _PLAN_CATALOG.exists():
+        pytest.skip(f"plan catalog not found at {_PLAN_CATALOG}")
+    return _PLAN_CATALOG.read_text(encoding="utf-8")
 
 
 def _row(tsx: str, label: str) -> dict:
@@ -82,8 +90,10 @@ def test_custom_tier_is_floored_at_max(tsx, label, attr):
     assert _as_int(custom) == getattr(PLAN_MATRIX["max"], attr)
 
 
-def test_advertised_prices_match_the_plan_matrix(tsx):
-    found = {m["key"]: m for m in PRICE_RE.finditer(tsx)}
+def test_advertised_prices_match_the_plan_matrix(catalog, tsx):
+    # PricingCards must read its numbers from the catalog, not carry its own literals.
+    assert "PLAN_PRICES" in tsx, "PricingCards.tsx no longer reads prices from lib/plan-catalog.ts"
+    found = {m["key"]: m for m in PRICE_RE.finditer(catalog)}
     assert set(found) == {"free", "pro", "max"}, f"missing price cards: {set(found)}"
 
     for key, m in found.items():

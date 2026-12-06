@@ -144,7 +144,7 @@ export default function AboutPage() {
       <CTABanner
         headline="See it on your own pipeline"
         subtext="Start a 14-day trial. Mock mode lets you learn the product without spending provider credits."
-        ctaText="Start free trial"
+        ctaText="Start free"
       />
     </>
   )

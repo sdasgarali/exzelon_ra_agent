@@ -114,7 +114,7 @@ const featureSections: FeatureSection[] = [
     id: 'ai',
     icon: Brain,
     title: 'AI Content Generation',
-    description: '4 AI engines for email generation, sequence building, and content optimization.',
+    description: 'Four language-model providers for email generation, sequence building, and content optimization.',
     bullets: [
       'Groq, OpenAI, Anthropic Claude, Google Gemini',
       'AI sequence generation with template fallback',
@@ -180,7 +180,7 @@ export default function FeaturesPage() {
             </h1>
             <p className="text-lg text-slate-400 max-w-2xl mx-auto">
               From lead sourcing to closed deals — a complete outreach automation platform
-              with 10 lead sources, 7 contact providers, and 4 AI engines.
+              with 10 lead sources, 7 contact providers, and 4 language-model providers.
             </p>
           </ScrollReveal>
         </div>

@@ -7,7 +7,13 @@
  * product whose whole argument is that it counts things carefully.
  *
  * Every figure here is real and checkable in the codebase.
+ *
+ * Phones (< md) show the first MOBILE_COUNT specs and link to /features for the
+ * rest — all ten stacked ran to ~2,000 px on a 360 px screen.
  */
+import Link from 'next/link'
+
+const MOBILE_COUNT = 6
 
 interface Spec {
   name: string
@@ -81,7 +87,7 @@ const SPECS: Spec[] = [
 
 export default function FeatureGrid() {
   return (
-    <section className="border-t border-paper-200 bg-paper px-6 py-20 lg:py-28">
+    <section className="border-t border-paper-200 bg-paper px-6 py-14 md:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-[54ch]">
           <h2 className="text-balance text-[clamp(1.9rem,3.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
@@ -93,19 +99,27 @@ export default function FeatureGrid() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-x-16 md:grid-cols-2">
-          {SPECS.map((s) => (
+        <div className="mt-10 grid gap-x-16 md:mt-14 md:grid-cols-2">
+          {SPECS.map((s, i) => (
             <article
               key={s.name}
-              className="grid grid-cols-[1fr_auto] items-start gap-x-6 border-t border-paper-200 py-6"
+              className={`grid-cols-1 items-start gap-x-6 border-t border-paper-200 py-5 md:grid-cols-[1fr_auto] md:py-6 ${
+                i < MOBILE_COUNT ? 'grid' : 'hidden md:grid'
+              }`}
             >
-              <div>
-                <h3 className="text-[15px] font-bold tracking-tight text-ink">{s.name}</h3>
+              <div className="min-w-0">
+                <h3 className="flex items-baseline justify-between gap-4 text-[15px] font-bold tracking-tight text-ink">
+                  {s.name}
+                  {/* Phones: the figure rides on the title line so the description gets the full width */}
+                  <span className="shrink-0 text-[13px] font-extrabold tabular-nums text-brand md:hidden">
+                    {s.figure} <span className="font-medium text-ink-500">{s.unit}</span>
+                  </span>
+                </h3>
                 <p className="mt-1.5 max-w-[46ch] text-[14px] leading-relaxed text-ink-700">
                   {s.body}
                 </p>
               </div>
-              <div className="pt-0.5 text-right">
+              <div className="hidden pt-0.5 text-right md:block">
                 <div className="text-[22px] font-extrabold leading-none tracking-tight tabular-nums text-brand">
                   {s.figure}
                 </div>
@@ -114,6 +128,12 @@ export default function FeatureGrid() {
             </article>
           ))}
         </div>
+        <Link
+          href="/features"
+          className="mt-2 flex min-h-[44px] items-center gap-2 border-t border-paper-200 pt-5 text-[15px] font-semibold text-brand md:hidden"
+        >
+          See all {SPECS.length} features <span aria-hidden>&rarr;</span>
+        </Link>
       </div>
     </section>
   )

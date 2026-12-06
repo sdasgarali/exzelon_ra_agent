@@ -49,9 +49,32 @@ const securityHeaders = [
   },
 ]
 
+// Local prod-parity only. In production nginx sends /api/ to the API, so the page
+// and the API share one origin. To get the same thing on a local `next start`
+// (same CSP, same-origin analytics, Lighthouse BP comparable to prod), build with
+//   API_PROXY_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_API_URL=http://localhost:3100/api/v1 npm run build
+// Rewrites are fixed at build time; the deploy never sets API_PROXY_ORIGIN, so
+// production gets no rewrite and its behaviour is unchanged.
+// Limit (verified 2026-12-05): Next's proxy sends the API's own Host header, so a
+// FastAPI trailing-slash redirect (e.g. GET /api/v1/lob -> 307) points at the API
+// origin and the prod CSP blocks it. Fine for the marketing pages / Lighthouse; for
+// logged-in app or e2e runs use an nginx-like proxy that keeps Host instead.
+const apiProxyOrigin = process.env.API_PROXY_ORIGIN
+
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  // AVIF first, WebP fallback — for any next/image use. Caveat (verified
+  // 2026-12-05): with output 'standalone' Next 14 will not optimise without `sharp`
+  // (not a dependency here) and serves originals, so the landing screenshots ship
+  // pre-sized AVIF/WebP through <picture> instead (components/marketing/ZoomableShot).
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+  async rewrites() {
+    if (!apiProxyOrigin) return []
+    return [{ source: '/api/v1/:path*', destination: `${apiProxyOrigin}/api/v1/:path*` }]
+  },
   async headers() {
     return [
       {

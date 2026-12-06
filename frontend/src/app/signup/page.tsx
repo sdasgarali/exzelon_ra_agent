@@ -6,6 +6,7 @@ import { authApi, getApiError } from '@/lib/api'
 import { Building, Mail, User, Lock, CheckCircle, Circle } from 'lucide-react'
 import BrandLogo from '@/components/brand-logo'
 import { savePendingUpgrade, upgradeFromSearch, type UpgradePlan } from '@/lib/pending-upgrade'
+import { trackMarketingEvent } from '@/lib/marketing-analytics'
 
 // Mirrors backend/app/schemas/tenant.py SignupRequest.password_strength exactly, so a
 // password that passes here is never rejected by the API.
@@ -31,6 +32,8 @@ export default function SignupPage() {
   // page still prerenders statically.
   const [chosen, setChosen] = useState<{ plan: UpgradePlan; annual: boolean } | null>(null)
   useEffect(() => {
+    // Funnel step 1 for the marketing conversion report (same tab session as the CTA click)
+    trackMarketingEvent('signup_start')
     const picked = upgradeFromSearch(window.location.search)
     if (picked) {
       setChosen(picked)
@@ -64,6 +67,7 @@ export default function SignupPage() {
 
     try {
       await authApi.signup({ ...formData, accept_terms: true })
+      trackMarketingEvent('signup_complete')
       setSuccess(true)
     } catch (err: any) {
       setError(getApiError(err, 'An error occurred. Please try again.'))
@@ -127,7 +131,7 @@ export default function SignupPage() {
               <BrandLogo on="auto" height={40} />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Get Started Free</h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Create your NeuraLeads account</p>
+            <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Create your NeuraLeads account — free plan, no credit card.</p>
           </div>
 
           {chosen && (

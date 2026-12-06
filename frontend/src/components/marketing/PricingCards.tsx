@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { PLAN_PRICES, type PlanKey } from '@/lib/plan-catalog'
 import Link from 'next/link'
 import { Check, X, Star } from 'lucide-react'
-import { motion } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
 
 /**
@@ -68,8 +68,6 @@ const features: PlanFeature[] = [
   { label: 'Priority support & SLA', free: false, pro: false, max: true, custom: true },
 ]
 
-type PlanKey = 'free' | 'pro' | 'max' | 'custom'
-
 const plans: Array<{
   key: PlanKey
   name: string
@@ -82,18 +80,18 @@ const plans: Array<{
 }> = [
   {
     key: 'free',
-    name: 'Free',
-    price: 0,
-    annualPrice: 0,
+    name: PLAN_PRICES.free.name,
+    price: PLAN_PRICES.free.monthly,
+    annualPrice: PLAN_PRICES.free.annual,
     description: 'Run the whole pipeline on your own data before you pay anything.',
     cta: 'Start free',
     href: '/signup',
   },
   {
     key: 'pro',
-    name: 'Pro',
-    price: 99,
-    annualPrice: 79,
+    name: PLAN_PRICES.pro.name,
+    price: PLAN_PRICES.pro.monthly,
+    annualPrice: PLAN_PRICES.pro.annual,
     description: 'Everything a team needs to run outbound every day.',
     cta: 'Start free, then upgrade to Pro',
     href: '/signup',
@@ -101,18 +99,18 @@ const plans: Array<{
   },
   {
     key: 'max',
-    name: 'Max',
-    price: 299,
-    annualPrice: 239,
+    name: PLAN_PRICES.max.name,
+    price: PLAN_PRICES.max.monthly,
+    annualPrice: PLAN_PRICES.max.annual,
     description: 'Agency scale — multi-client, white-label, full intelligence.',
     cta: 'Start free, then upgrade to Max',
     href: '/signup',
   },
   {
     key: 'custom',
-    name: 'Custom',
-    price: null,
-    annualPrice: null,
+    name: PLAN_PRICES.custom.name,
+    price: PLAN_PRICES.custom.monthly,
+    annualPrice: PLAN_PRICES.custom.annual,
     description: 'Above Max on any axis. You pick the numbers, we quote against them.',
     cta: 'Talk to us',
     href: '/contact?topic=custom-plan',
@@ -146,10 +144,11 @@ export default function PricingCards() {
             aria-label="Toggle annual billing"
             className={`relative w-14 h-7 rounded-full transition-colors ${annual ? 'bg-primary-500' : 'bg-slate-700'}`}
           >
-            <motion.div
-              className="absolute top-1 left-1 w-5 h-5 bg-white rounded-full"
-              animate={{ x: annual ? 28 : 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            <span
+              aria-hidden
+              className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                annual ? 'translate-x-7' : 'translate-x-0'
+              }`}
             />
           </button>
           <span className={`text-sm font-medium ${annual ? 'text-white' : 'text-slate-500'}`}>

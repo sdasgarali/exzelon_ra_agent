@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import AppShell from '@/components/app-shell'
 
 // The page itself is a client component, so its metadata lives here.
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children
+  return <AppShell>{children}</AppShell>
 }

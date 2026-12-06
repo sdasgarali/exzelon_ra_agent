@@ -22,6 +22,7 @@ from app.api.endpoints import (
     sms, objections, dfy, email_preview, deliverability,
     outreach_roles, reports, lob, company_exclusions,
     roles, gdpr, public,
+    marketing,
 )
 
 api_router = APIRouter()
@@ -96,3 +97,5 @@ api_router.include_router(company_exclusions.router)
 api_router.include_router(gdpr.router)
 # Public site details for marketing/legal pages (no auth)
 api_router.include_router(public.router)
+# First-party marketing-site analytics: public collector + super-admin report (CR-002)
+api_router.include_router(marketing.router)

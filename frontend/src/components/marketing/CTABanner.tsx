@@ -13,7 +13,7 @@ interface CTABannerProps {
 export default function CTABanner({
   headline = 'Ready to Outperform Your Competition?',
   subtext = 'No credit card required. Self-hosted. Full control over your data.',
-  ctaText = 'Get Started Free',
+  ctaText = 'Start free',
   ctaHref = '/signup',
 }: CTABannerProps) {
   return (
