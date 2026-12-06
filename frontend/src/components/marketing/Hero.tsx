@@ -38,7 +38,7 @@ export default function Hero() {
           {/* max-width lives on the text elements, not the wrapper: a `ch` bound on
               the wrapper resolves against its own 16px font, not the headline's. */}
           {/* Gain-first headline for any B2B seller (CR-003, owner-approved option A). */}
-          <h1 className="max-w-[20ch] text-balance text-[clamp(2.125rem,3.6vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
+          <h1 className="max-w-[20ch] text-balance text-[clamp(2.125rem,3.6vw,3.25rem)] max-[379px]:text-[1.875rem] font-extrabold leading-[1.06] tracking-[-0.032em] text-white">
             Your next customers are already showing signs they need you.
           </h1>
 

@@ -73,3 +73,22 @@ describe('BuiltForYou', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(BUSINESS_TYPES.length)
   })
 })
+
+describe('niceTicks', () => {
+  const { niceTicks } = jest.requireActual('../GrowthCalculator')
+  test('clean steps, top tick covers the max', () => {
+    expect(niceTicks(20_880)).toEqual([0, 5000, 10000, 15000, 20000, 25000])
+    expect(niceTicks(274)).toEqual([0, 100, 200, 300])
+    expect(niceTicks(0)).toEqual([0, 250])
+  })
+})
+
+test('y-axis uses one number style', () => {
+  render(<GrowthCalculator />)
+  const svg = screen.getByRole('img', { name: /In 12 weeks:/ })
+  const labels = Array.from(svg.querySelectorAll('text')).map((n) => n.textContent || '')
+  const axis = labels.filter((l) => l.startsWith('$') && !l.endsWith('cost') && l !== '$0')
+  // the default projection tops out above 10K, so every tick is compact
+  expect(axis.length).toBeGreaterThan(2)
+  expect(axis.every((l) => l.endsWith('K'))).toBe(true)
+})

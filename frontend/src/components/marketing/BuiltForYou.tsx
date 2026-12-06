@@ -23,11 +23,17 @@ export default function BuiltForYou() {
           </p>
         </div>
 
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-3 lg:gap-5">
+        {/* Phones: a swipeable row (one card wide, the next one peeking) so six cards
+            don't add ~2,000px of scrolling. Grid from sm up. The row scrolls inside
+            its own box; the page never scrolls sideways. */}
+        <p className="mt-6 text-[13px] text-ink-500 sm:hidden" aria-hidden>
+          Swipe to see all six <span>&rarr;</span>
+        </p>
+        <ul className="-mx-6 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-3 sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 md:mt-12 lg:grid-cols-3 lg:gap-5">
           {BUSINESS_TYPES.map((bt) => (
             <li
               key={bt.key}
-              className="flex min-w-0 flex-col rounded-xl border border-paper-200 bg-paper-0 p-5 md:p-6"
+              className="flex w-[80vw] max-w-[320px] shrink-0 snap-start flex-col rounded-xl border border-paper-200 bg-paper-0 p-5 sm:w-auto sm:min-w-0 sm:max-w-none md:p-6"
             >
               <h3 className="text-[18px] font-bold leading-snug tracking-tight text-ink">{bt.label}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-700">
@@ -39,7 +45,9 @@ export default function BuiltForYou() {
                 <div>
                   <dt className="text-[12px] font-bold uppercase tracking-[0.06em] text-ink-500">Where leads come from</dt>
                   <dd className="mt-1">
-                    <ul className="space-y-1 text-ink-700">
+                    {/* Phones: one line, to keep six cards short. */}
+                    <p className="text-ink-700 md:hidden">{bt.sources.map((src) => SOURCE_LABELS[src]).join(' · ')}</p>
+                    <ul className="hidden space-y-1 text-ink-700 md:block">
                       {bt.sources.map((s) => (
                         <li key={s} className="flex gap-2">
                           <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
@@ -49,7 +57,7 @@ export default function BuiltForYou() {
                     </ul>
                   </dd>
                 </div>
-                <div>
+                <div className="hidden md:block">
                   <dt className="text-[12px] font-bold uppercase tracking-[0.06em] text-ink-500">Who it reaches</dt>
                   <dd className="mt-1 text-ink-700">{bt.reaches}</dd>
                 </div>
@@ -58,7 +66,7 @@ export default function BuiltForYou() {
               <Link
                 href={`/signup?type=${bt.key}`}
                 data-cta={`for-${bt.key}`}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 self-start border-b-2 border-brand pb-0.5 text-[15px] font-semibold text-brand transition-colors hover:border-brand-700 hover:text-brand-700 md:mt-auto md:pt-5"
+                className="mt-auto inline-flex min-h-[44px] items-center gap-2 self-start border-b-2 border-brand pb-0.5 pt-5 text-[15px] font-semibold text-brand transition-colors hover:border-brand-700 hover:text-brand-700"
               >
                 Start free as a {bt.asA}
                 <span aria-hidden>&rarr;</span>

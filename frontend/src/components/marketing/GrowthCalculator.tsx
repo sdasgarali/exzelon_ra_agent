@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import {
   DEFAULT_INPUTS,
   INPUT_LIMITS,
@@ -25,9 +25,10 @@ import {
 
 const REVENUE = '#4B4CE3'
 const COST = '#C2580A'
-const W = 640
-const H = 260
-const PAD = { top: 16, right: 92, bottom: 30, left: 56 }
+// The chart is drawn at its real pixel width (ResizeObserver), so axis text stays
+// 11-12px on a phone instead of shrinking with a scaled viewBox.
+const H = 240
+const PAD = { top: 16, right: 84, bottom: 30, left: 52 }
 
 type NumericKey = keyof GrowthInputs
 
@@ -39,11 +40,22 @@ const CONTROLS: { key: NumericKey; label: string; unit: (v: number) => string; h
   { key: 'salesCycleWeeks', label: 'Sales cycle', unit: (v) => `${v} wk`, help: 'first meeting to signed deal' },
 ]
 
-function niceMax(v: number): number {
-  if (v <= 0) return 1000
-  const exp = Math.pow(10, Math.floor(Math.log10(v)))
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * exp >= v) return m * exp
-  return 10 * exp
+/** Clean ticks: a 1/2/2.5/5 x 10^k step, about five intervals, top tick >= max. */
+export function niceTicks(max: number): number[] {
+  const target = max > 0 ? max / 5 : 250
+  const exp = Math.pow(10, Math.floor(Math.log10(target)))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * exp).find((s) => s >= target) ?? 10 * exp
+  const top = Math.max(step, Math.ceil(max / step) * step)
+  const ticks: number[] = []
+  for (let v = 0; v <= top + step / 2; v += step) ticks.push(v)
+  return ticks
+}
+
+/** One style per axis (dataviz): compact on every tick once the axis reaches 10K. */
+function axisTick(v: number, axisMax: number): string {
+  if (axisMax >= 1_000_000) return `$${+(v / 1_000_000).toFixed(2)}M`
+  if (axisMax >= 10_000) return `$${+(v / 1000).toFixed(1)}K`
+  return `$${Math.round(v).toLocaleString('en-US')}`
 }
 
 function tick(v: number): string {
@@ -56,7 +68,20 @@ export default function GrowthCalculator() {
   const [inputs, setInputs] = useState<GrowthInputs>(DEFAULT_INPUTS)
   const [hover, setHover] = useState<number | null>(null) // week index
   const svgRef = useRef<SVGSVGElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [W, setW] = useState(640)
   const uid = useId()
+
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    const measure = () => setW(Math.max(300, Math.round(el.clientWidth)))
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const p = useMemo(() => project(inputs), [inputs])
   const set = (key: NumericKey, value: number) => setInputs((prev) => ({ ...prev, [key]: value }))
@@ -64,7 +89,8 @@ export default function GrowthCalculator() {
   // ── geometry ──
   const weeklyCost = (p.planMonthlyCost * 12) / 52
   const costAt = (w: number) => weeklyCost * w
-  const yMax = niceMax(Math.max(p.totals.revenue, costAt(p.inputs.weeks), 1))
+  const ticks = niceTicks(Math.max(p.totals.revenue, costAt(p.inputs.weeks)))
+  const yMax = ticks[ticks.length - 1]
   const plotW = W - PAD.left - PAD.right
   const plotH = H - PAD.top - PAD.bottom
   const x = (i: number) => PAD.left + (p.points.length <= 1 ? 0 : (i / (p.points.length - 1)) * plotW)
@@ -72,7 +98,6 @@ export default function GrowthCalculator() {
   const revLine = p.points.map((pt, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(pt.revenue).toFixed(1)}`).join('')
   const revArea = `${revLine}L${x(p.points.length - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`
   const costLine = p.points.map((pt, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(costAt(pt.week)).toFixed(1)}`).join('')
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * yMax)
   const last = p.points.length - 1
   const showCost = p.planMonthlyCost > 0
 
@@ -205,7 +230,7 @@ export default function GrowthCalculator() {
             </span>
           </figcaption>
 
-          <div className="relative mt-3">
+          <div ref={boxRef} className="relative mt-3">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${W} ${H}`}
@@ -223,12 +248,12 @@ export default function GrowthCalculator() {
                 <g key={t}>
                   <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#E7E8F0" strokeWidth={1} />
                   <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="#5A6580">
-                    {tick(t)}
+                    {axisTick(t, yMax)}
                   </text>
                 </g>
               ))}
               {p.points.map((pt, i) =>
-                i === 0 || i === last || (pt.week % 4 === 0 && last - i >= 2) ? (
+                i === 0 || i === last || (pt.week % (W < 480 ? 6 : 4) === 0 && last - i >= 2) ? (
                   <text key={pt.week} x={x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill="#5A6580">
                     Wk {pt.week}
                   </text>
@@ -295,8 +320,11 @@ export default function GrowthCalculator() {
             )}
           </div>
 
-          {/* Table view: every value without hovering. */}
-          <table className="sr-only">
+          {/* Table view: every value without hovering. sr-only sits on a wrapper div:
+              a <table> ignores width:1px and sizes to its content, which widened the
+              page to 453px on phones. */}
+          <div className="sr-only">
+          <table>
             <caption>Cumulative results by week</caption>
             <thead>
               <tr>
@@ -323,6 +351,7 @@ export default function GrowthCalculator() {
               ))}
             </tbody>
           </table>
+          </div>
         </figure>
 
         <p aria-live="polite" className="mt-5 text-[16px] font-semibold leading-snug text-ink">
